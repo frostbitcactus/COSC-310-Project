@@ -1,2 +1,5 @@
 .venv/
 __pycache__/
+
+personal_docs/
+personal_test_output/
