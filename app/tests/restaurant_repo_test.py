@@ -24,5 +24,8 @@ def test_create_restaurant(tmp_path):
                 )
             )
     data = json.loads(test_json.read_text())
+    print(data)
     assert len(data) == 1
     assert data[0]["name"] == "Golden Dragon"
+    assert restaurant_data[0]["name"]== "Golden Dragon"
+    
