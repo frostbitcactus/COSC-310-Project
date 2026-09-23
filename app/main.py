@@ -1,38 +1,8 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
-
+from app.routes import restaurant_router
 app = FastAPI()
 
-
-class Item(BaseModel):
-    name: str
-    price: float
-    is_offer: bool | None = None
-
-
-@app.get("/")
-def read_root():
-    return {"Hello": "World"}
-
-@app.get("/items/{item_id}")
-def read_item(item_id: int, q: str | None = None):
-    return {"item_id": item_id, "q": q}
-
-
-@app.put("/items/{item_id}")
-def update_item(item_id: int, item: Item):
-    return {"item_name": item.name, "item_id": item_id}
-
-@app.get("/health ")
+app.include_router(restaurant_router.router)
+@app.get("/health")
 def health():
-    return "health check"
-
-@app.get("/restaurant")
-def restaurant():
-    return "restaurant check"
-
-@app.get("/docs")
-def docs():
-    return "docs check"
-
-
+    return {"status": "ok"}
