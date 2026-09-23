@@ -37,8 +37,16 @@ class RestaurantRepository():
         return RestaurantRead(**new_restaurant)
             
 
-    def get_restaurant_id(self, id : int):
-        pass
+    def get_restaurants(self) -> list[dict]:
+        restaurants : list[dict] = []
+        
+        with open(self.filepath, "r") as file:
+            restaurants = json.load(file)
+
+        return restaurants
+
+  
+
 
     def update_restaurant(self,id : int, data : RestaurantUpdate):
         pass

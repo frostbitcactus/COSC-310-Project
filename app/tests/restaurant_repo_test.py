@@ -25,8 +25,19 @@ def test_create_restaurant(tmp_path):
                 )
             )
     data = json.loads(test_json.read_text())
-    print(data)
     assert len(data) == 1
     assert data[0]["name"] == "Golden Dragon"
     assert restaurant_data.name == "Golden Dragon"
+
+def test_get_all_restaurant(tmp_path):
+
+    repository = RestaurantRepository(str("app/data/restaurants.json"))
+
+    restaurant_data : list[dict] =  repository.get_restaurants()    
+
+    test_json =  tmp_path / "restaurant.json"
+
+    with open(test_json,'w') as file:
+        json.dump(restaurant_data, file, indent= 4)    
+
     
