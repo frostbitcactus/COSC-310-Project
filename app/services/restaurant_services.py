@@ -2,7 +2,7 @@ from app.schemas.restaurant_schema import RestaurantCreate, RestaurantRead, Rest
 from app.repositories.restaurant_repo import RestaurantRepository
 
 class RestaurantService():
-    def __int__(self):
+    def __init__(self):
         self.file = "app/data/restaurants.json"
 
     def _get_restaurants(self) -> list[dict]:
