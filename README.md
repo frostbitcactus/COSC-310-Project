@@ -16,8 +16,8 @@ Once in the cloned repository, activate your virtual environment (.venv):
 
 python -m venv .venv
 
-.venv\Scripts\Activate.ps1  // Windows (Powershell)
---------------------------------------------------------------------------------------------
+ .venv\Scripts\Activate.ps1  // Windows (Powershell)
+
 python3 -m venv .venv
 
 source .venv/bin/activate   // Mac or Linux
