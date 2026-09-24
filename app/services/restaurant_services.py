@@ -4,7 +4,7 @@ from app.repositories.restaurant_repo import RestaurantRepository
 class RestaurantService():
     def __int__(self):
         self.file = "app/data/restaurants.json"
-        
+
     def _get_restaurants(self) -> list[dict]:
 
         repository : RestaurantRepository = RestaurantRepository(self.file) 
@@ -12,17 +12,19 @@ class RestaurantService():
 
         return restaurants
     
-    def get_restaurant_by_id(self, restaurant_id : int) -> RestaurantRead:
-            
-        restaurants : list[dict] = self._get_restaurants()
-
-        for current_restaurant in restaurants:
+    def get_restaurant_by_id(self, restaurant_id : int) -> RestaurantRead | None:
+        for current_restaurant in self._get_restaurants():
             if(current_restaurant["restaurant_id"] == restaurant_id):
                 return RestaurantRead(**current_restaurant)
         
-        return RestaurantRead(**{})
+        return None     
 
-    def get_restaurants(self) -> list[dict]:
-        return self.get_restaurants()
+    def get_restaurants(self) -> list[RestaurantRead]:
+        restaurants : list[RestaurantRead] = []
+
+        for current_restaurant in self._get_restaurants():
+            restaurants.append(RestaurantRead(**current_restaurant))
+
+        return restaurants
 
     ## Implement Creation and Update Later
