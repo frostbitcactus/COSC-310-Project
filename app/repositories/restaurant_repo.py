@@ -15,7 +15,7 @@ class RestaurantRepository():
 
         return restaurant_id + 1
 
-    def create_restaurant(self, data : RestaurantCreate) -> RestaurantRead:
+    def create_restaurant(self, data : RestaurantCreate):
         restaurants : list[dict] = []
 
         with open(self.filepath, "r") as file:
@@ -33,9 +33,6 @@ class RestaurantRepository():
 
         with open(self.filepath, "w") as file:
             json.dump(restaurants, file, indent = 4)
-        
-        return RestaurantRead(**new_restaurant)
-            
 
     def get_restaurants(self) -> list[dict]:
         restaurants : list[dict] = []
@@ -44,9 +41,6 @@ class RestaurantRepository():
             restaurants = json.load(file)
 
         return restaurants
-
-  
-
 
     def update_restaurant(self,id : int, data : RestaurantUpdate):
         pass

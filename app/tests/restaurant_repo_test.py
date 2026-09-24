@@ -9,7 +9,7 @@ def test_create_restaurant(tmp_path):
 
     repository = RestaurantRepository(str(test_json))
 
-    restaurant_data = repository.create_restaurant(
+    repository.create_restaurant(
             RestaurantCreate
                 (
                     name = "Golden Dragon",
@@ -27,7 +27,6 @@ def test_create_restaurant(tmp_path):
     data = json.loads(test_json.read_text())
     assert len(data) == 1
     assert data[0]["name"] == "Golden Dragon"
-    assert restaurant_data.name == "Golden Dragon"
 
 def test_get_all_restaurant(tmp_path):
 
@@ -38,6 +37,9 @@ def test_get_all_restaurant(tmp_path):
     test_json =  tmp_path / "restaurant.json"
 
     with open(test_json,'w') as file:
-        json.dump(restaurant_data, file, indent= 4)    
+        json.dump(restaurant_data, file, indent= 4)
+
+    
+
 
     
