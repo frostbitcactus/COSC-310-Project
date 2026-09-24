@@ -1,5 +1,4 @@
 from app.services.restaurant_services import RestaurantService
-from app.schemas.restaurant_schema import RestaurantRead
 
 def test_get_restaurants():
     restaurants = RestaurantService().get_restaurants()
