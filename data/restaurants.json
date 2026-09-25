@@ -1,0 +1,14 @@
+[
+  {
+    "id": "rest-001",
+    "name": "Popeyes Louisiana Kitchen",
+    "cuisine": "Chicken",
+    "address": "2090 Harvey Avenue, Kelowna, BC"
+  },
+  {
+    "id": "rest-002",
+    "name": "Chipotle Mexican Grill",
+    "cuisine": "Mexican",
+    "address": "150-1950 Harvey Avenue, Kelowna, BC"
+  }
+]
