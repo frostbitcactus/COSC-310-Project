@@ -51,8 +51,9 @@ Open http://127.0.0.1:8000 . With the application running, open http://127.0.0.1
 
 Add the paths that work in the final application before submission:
 
-- `GET [health path]` — checks that the application is running.
-- `GET [restaurant list path]` — retrieves the restaurants.
+- `GET [/health]` — checks that the application is running.
+- `GET [/restaurants]` — retrieves the restaurants.
+- `GET [/restaurants/{id}]` — retrieves a specific restaurant using its unique ID.
 
 ## Run the tests
 
