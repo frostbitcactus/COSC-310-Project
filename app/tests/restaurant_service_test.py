@@ -1,13 +1,24 @@
-from app.services.restaurant_services import RestaurantService
+from app.services.restauraunt_service import RestaurantService
+from app.repositories.restaurant_repository import RestaurantRepository
+from app.schemas.restaurant import Restaurant
 
-def test_get_restaurants():
-    restaurants = RestaurantService().get_restaurants()
+restaurant_data : RestaurantRepository = RestaurantRepository("data/restaurants.json")
 
-    assert len(restaurants) != 0
-    assert restaurants[0].restaurant_id == 1
+def test_get_all_restaurants():
+    restaurants : list[Restaurant]   = RestaurantService(restaurant_data).get_all_restaurants()
+
+    assert len(restaurants) == 2
+
+
+def test_failure_get_all_restaurants():
+    restaurants : list[Restaurant]   = RestaurantService(restaurant_data).get_all_restaurants()
+
+    assert len(restaurants) == 0
+    
 
 def test_get_restaurant_by_id():
-    restaurant =  RestaurantService().get_restaurant_by_id(2)
+    restaurant : Restaurant | None =   RestaurantService(restaurant_data).get_restaurant_by_id("rest-002")
+    
+    assert restaurant is not None
+    assert restaurant.id == "rest-002"
 
-    assert restaurant != None
-    assert restaurant.restaurant_id == 2
