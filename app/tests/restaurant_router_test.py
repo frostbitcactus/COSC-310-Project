@@ -29,6 +29,9 @@ def test_get_health():
     
     assert response.status_code == 200
     
+def test_get_restaurant_not_found():
+    response = client.get("/restaurants/rest-999")
 
+    assert response.status_code == 404
 
 
