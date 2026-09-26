@@ -1,40 +1,74 @@
 # COSC-310-Project
 
-# Install Instructions:
+**Team:** PAKD Lunch
 
-First clone the COSC-310-Project Repository:
+## Requirements
 
-`git clone https://github.com/frostbitcactus/COSC-310-Project.git`
+Python 3.14 is required.
 
-Then navigate to your cloned repository
+Check your installed version with `python3.14 --version` on Mac/Linux or `py -3.14 --version` on Windows.
 
-cd path\to\your\project
-    
-# Activation Instructions:
+## Setup
 
-Once in the cloned repository, activate your virtual environment (.venv):
+Clone the repository and enter the project folder:
 
-`python -m venv .venv`
+```bash
+git clone https://github.com/frostbitcactus/COSC-310-Project.git
+cd COSC-310-Project
+```
 
- `.venv\Scripts\Activate.ps1  // Windows (Powershell)`
+Create and activate a virtual environment using the commands for your operating system.
 
-`python3 -m venv .venv`
+**Mac/Linux:**
 
-`source .venv/bin/activate   // Mac or Linux`
+```bash
+python3.14 -m venv .venv
+source .venv/bin/activate
+```
 
-# Running the Application:
+**Windows PowerShell:**
 
-Install all required packages from *requirements.txt*:
+```powershell
+py -3.14 -m venv .venv
+.venv\Scripts\Activate.ps1
+```
 
-`pip install -r requirements.txt`
+Install the project dependencies:
 
-To run the application input the following into your terminal:
+```bash
+python -m pip install -r requirements.txt
+```
 
-`uvicorn app.main:app --reload`
+## Run the application
 
-The application will run at: http://127.0.0.1:8000
-## Restaurant data
+```bash
+python -m uvicorn app.main:app --reload
+```
 
-Initial restaurant data is stored in `data/restaurants.json`. It contains a JSON list of restaurants, each with a stable `id`, `name`, `cuisine`, and `address`.
+Open http://127.0.0.1:8000 . With the application running, open http://127.0.0.1:8000/docs to view and try the API endpoints.
 
-By default, the app uses this file. To use a different JSON file, such as temporary test data, set `RESTAURANTS_DATA_PATH` to that file's path.
+## API endpoints
+
+Add the paths that work in the final application before submission:
+
+- `GET [health path]` — checks that the application is running.
+- `GET [restaurant list path]` — retrieves the restaurants.
+
+## Run the tests
+
+Add the command after the team has run and verified it from a clean setup:
+
+```bash
+[verified test command]
+```
+
+## Repository structure
+
+- `app/main.py` creates the FastAPI app and connects the routes.
+- `app/routes/` defines the API endpoints.
+- `app/services/` handles restaurant operations and business rules.
+- `app/repositories/` reads restaurant data from storage.
+- `app/schemas/` defines the shape of restaurant data.
+- `app/core/` holds configuration, including the restaurant data path.
+- `data/restaurants.json` contains the representative restaurant data.
+- `tests/` contains the automated tests.
