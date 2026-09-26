@@ -11,10 +11,11 @@ router = APIRouter()
 def get_restaurants():
     return RestaurantService(RestaurantRepository(get_restaurants_path())).get_all_restaurants() 
 
-@router.get("/restaurants/{id}", response_model=list[Restaurant])
-def get_restaurant(id : str):
-    restaurant = RestaurantService(RestaurantRepository(get_restaurants_path())).get_restaurants_by_id(id)
+@router.get("/restaurants/{id}", response_model=Restaurant)
+def get_restaurant(id: str):
+    restaurant = RestaurantService(RestaurantRepository(get_restaurants_path())).get_restaurant_by_id(id)
 
     if restaurant is None:
         raise HTTPException(status_code=404, detail="Restaurant not found")
+
     return restaurant
