@@ -60,7 +60,7 @@ Add the paths that work in the final application before submission:
 Add the command after the team has run and verified it from a clean setup:
 
 ```bash
-[verified test command]
+[python -m pytest]
 ```
 
 ## Repository structure
