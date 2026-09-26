@@ -11,17 +11,18 @@ def test_get_restaurants():
     assert response.status_code == 200
     assert len(restaurants) > 0
 
-    assert "restaurant_id" in restaurants[0]
+    print(restaurants)
+    assert "id" in restaurants[0]
     assert "name" in restaurants[0]
 
  
 def test_get_restaurant():
-    response = client.get("/restaurant/1")
+    response = client.get("/restaurant/rest-002")
     restaurant = response.json()
 
     assert response.status_code == 200
 
-    assert "restaurant_id" in restaurant
+    assert "id" in restaurant
     assert "name" in restaurant
 
 

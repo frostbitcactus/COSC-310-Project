@@ -1,4 +1,3 @@
-import pydantic
 from app.repositories.restaurant_repository import RestaurantRepository
 from app.schemas.restaurant import Restaurant
 
