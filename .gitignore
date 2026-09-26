@@ -219,3 +219,11 @@ __marimo__/
 
 # macOS
 .DS_Store
+
+# Personal Use
+personal_docs/
+personal_test_output/
+
+
+personal_docs/
+personal_test_output/
