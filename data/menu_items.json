@@ -1,0 +1,25 @@
+[
+    {
+        "id" : "menu-8bad2fa32f89415",
+        "restaurant_id" : "rest-69dccb8159c94eb",
+        "name" : "Margherita Pizza",
+        "menu_category" : "Pizza",
+        "original_price" : 18.50,
+        "description" : "San Marzano tomatoes, fior di latte, fresh basil, extra-virgin olive oil",
+        "discount_fraction" : 0.3,
+        "picture_path" : "images/placeholder.png",
+        "available": true
+    },
+    
+    {
+        "id" : "menu-ac06ed8937a24f5",
+        "restaurant_id" : "rest-12512ce6e8ed402",
+        "name" : "Tagliatelle Bolognese",
+        "menu_category" : "Pasta",
+        "original_price" : 22.00,
+        "description" : "Slow-braised beef and pork ragù, egg pasta, Parmigiano-Reggiano",
+        "discount_fraction" : 0.1,
+        "picture_path" : "images/placeholder.png",
+        "available": true
+    }
+]
