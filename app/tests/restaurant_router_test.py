@@ -1,6 +1,45 @@
+import pytest, json
 from fastapi.testclient import TestClient
 
 from app import main
+
+@pytest.fixture(autouse = True)
+def test_client_writing_updating(tmp_path, monkeypatch):
+    test_json = tmp_path / "restaurants.json"
+
+    restaurants : list[dict]= [
+        {
+            "id" : "rest-69dccb8159c94eb",
+            "name" : "Mama Rosa's Pizza",
+            "cuisine" : "Italian",
+            "rating" : 4.8,
+            "review_count" : 342,
+            "delivery_time_min" : 25,
+            "delivery_time_max" : 35,
+            "delivery_fee" : 2.99,
+            "order_min_allowed_to_deliver" : 15,
+            "address" : "901 Columbus Ave, San Francisco, CA 94133",
+            "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
+        },
+        {
+            "id" : "rest-12512ce6e8ed402",
+            "name" : " Rosa's Pizza",
+            "cuisine" : "Italian",
+            "rating" : 3.8,
+            "review_count" : 342,
+            "delivery_time_min" : 25,
+            "delivery_time_max" : 35,
+            "delivery_fee" : 2.99,
+            "order_min_allowed_to_deliver" : 13,
+            "address" : "333 Columbus Ave, San Francisco, CA 94133",
+            "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
+        }
+        ]
+
+    with open(test_json, "w") as file:
+        json.dump(restaurants, file, indent = 4)
+
+    monkeypatch.setenv("RESTAURANTS_DATA_PATH", str(test_json))
 
 client = TestClient(main.app)
 
@@ -16,7 +55,7 @@ def test_get_restaurants():
 
  
 def test_get_restaurant():
-    response = client.get("/restaurants/rest-002")
+    response = client.get("/restaurants/rest-69dccb8159c94eb")
     restaurant = response.json()
 
     assert response.status_code == 200
@@ -33,5 +72,75 @@ def test_get_restaurant_not_found():
     response = client.get("/restaurants/rest-999")
 
     assert response.status_code == 404
+
+def test_create_restaurants_router(tmp_path):
+    test_json = tmp_path / "restaurants.json"
+    test_json.write_text("[]")
+    
+    response = client.post("/restaurants/", json = {
+        "name" : "Nina E's Pizza",
+        "cuisine" : "Italian",
+        "rating" : 4.8,
+        "review_count" : 342,
+        "delivery_time_min" : 25,
+        "delivery_time_max" : 35,
+        "delivery_fee" : 2.99,
+        "order_min_allowed_to_deliver" : 15,
+        "address" : "901 Columbus Ave, San Francisco, CA 94133",
+        "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
+        }
+    )
+    restaurant = response.json()
+
+    assert response.status_code == 200
+    assert "id" in restaurant
+    assert "name" in restaurant
+    assert restaurant["name"] == "Nina E's Pizza"
+
+def test_update_restaurant_router():
+    response = client.post("/restaurants/", json = {
+        "name" : "Nina E's Pizza",
+        "cuisine" : "Italian",
+        "rating" : 4.8,
+        "review_count" : 342,
+        "delivery_time_min" : 25,
+        "delivery_time_max" : 35,
+        "delivery_fee" : 2.99,
+        "order_min_allowed_to_deliver" : 15,
+        "address" : "901 Columbus Ave, San Francisco, CA 94133",
+        "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
+        }
+    )
+    restaurant = response.json()
+
+    assert response.status_code == 200
+    assert "id" in restaurant
+    assert "name" in restaurant
+    assert restaurant["name"] == "Nina E's Pizza"
+
+    response = client.patch("/restaurants/" + restaurant["id"], json = {
+            "name" : "Wang's Takeout",
+            "cuisine" : "Chinese",
+            "rating" : 1.8,
+            "review_count" : 342,
+            "delivery_time_min" : 25,
+            "delivery_time_max" : 35,
+            "delivery_fee" : 2.99,
+            "order_min_allowed_to_deliver" : 15,
+            "address" : "123 China Town, San Francisco, CA 94133",
+            "menu_categories" : ["Beef", "Pasta", "Dessert", "Starters"]
+            }
+        )
+
+    restaurant = response.json()
+    assert response.status_code == 200
+    assert "id" in restaurant
+    assert "name" in restaurant
+    assert restaurant["name"] == "Wang's Takeout"
+    assert restaurant["rating"] == 1.8
+    assert restaurant["address"] == "123 China Town, San Francisco, CA 94133"
+
+
+
 
 

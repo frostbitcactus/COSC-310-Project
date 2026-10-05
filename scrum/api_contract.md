@@ -58,6 +58,8 @@ ___
 ### Task 1 Resources 
 https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
 
+https://fastapi.tiangolo.com/tutorial/body/#create-your-data-model
+
 ## Task 2 : Restaurant Schemas and Menu Item Schema 
 
 The Restaurant should contain three schemas:
