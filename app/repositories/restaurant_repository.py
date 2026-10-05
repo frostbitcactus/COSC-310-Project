@@ -1,31 +1,17 @@
 import json, os
-from app.schemas.restaurant import Restaurant,RestaurantReading, RestaurantUpdating, RestaurantWriting
+from app.schemas.restaurant import RestaurantReading, RestaurantUpdating, RestaurantWriting
 
 class RestaurantRepository:
     def __init__(self,path):
         self.path = path
 
-    """
-        Deprecated: This function may be removed. It is only kept due to remaining dependencies
-        Replace it with get_all_restaurant()
-    """
     #Get all method
     def get_all(self):
-        with open(self.path) as f:
-            rest_data = json.load(f)
-        return [Restaurant(**item)for item in rest_data]
+        self.get_all_restaurants()
 
-    """
-        Deprecated: This function may be removed. It is only kept due to remaining dependencies
-        Replace it with get_restaurant_by_id()
-    """    
     #look up by id
-    def get_by_id(self,restaurant_id):
-        with open(self.path) as f:
-            restaurant_data = json.load(f)
-            for item in restaurant_data:
-                if item["id"] == restaurant_id:
-                    return Restaurant(**item)
+    def get_by_id(self,restaurant_id : str):
+        return self.get_restaurant_by_id(restaurant_id)
 
     def get_all_restaurants(self):
         with open(self.path, "r") as f:
