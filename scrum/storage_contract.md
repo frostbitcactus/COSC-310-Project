@@ -24,7 +24,7 @@ The code block above is what create the the random suffix for the restaurant's *
 
 - `get_all() -> list[RestaurantReading]`
 - `get_by_id(restaurant_id : str) -> RestaurantReading | None`
-- `create_restaurant(data : RestaurantWriting) -> RestaurantReading`
+- `create_restaurant(restaurant_id : str, data : RestaurantWriting) -> RestaurantReading`
 - `update_restaurant(restaurant_id : str, data : RestaurantUpdating) -> RestaurantReading | None`
 
 ## Menu Item Repository Layer Function Names (In Progress)
