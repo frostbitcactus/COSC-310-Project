@@ -7,7 +7,7 @@ class RestaurantRepository:
 
     #Get all method
     def get_all(self):
-        self.get_all_restaurants()
+        return self.get_all_restaurants()
 
     #look up by id
     def get_by_id(self,restaurant_id : str):
