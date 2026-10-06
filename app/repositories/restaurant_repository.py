@@ -54,7 +54,7 @@ class RestaurantRepository:
 
         for index, restaurant in enumerate(restaurants):
             if(restaurant["id"] == restaurant_id):
-                updated_data : dict = data.model_dump()
+                updated_data : dict = data.model_dump(exclude_unset= True )
 
                 for dictionary_keys, values in updated_data.items():
                     restaurant[dictionary_keys] = values

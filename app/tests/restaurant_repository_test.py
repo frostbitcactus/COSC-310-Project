@@ -6,32 +6,31 @@ from app.schemas.restaurant import RestaurantReading, RestaurantUpdating, Restau
 def test_get_all_restaurants_repository(tmp_path):
     test_json = tmp_path / "restaurants.json"
 
-    restaurants : list[dict]= [
-        {
-            "id" : "rest-69dccb8159c94eb",
-            "name" : "Mama Rosa's Pizza",
-            "cuisine" : "Italian",
-            "rating" : 4.8,
-            "review_count" : 342,
-            "delivery_time_min" : 25,
-            "delivery_time_max" : 35,
-            "delivery_fee" : 2.99,
-            "order_min_allowed_to_deliver" : 15,
-            "address" : "901 Columbus Ave, San Francisco, CA 94133",
-            "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
-        },
-        {
-            "id" : "rest-12512ce6e8ed402",
-            "name" : " Rosa's Pizza",
-            "cuisine" : "Italian",
-            "rating" : 3.8,
-            "review_count" : 342,
-            "delivery_time_min" : 25,
-            "delivery_time_max" : 35,
-            "delivery_fee" : 2.99,
-            "order_min_allowed_to_deliver" : 13,
-            "address" : "333 Columbus Ave, San Francisco, CA 94133",
-            "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
+    restaurants : list[dict]= [{
+        "id" : "rest-69dccb8159c94eb",
+        "name" : "Mama Rosa's Pizza",
+        "cuisine" : "Italian",
+        "rating" : 4.8,
+        "review_count" : 342,
+        "delivery_time_min" : 25,
+        "delivery_time_max" : 35,
+        "delivery_fee" : 2.99,
+        "order_min_allowed_to_deliver" : 15,
+        "address" : "901 Columbus Ave, San Francisco, CA 94133",
+        "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
+    },
+    {
+        "id" : "rest-12512ce6e8ed402",
+        "name" : " Rosa's Pizza",
+        "cuisine" : "Italian",
+        "rating" : 3.8,
+        "review_count" : 342,
+        "delivery_time_min" : 25,
+        "delivery_time_max" : 35,
+        "delivery_fee" : 2.99,
+        "order_min_allowed_to_deliver" : 13,
+        "address" : "333 Columbus Ave, San Francisco, CA 94133",
+        "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
         }
         ]
 
@@ -115,17 +114,17 @@ def test_update_restaurant_repository(tmp_path):
     test_json = tmp_path / "restaurants.json"
 
     restaurant : dict = {
-            "name" : "Mama Rosa's Pizza",
-            "cuisine" : "Italian",
-            "rating" : 4.8,
-            "review_count" : 342,
-            "delivery_time_min" : 25,
-            "delivery_time_max" : 35,
-            "delivery_fee" : 2.99,
-            "order_min_allowed_to_deliver" : 15,
-            "address" : "901 Columbus Ave, San Francisco, CA 94133",
-            "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
-        }
+        "name" : "Mama Rosa's Pizza",
+        "cuisine" : "Italian",
+        "rating" : 4.8,
+        "review_count" : 342,
+        "delivery_time_min" : 25,
+        "delivery_time_max" : 35,
+        "delivery_fee" : 2.99,
+        "order_min_allowed_to_deliver" : 15,
+        "address" : "901 Columbus Ave, San Francisco, CA 94133",
+        "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
+    }
 
     repository = RestaurantRepository(str(test_json))
     restaurants_with_schema : RestaurantReading | None = repository.create_restaurant("rest-69dccb8159c94eb", RestaurantWriting(**restaurant))
@@ -136,16 +135,16 @@ def test_update_restaurant_repository(tmp_path):
 
 
     restaurant : dict = {
-                "name" : "Mama Nila's Pizza",
-                "cuisine" : "Italian",
-                "rating" : 4.8,
-                "review_count" : 342,
-                "delivery_time_min" : 25,
-                "delivery_time_max" : 35,
-                "delivery_fee" : 2.99,
-                "order_min_allowed_to_deliver" : 15,
-                "address" : "901 Clement Ave, San Francisco, CA 94133",
-                "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
+        "name" : "Mama Nila's Pizza",
+        "cuisine" : "Italian",
+        "rating" : 4.8,
+        "review_count" : 342,
+        "delivery_time_min" : 25,
+        "delivery_time_max" : 35,
+        "delivery_fee" : 2.99,
+        "order_min_allowed_to_deliver" : 15,
+        "address" : "901 Clement Ave, San Francisco, CA 94133",
+        "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
     }
 
     restaurants_with_schema : RestaurantReading | None = repository.update_restaurant("rest-69dccb8159c94eb", RestaurantUpdating(**restaurant))
@@ -154,3 +153,37 @@ def test_update_restaurant_repository(tmp_path):
     assert restaurants_with_schema.name == "Mama Nila's Pizza"
     assert restaurants_with_schema.id == "rest-69dccb8159c94eb"
     assert restaurants_with_schema.address ==  "901 Clement Ave, San Francisco, CA 94133"
+
+def test_update_restaurant_name_only_repository(tmp_path):
+    test_json = tmp_path / "restaurants.json"
+
+    restaurant : dict = {
+        "name" : "Mama Rosa's Pizza",
+        "cuisine" : "Italian",
+        "rating" : 4.8,
+        "review_count" : 342,
+        "delivery_time_min" : 25,
+        "delivery_time_max" : 35,
+        "delivery_fee" : 2.99,
+        "order_min_allowed_to_deliver" : 15,
+        "address" : "901 Columbus Ave, San Francisco, CA 94133",
+        "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
+    }
+
+    repository = RestaurantRepository(str(test_json))
+    restaurants_with_schema : RestaurantReading | None = repository.create_restaurant("rest-69dccb8159c94eb", RestaurantWriting(**restaurant))
+    
+    assert restaurants_with_schema is not None
+    assert restaurants_with_schema.id == "rest-69dccb8159c94eb"
+    assert restaurants_with_schema.address ==  "901 Columbus Ave, San Francisco, CA 94133"
+
+    restaurant : dict = {
+        "name" : "Mama Nila's Pizza",
+    }
+    restaurants_with_schema : RestaurantReading | None = repository.update_restaurant("rest-69dccb8159c94eb", RestaurantUpdating(**restaurant))
+
+    assert restaurants_with_schema is not None
+    assert restaurants_with_schema.id == "rest-69dccb8159c94eb"
+    assert restaurants_with_schema.address ==  "901 Columbus Ave, San Francisco, CA 94133"
+    assert restaurants_with_schema.name ==  "Mama Nila's Pizza"
+

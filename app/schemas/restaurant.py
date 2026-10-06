@@ -17,7 +17,7 @@ class RestaurantReading(BaseModel):
     name: str
     cuisine : str
     rating : float 
-    review_count : float
+    review_count : int
     delivery_time_min : int
     delivery_time_max : int 
     delivery_fee: float
@@ -30,7 +30,7 @@ class RestaurantWriting(BaseModel):
     name: str
     cuisine : str
     rating : float = Field(ge = 0)
-    review_count : float = Field(ge = 0)
+    review_count : int = Field(ge = 0)
     delivery_time_min : int = Field(ge = 0)
     delivery_time_max : int = Field(ge = 0)
     delivery_fee: float = Field(ge = 0)
@@ -40,14 +40,14 @@ class RestaurantWriting(BaseModel):
 
 class RestaurantUpdating(BaseModel):
 
-    name: str 
-    cuisine : str
-    rating : float = Field(ge = 0)
-    review_count : float = Field(ge = 0)
-    delivery_time_min : int = Field(ge = 0)
-    delivery_time_max : int = Field(ge = 0)
-    delivery_fee: float = Field(ge = 0)
-    order_min_allowed_to_deliver: int  = Field(ge = 0)
-    address : str
-    menu_categories : list[str] = Field(min_length = 1)
+    name: str | None = None 
+    cuisine : str | None = None
+    rating : float | None = Field(default = None, ge = 0)
+    review_count : int | None = Field(default = None, ge = 0)
+    delivery_time_min : int | None = Field(default = None, ge = 0)
+    delivery_time_max : int | None = Field(default = None, ge = 0)
+    delivery_fee: float | None = Field(default = None, ge = 0)
+    order_min_allowed_to_deliver: int  | None = Field(default = None, ge = 0)
+    address : str | None = None
+    menu_categories : list[str] | None = None
     
