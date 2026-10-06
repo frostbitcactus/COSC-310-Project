@@ -170,3 +170,37 @@ def test_update_restaurant_service(tmp_path):
     assert restaurants_service_with_schema.name == "Mama Nila's Pizza"
     assert restaurants_service_with_schema.address == "901 Clement Ave, San Francisco, CA 94133"
 
+def test_update_restaurant_name_only_service(tmp_path):
+    test_json = tmp_path / "restaurants.json"
+
+    restaurant : dict = {
+        "name" : "Mama Rosa's Pizza",
+        "cuisine" : "Italian",
+        "rating" : 4.8,
+        "review_count" : 342,
+        "delivery_time_min" : 25,
+        "delivery_time_max" : 35,
+        "delivery_fee" : 2.99,
+        "order_min_allowed_to_deliver" : 15,
+        "address" : "901 Columbus Ave, San Francisco, CA 94133",
+        "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
+    }
+
+    repository = RestaurantRepository(str(test_json))
+    restaurants_with_schema : RestaurantReading | None = repository.create_restaurant("rest-69dccb8159c94eb", RestaurantWriting(**restaurant))
+    
+    assert restaurants_with_schema is not None
+    assert restaurants_with_schema.id == "rest-69dccb8159c94eb"
+    assert restaurants_with_schema.address ==  "901 Columbus Ave, San Francisco, CA 94133"
+
+    updated_restaurant : dict = {
+        "name" : "Mama Nila's Pizza",
+    }
+
+    service = RestaurantService(repository)
+    restaurants_service_with_schema : RestaurantReading | None = service.update_restaurant("rest-69dccb8159c94eb", RestaurantUpdating(**updated_restaurant))
+
+    assert restaurants_service_with_schema is not None
+    assert restaurants_service_with_schema.id == "rest-69dccb8159c94eb"
+    assert restaurants_service_with_schema.address ==  "901 Columbus Ave, San Francisco, CA 94133"
+    assert restaurants_service_with_schema.name ==  "Mama Nila's Pizza"

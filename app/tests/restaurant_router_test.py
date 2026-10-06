@@ -140,7 +140,37 @@ def test_update_restaurant_router():
     assert restaurant["rating"] == 1.8
     assert restaurant["address"] == "123 China Town, San Francisco, CA 94133"
 
+def test_update_restaurant_name_only_router():
+    response = client.post("/restaurants/", json = {
+        "name" : "Nina E's Pizza",
+        "cuisine" : "Italian",
+        "rating" : 4.8,
+        "review_count" : 342,
+        "delivery_time_min" : 25,
+        "delivery_time_max" : 35,
+        "delivery_fee" : 2.99,
+        "order_min_allowed_to_deliver" : 15,
+        "address" : "901 Columbus Ave, San Francisco, CA 94133",
+        "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
+        }
+    )
+    restaurant = response.json()
 
+    assert response.status_code == 200
+    assert "id" in restaurant
+    assert "name" in restaurant
+    assert restaurant["name"] == "Nina E's Pizza"
+
+    response = client.patch("/restaurants/" + restaurant["id"], json = {
+            "name" : "Wang's Takeout"
+            }
+        )
+
+    restaurant = response.json()
+    assert response.status_code == 200
+    assert "id" in restaurant
+    assert "name" in restaurant
+    assert restaurant["name"] == "Wang's Takeout"
 
 
 
