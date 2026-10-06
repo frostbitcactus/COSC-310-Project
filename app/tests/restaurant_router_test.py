@@ -172,5 +172,57 @@ def test_update_restaurant_name_only_router():
     assert "name" in restaurant
     assert restaurant["name"] == "Wang's Takeout"
 
+def test_create_restaurants_invalid_review_count_router(tmp_path):
+    test_json = tmp_path / "restaurants.json"
+    test_json.write_text("[]")
+    
+    response = client.post("/restaurants", json = {
+        "name" : "Nina E's Pizza",
+        "cuisine" : "Italian",
+        "rating" : 4.8,
+        "review_count" : 12.5,
+        "delivery_time_min" : 25,
+        "delivery_time_max" : 35,
+        "delivery_fee" : 2.99,
+        "order_min_allowed_to_deliver" : 15,
+        "address" : "901 Columbus Ave, San Francisco, CA 94133",
+        "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
+        }
+    )
+    restaurant = response.json()
+
+    assert response.status_code == 422
+    assert "id" in restaurant
+    assert "name" in restaurant
+    assert restaurant["name"] == "Nina E's Pizza"
+
+def test_update_restaurants_invalid_review_count_router():
+    response = client.post("/restaurants", json = {
+        "name" : "Nina E's Pizza",
+        "cuisine" : "Italian",
+        "rating" : 4.8,
+        "review_count" : 342,
+        "delivery_time_min" : 25,
+        "delivery_time_max" : 35,
+        "delivery_fee" : 2.99,
+        "order_min_allowed_to_deliver" : 15,
+        "address" : "901 Columbus Ave, San Francisco, CA 94133",
+        "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
+        }
+    )
+    restaurant = response.json()
+
+    assert response.status_code == 201
+    assert "id" in restaurant
+    assert "name" in restaurant
+    assert restaurant["name"] == "Nina E's Pizza"
+
+    response = client.patch("/restaurants/" + restaurant["id"], json = {
+            "review_count" : 123.2
+            }
+        )
+
+    restaurant = response.json()
+    assert response.status_code == 422
 
 
