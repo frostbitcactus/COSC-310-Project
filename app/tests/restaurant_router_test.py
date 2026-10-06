@@ -77,7 +77,7 @@ def test_create_restaurants_router(tmp_path):
     test_json = tmp_path / "restaurants.json"
     test_json.write_text("[]")
     
-    response = client.post("/restaurants/", json = {
+    response = client.post("/restaurants", json = {
         "name" : "Nina E's Pizza",
         "cuisine" : "Italian",
         "rating" : 4.8,
@@ -92,13 +92,13 @@ def test_create_restaurants_router(tmp_path):
     )
     restaurant = response.json()
 
-    assert response.status_code == 200
+    assert response.status_code == 201
     assert "id" in restaurant
     assert "name" in restaurant
     assert restaurant["name"] == "Nina E's Pizza"
 
 def test_update_restaurant_router():
-    response = client.post("/restaurants/", json = {
+    response = client.post("/restaurants", json = {
         "name" : "Nina E's Pizza",
         "cuisine" : "Italian",
         "rating" : 4.8,
@@ -113,7 +113,7 @@ def test_update_restaurant_router():
     )
     restaurant = response.json()
 
-    assert response.status_code == 200
+    assert response.status_code == 201
     assert "id" in restaurant
     assert "name" in restaurant
     assert restaurant["name"] == "Nina E's Pizza"
@@ -141,7 +141,7 @@ def test_update_restaurant_router():
     assert restaurant["address"] == "123 China Town, San Francisco, CA 94133"
 
 def test_update_restaurant_name_only_router():
-    response = client.post("/restaurants/", json = {
+    response = client.post("/restaurants", json = {
         "name" : "Nina E's Pizza",
         "cuisine" : "Italian",
         "rating" : 4.8,
@@ -156,7 +156,7 @@ def test_update_restaurant_name_only_router():
     )
     restaurant = response.json()
 
-    assert response.status_code == 200
+    assert response.status_code == 201
     assert "id" in restaurant
     assert "name" in restaurant
     assert restaurant["name"] == "Nina E's Pizza"

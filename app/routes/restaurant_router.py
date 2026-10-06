@@ -20,7 +20,7 @@ def get_restaurant(restaurant_id: str):
 
     return restaurant
 
-@router.post("/restaurants/", response_model = RestaurantReading)
+@router.post("/restaurants", response_model = RestaurantReading, status_code = 201)
 def create_restaurant(restaurant_data : RestaurantWriting) -> RestaurantReading:
     service = RestaurantService(RestaurantRepository(get_restaurants_path()))
     restaurant = service.create_restaurant(restaurant_data)
