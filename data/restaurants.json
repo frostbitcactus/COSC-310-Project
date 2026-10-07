@@ -1,14 +1,28 @@
 [
   {
-    "id": "rest-001",
-    "name": "Popeyes Louisiana Kitchen",
-    "cuisine": "Chicken",
-    "address": "2090 Harvey Avenue, Kelowna, BC"
+    "id" : "rest-69dccb8159c94eb",
+    "name" : "Mama Rosa's Pizza",
+    "cuisine" : "Italian",
+    "rating" : 4.8,
+    "review_count" : 342,
+    "delivery_time_min" : 25,
+    "delivery_time_max" : 35,
+    "delivery_fee" : 2.99,
+    "order_min_allowed_to_deliver" : 15,
+    "address" : "901 Columbus Ave, San Francisco, CA 94133",
+    "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
   },
   {
-    "id": "rest-002",
-    "name": "Chipotle Mexican Grill",
-    "cuisine": "Mexican",
-    "address": "150-1950 Harvey Avenue, Kelowna, BC"
+    "id" : "rest-12512ce6e8ed402",
+    "name" : " Rosa's Pizza",
+    "cuisine" : "Italian",
+    "rating" : 3.8,
+    "review_count" : 342,
+    "delivery_time_min" : 25,
+    "delivery_time_max" : 35,
+    "delivery_fee" : 2.99,
+    "order_min_allowed_to_deliver" : 13,
+    "address" : "333 Columbus Ave, San Francisco, CA 94133",
+    "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
   }
 ]
