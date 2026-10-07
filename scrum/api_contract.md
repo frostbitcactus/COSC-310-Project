@@ -128,6 +128,8 @@ storing them separately:
         - Read Schema
     - Restaurant filtering 
     - Support case-insensitive filtering by restaurant name and cuisine. 
+- Menu Items copies an existing restaurant id to refer itself belonging to a particular restaurant
+- Menu Item generates is own Menu Item IDs.
 
 
 ### Task 3: Resources
