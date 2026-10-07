@@ -1,0 +1,14 @@
+[
+    {
+        "id": "rest-001",
+        "name": "PAKD Pizza",
+        "cuisine": "Italian",
+        "address": "123 Main Street"
+    },
+    {
+        "id": "rest-002",
+        "name": "PAKD Sushi",
+        "cuisine": "Japanese",
+        "address": "456 University Way"
+    }
+]
