@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage menu item | PAKD Lunch</title>
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./menu-item-form.css">
+</head>
+<body>
+    <main class="menu-editor">
+        <a href="./index.html">PAKD Lunch</a>
+        <h1 id="form-title">Add menu item</h1>
+        <p id="restaurant-name">Loading restaurant...</p>
+        <p id="form-status" role="status" aria-live="polite"></p>
+        <form id="menu-item-form">
+            <fieldset id="form-fields" disabled>
+                <legend>Item details</legend>
+                <label for="item-name">Name</label>
+                <input id="item-name" name="name" required>
+
+                <label for="menu-category">Category</label>
+                <select id="menu-category" name="menu_category" required></select>
+
+                <label for="original-price">Original price ($)</label>
+                <input id="original-price" name="original_price" type="number" min="0" step="any" required>
+                <small>Prices are rounded to two decimal places when saved.</small>
+
+                <label for="item-description">Description</label>
+                <textarea id="item-description" name="description" rows="3"></textarea>
+
+                <label for="discount-fraction">Discount fraction</label>
+                <input id="discount-fraction" name="discount_fraction" type="number" min="0" max="1" step="any" value="0" required>
+                <small>Use 0 for no discount or 0.25 for 25% off.</small>
+
+                <label for="picture-path">Picture path</label>
+                <input id="picture-path" name="picture_path" value="images/placeholder.png" required>
+
+                <label class="availability" for="available">
+                    <input id="available" name="available" type="checkbox" checked>
+                    Available to order
+                </label>
+                <button id="save-item" type="submit">Add item</button>
+            </fieldset>
+        </form>
+        <p><a id="next-item" hidden>Add another item</a></p>
+        <p><a id="back-to-restaurant" hidden>Back to restaurant</a></p>
+    </main>
+    <script type="module" src="./js/menu-item-form.js"></script>
+</body>
+</html>
