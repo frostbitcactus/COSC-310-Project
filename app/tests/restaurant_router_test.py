@@ -189,12 +189,23 @@ def test_create_restaurants_invalid_review_count_router(tmp_path):
         "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
         }
     )
-    restaurant = response.json()
 
+    restaurant = response.json()
     assert response.status_code == 422
-    assert "id" in restaurant
-    assert "name" in restaurant
-    assert restaurant["name"] == "Nina E's Pizza"
+    assert "id" not in restaurant
+    assert "name" not in restaurant
+    assert isinstance(restaurant['detail'][0]['input'], float)
+
+    if isinstance(restaurant['detail'][0]['input'], float):
+        test_json.write_text(restaurant['detail'][0]['msg'])
+        
+    """
+    The Format return by the JSON file
+    {'detail': [
+        {'type': 'int_from_float', 'loc': ['body', 'review_count'], 'msg': 'Input should be a valid integer, got a number with a fractional part', 'input': 12.5}
+        ]
+    }
+    """
 
 def test_update_restaurants_invalid_review_count_router():
     response = client.post("/restaurants", json = {
