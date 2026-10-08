@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>PAKD Lunch</title>
+
+    <link
+        rel="stylesheet"
+        href="./styles.css"
+    >
+</head>
+
+<body>
+
+    <!-- HERO / TOP SECTION -->
+    <header class="hero-header">
+
+        <div class="hero-overlay">
+
+            <div class="top-nav">
+
+                <a
+                    href="./index.html"
+                    class="logo"
+                >
+                    🍽 PAKD Lunch
+                </a>
+
+                <nav>
+                    <a
+                        href="./index.html"
+                        class="active-nav"
+                    >
+                        Home
+                    </a>
+
+                    <a href="#restaurants">
+                        Restaurants
+                    </a>
+                </nav>
+
+            </div>
+
+
+            <div class="hero-text">
+
+                <h1>PAKD Lunch</h1>
+
+                <p>
+                    Find food around campus without overthinking it.
+                </p>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <main>
+
+        <!-- INTRO -->
+        <section class="welcome-section">
+
+            <h2>
+                Welcome to PAKD Lunch
+            </h2>
+
+            <p>
+                Browse restaurants, compare delivery details,
+                and find something that sounds good.
+            </p>
+
+        </section>
+
+
+        <!-- FILTER BUTTONS -->
+        <section class="filter-section">
+
+            <div
+                id="cuisine-filters"
+                class="filters"
+            >
+            </div>
+
+        </section>
+
+
+        <!-- SEARCH -->
+        <section class="search-section">
+
+            <input
+                id="search-input"
+                type="text"
+                placeholder="Search restaurant name or cuisine..."
+            >
+
+        </section>
+
+
+        <!-- RESULTS INFO -->
+        <div class="results-row">
+
+            <p id="result-count"></p>
+
+            <p id="status">
+                Loading restaurants...
+            </p>
+
+        </div>
+
+
+        <!-- RESTAURANTS -->
+        <section
+            id="restaurants"
+            class="restaurant-section"
+        >
+
+            <div
+                id="restaurant-list"
+                class="restaurant-grid"
+            >
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+
+        <p>
+            PAKD Lunch — COSC 310
+        </p>
+
+    </footer>
+
+
+    <script
+        type="module"
+        src="./js/restaurants.js"
+    ></script>
+
+</body>
+
+</html>
