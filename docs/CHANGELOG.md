@@ -19,7 +19,12 @@ Example entry:
 - repository: Add RestaurantRepository with JSON read support. (#3, @davidibie)
 ```
 
+## [M1] - 2026-10-08
+
 ### Added
+- schema: Add MenuItemWriting with required-field checks, price rounding, discount limits, and protection against client-supplied IDs. (#56, @davidibie)
+- tests: Add menu-item schema tests for valid and invalid input, defaults, protected fields, whitespace handling, and price rounding. (#56, @davidibie)
+- docs: Record assistance and validation results for the menu-item schema and tests in PROVENANCE.md. (#56, @davidibie)
 
 ### Changed
 
