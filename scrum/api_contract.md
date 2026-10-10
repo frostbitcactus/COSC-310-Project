@@ -123,6 +123,9 @@ storing them separately:
     new_id = str(uuid.uuid4()).replace("-", "")[:15]
     ```
     - Generate a 15-character ID containing letters and numbers without hyphens. 
+    - IDs are a type prefix followed by those 15 lowercase hex characters, and the schemas reject any other format (`RESTAURANT_ID_PATTERN` in `app/schemas/restaurant.py`, `MENU_ITEM_ID_PATTERN` in `app/schemas/menu_item.py`):
+        - Restaurant IDs: `rest-` + 15 hex characters (e.g. `rest-69dccb8159c94eb`)
+        - Menu item IDs: `menu-` + 15 hex characters (e.g. `menu-8bad2fa32f89415`)
         - Create Schema, 
         - Update Schema,
         - Read Schema
