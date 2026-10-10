@@ -1,103 +1,66 @@
-
-import { getRestaurantById } from "./api.js";
-
+const params = new URLSearchParams(window.location.search);
+const restaurantId = params.get("restaurant_id");
 
 async function loadRestaurant() {
-
-    const params =
-        new URLSearchParams(window.location.search);
-
-    const restaurantId =
-        params.get("restaurant_id");
-
-    const errorMessage =
-        document.getElementById("error");
-
-    const restaurantName =
-        document.getElementById("restaurant-name");
-
-    const menuLink =
-        document.getElementById("menu-link");
-
-
     if (!restaurantId) {
+        document.getElementById("restaurant-name").textContent =
+            "Restaurant not found";
 
-        restaurantName.textContent = "";
-
-        errorMessage.textContent =
-            "No restaurant ID provided.";
+        document.getElementById("error").textContent =
+            "No restaurant selected.";
 
         return;
     }
 
-
     try {
+        const response = await fetch(
+    `/restaurants/${encodeURIComponent(restaurantId)}`
+);
 
-        const restaurant =
-            await getRestaurantById(restaurantId);
+        if (!response.ok) {
+            document.getElementById("restaurant-name").textContent =
+                "Restaurant not found";
 
-
-        if (!restaurant) {
-
-            restaurantName.textContent = "";
-
-            errorMessage.textContent =
+            document.getElementById("error").textContent =
                 "Restaurant not found.";
 
             return;
         }
 
+        const restaurant = await response.json();
 
-        document.getElementById(
-            "restaurant-name"
-        ).textContent = restaurant.name;
+        document.getElementById("restaurant-name").textContent =
+            restaurant.name;
 
-
-        document.getElementById(
-            "restaurant-id"
-        ).textContent =
+        document.getElementById("restaurant-id").textContent =
             `ID: ${restaurant.id}`;
 
-
-        document.getElementById(
-            "restaurant-cuisine"
-        ).textContent =
+        document.getElementById("restaurant-cuisine").textContent =
             `Cuisine: ${restaurant.cuisine}`;
 
-
-        document.getElementById(
-            "restaurant-address"
-        ).textContent =
+        document.getElementById("restaurant-address").textContent =
             `Address: ${restaurant.address}`;
 
+        document.getElementById("restaurant-rating").textContent =
+            `Rating: ${restaurant.rating}`;
+
+        document.getElementById("restaurant-delivery").textContent =
+            `Delivery: ${restaurant.delivery_time_min}-${restaurant.delivery_time_max} min`;
+
+        const menuLink = document.getElementById("menu-link");
 
         menuLink.href =
-            `./menu.html?restaurant_id=${encodeURIComponent(restaurant.id)}`;
+    `menu.html?restaurant_id=${encodeURIComponent(restaurant.id)}`;
 
         menuLink.hidden = false;
 
-
     } catch (error) {
+        document.getElementById("restaurant-name").textContent =
+            "Could not load restaurant";
 
-        restaurantName.textContent = "";
-
-        if (error.status === 404 ||
-            error.response?.status === 404 ||
-            /\b404\b/.test(error.message || "")) {
-
-            errorMessage.textContent =
-                "Restaurant not found.";
-
-        } else {
-
-            errorMessage.textContent =
-                "Could not load restaurant.";
-
-        }
-
-        console.error(error);
+        document.getElementById("error").textContent =
+            "Please try again.";
     }
 }
-
 
 loadRestaurant();
