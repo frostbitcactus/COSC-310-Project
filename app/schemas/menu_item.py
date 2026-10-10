@@ -2,6 +2,11 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.schemas.restaurant import RESTAURANT_ID_PATTERN
+
+# Agreed menu-item ID format: menu- followed by 15 lowercase hex characters from a uuid4.
+MENU_ITEM_ID_PATTERN = r"^menu-[0-9a-f]{15}$"
+
 
 class MenuItemWriting(BaseModel):
 
@@ -27,11 +32,10 @@ class MenuItemWriting(BaseModel):
 
 class MenuItem(MenuItemWriting):
 
-    # Stored records are read from JSON, so extra fields are ignored rather than rejected.
     model_config = ConfigDict(extra="ignore")
 
-    id: str
-    restaurant_id: str
+    id: str = Field(pattern=MENU_ITEM_ID_PATTERN)
+    restaurant_id: str = Field(pattern=RESTAURANT_ID_PATTERN)
 
 
 class MenuItemReading(MenuItem):
