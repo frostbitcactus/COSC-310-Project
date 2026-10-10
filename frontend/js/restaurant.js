@@ -1,3 +1,4 @@
+
 import { getRestaurantById } from "./api.js";
 
 
@@ -9,10 +10,21 @@ async function loadRestaurant() {
     const restaurantId =
         params.get("restaurant_id");
 
+    const errorMessage =
+        document.getElementById("error");
+
+    const restaurantName =
+        document.getElementById("restaurant-name");
+
+    const menuLink =
+        document.getElementById("menu-link");
+
 
     if (!restaurantId) {
 
-        document.getElementById("error").textContent =
+        restaurantName.textContent = "";
+
+        errorMessage.textContent =
             "No restaurant ID provided.";
 
         return;
@@ -27,7 +39,9 @@ async function loadRestaurant() {
 
         if (!restaurant) {
 
-            document.getElementById("error").textContent =
+            restaurantName.textContent = "";
+
+            errorMessage.textContent =
                 "Restaurant not found.";
 
             return;
@@ -37,6 +51,12 @@ async function loadRestaurant() {
         document.getElementById(
             "restaurant-name"
         ).textContent = restaurant.name;
+
+
+        document.getElementById(
+            "restaurant-id"
+        ).textContent =
+            `ID: ${restaurant.id}`;
 
 
         document.getElementById(
@@ -51,10 +71,29 @@ async function loadRestaurant() {
             `Address: ${restaurant.address}`;
 
 
+        menuLink.href =
+            `./menu.html?restaurant_id=${encodeURIComponent(restaurant.id)}`;
+
+        menuLink.hidden = false;
+
+
     } catch (error) {
 
-        document.getElementById("error").textContent =
-            "Could not load restaurant.";
+        restaurantName.textContent = "";
+
+        if (error.status === 404 ||
+            error.response?.status === 404 ||
+            /\b404\b/.test(error.message || "")) {
+
+            errorMessage.textContent =
+                "Restaurant not found.";
+
+        } else {
+
+            errorMessage.textContent =
+                "Could not load restaurant.";
+
+        }
 
         console.error(error);
     }
