@@ -25,7 +25,13 @@ Example entry:
 - schema: Add MenuItemWriting with required-field checks, price rounding, discount limits, and protection against client-supplied IDs. (#56, @davidibie)
 - tests: Add menu-item schema tests for valid and invalid input, defaults, protected fields, whitespace handling, and price rounding. (#56, @davidibie)
 - docs: Record assistance and validation results for the menu-item schema and tests in PROVENANCE.md. (#56, @davidibie)
+- schema: Add MenuItem for stored menu items and MenuItemReading with calculated discounted_price and is_discounted fields. (#20, @frostbitcactus)
+- tests: Add shared example menu-item records in conftest.py and schema tests for MenuItem and MenuItemReading. (#20, @frostbitcactus)
+- ci: Add GitHub Actions workflow that runs pytest on pull requests and pushes to main. (#66, @frostbitcactus)
+- docs: Add CHANGELOG.md with the agreed entry format. (#78, @frostbitcactus)
 
 ### Changed
+- schema: Make MenuItemWriting the base model that MenuItem and MenuItemReading extend, and default discount_fraction to 0.0. (#20, @frostbitcactus)
+- ci: Update actions/checkout and actions/setup-python to v7 to run on Node.js 24. (#66, @frostbitcactus)
 
 ### Fixed
