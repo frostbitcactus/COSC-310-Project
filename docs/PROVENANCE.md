@@ -29,3 +29,13 @@
 - **Use:** Codex wrote the initial implementation and tests at my request, then separated this task from the combined branch. The personal walkthrough explains the code; my complete walkthrough is still in progress.
 - **Scope:** schema: Add partial menu-item updates with rounding, protected fields, and explicit-null rejection.
 - **Checks:** Task-specific checks are recorded in `docs/task-60-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
+
+## M1 - Issue #61
+
+- **Student:** David Ibie (@davidibie)
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Files:** `app/repositories/menu_item_write_repository.py`, `app/tests/menu_item_write_repository_test.py`
+- **Use:** Codex wrote the initial implementation and tests at my request, then separated this task from the combined branch. The personal walkthrough explains the code; my complete walkthrough is still in progress.
+- **Scope:** repository: Add menu-item partial updates with restaurant matching and preservation tests.
+- **Checks:** Task-specific checks are recorded in `docs/task-61-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
