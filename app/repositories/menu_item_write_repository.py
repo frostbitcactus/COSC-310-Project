@@ -8,7 +8,6 @@ from app.schemas.menu_item_update import MenuItemUpdating
 
 
 class MenuItemWriteRepository:
-    # Share one lock across writer instances in this application process.
     _write_lock = Lock()
 
     def __init__(self, path):
@@ -42,7 +41,6 @@ class MenuItemWriteRepository:
         return items
 
     def _save_items(self, items: list[dict]) -> None:
-        # Finish writing a separate file before replacing the stored data.
         temporary_path = None
         try:
             with NamedTemporaryFile(mode="w", encoding="utf-8", dir=self.path.parent,
@@ -57,7 +55,7 @@ class MenuItemWriteRepository:
 
     def create_menu_item(self, data: MenuItemWriting, restaurant_id: str,
                          menu_item_id: str) -> dict:
-        # The service supplies both IDs and checks the restaurant/category.
+
         if not restaurant_id.strip() or not menu_item_id.strip():
             raise ValueError("Restaurant and menu item IDs cannot be empty")
 
