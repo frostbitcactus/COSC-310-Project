@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Restaurant</title>
+</head>
+<body>
+
+    <h1>Create Restaurant</h1>
+
+    <form id="restaurant-form">
+
+        <input id="name" type="text" placeholder="Name" required>
+        <br><br>
+
+        <input id="cuisine" type="text" placeholder="Cuisine" required>
+        <br><br>
+
+        <input id="rating" type="number" step="0.1" min="0" placeholder="Rating" required>
+        <br><br>
+
+        <input id="review_count" type="number" min="0" placeholder="Review Count" required>
+        <br><br>
+
+        <input id="delivery_time_min" type="number" min="0" placeholder="Min Delivery Time" required>
+        <br><br>
+
+        <input id="delivery_time_max" type="number" min="0" placeholder="Max Delivery Time" required>
+        <br><br>
+
+        <input id="delivery_fee" type="number" step="0.01" min="0" placeholder="Delivery Fee" required>
+        <br><br>
+
+        <input id="order_min_allowed_to_deliver"
+               type="number"
+               min="0"
+               placeholder="Minimum Order"
+               required>
+        <br><br>
+
+        <input id="address" type="text" placeholder="Address" required>
+        <br><br>
+
+        <input id="menu_categories"
+               type="text"
+               placeholder="Breakfast,Lunch,Dinner"
+               required>
+        <br><br>
+
+        <button type="submit">
+            Create Restaurant
+        </button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <script>
+        document
+            .getElementById("restaurant-form")
+            .addEventListener("submit", async (event) => {
+
+                event.preventDefault();
+
+                const restaurant = {
+                    name: document.getElementById("name").value,
+                    cuisine: document.getElementById("cuisine").value,
+                    rating: parseFloat(document.getElementById("rating").value),
+                    review_count: parseInt(document.getElementById("review_count").value),
+                    delivery_time_min: parseInt(document.getElementById("delivery_time_min").value),
+                    delivery_time_max: parseInt(document.getElementById("delivery_time_max").value),
+                    delivery_fee: parseFloat(document.getElementById("delivery_fee").value),
+                    order_min_allowed_to_deliver: parseInt(
+                        document.getElementById("order_min_allowed_to_deliver").value
+                    ),
+                    address: document.getElementById("address").value,
+                    menu_categories: document
+                        .getElementById("menu_categories")
+                        .value
+                        .split(",")
+                        .map(category => category.trim())
+                };
+
+                const response = await fetch(
+                    "http://127.0.0.1:8000/restaurants",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(restaurant)
+                    }
+                );
+
+                document.getElementById("message").textContent =
+                    response.ok
+                        ? "Restaurant created successfully!"
+                        : "Failed to create restaurant.";
+            });
+    </script>
+
+</body>
+</html>
