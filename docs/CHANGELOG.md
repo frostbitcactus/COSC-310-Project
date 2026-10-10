@@ -22,6 +22,7 @@ Example entry:
 ## [M1] - 2026-10-08
 
 ### Added
+- frontend: Add edit prefill, PATCH requests, changed-field updates, and edit tests. (#63, @davidibie)
 - frontend: Add menu-item creation form, input validation, error feedback, and duplicate-submit tests. (#59, @davidibie)
 - schema: Add MenuItemWriting with required-field checks, price rounding, discount limits, and protection against client-supplied IDs. (#56, @davidibie)
 - tests: Add menu-item schema tests for valid and invalid input, defaults, protected fields, whitespace handling, and price rounding. (#56, @davidibie)

@@ -1,5 +1,6 @@
-export function menuItemUrl(restaurantId) {
-    return `/restaurants/${encodeURIComponent(restaurantId)}/menu`;
+export function menuItemUrl(restaurantId, itemId = null) {
+    const menuUrl = `/restaurants/${encodeURIComponent(restaurantId)}/menu`;
+    return itemId === null ? menuUrl : `${menuUrl}/${encodeURIComponent(itemId)}`;
 }
 
 async function readResponse(response) {
@@ -31,9 +32,12 @@ export function createMenuApi(request = fetch) {
         async getRestaurant(restaurantId) {
             return readResponse(await request(`/restaurants/${encodeURIComponent(restaurantId)}`));
         },
+        async getItem(restaurantId, itemId) {
+            return readResponse(await request(menuItemUrl(restaurantId, itemId)));
+        },
         async saveItem(restaurantId, itemId, data) {
-            const response = await request(menuItemUrl(restaurantId), {
-                method: "POST",
+            const response = await request(menuItemUrl(restaurantId, itemId), {
+                method: itemId === null ? "POST" : "PATCH",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify(data),
             });

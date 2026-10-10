@@ -19,3 +19,13 @@
 - **Use:** Codex wrote the initial implementation and tests at my request, then separated this task from the combined branch. The personal walkthrough explains the code; my complete walkthrough is still in progress.
 - **Scope:** frontend: Add menu-item creation form, input validation, error feedback, and duplicate-submit tests.
 - **Checks:** Task-specific checks are recorded in `docs/task-59-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
+
+## M1 - Issue #63
+
+- **Student:** David Ibie (@davidibie)
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Files:** `frontend/js/menu-item-*.js`, `frontend/tests/menu-item-logic.test.mjs`, `frontend/tests/menu-item-form.test.mjs`
+- **Use:** Codex wrote the initial implementation and tests at my request, then separated this task from the combined branch. The personal walkthrough explains the code; my complete walkthrough is still in progress.
+- **Scope:** frontend: Add edit prefill, PATCH requests, changed-field updates, and edit tests.
+- **Checks:** Task-specific checks are recorded in `docs/task-63-validation.md`. Final real-endpoint integration remains pending for frontend tasks.

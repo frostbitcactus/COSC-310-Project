@@ -1,14 +1,16 @@
 import {createMenuApi} from "./menu-item-api.js";
-import {readItemValues} from "./menu-item-values.js";
+import {changedFields, readItemValues} from "./menu-item-values.js";
 
 export async function setupMenuItemForm(document, search, api = createMenuApi()) {
     const params = new URLSearchParams(search);
     const restaurantId = params.get("restaurant_id");
+    const itemId = params.get("item_id");
     const form = document.getElementById("menu-item-form");
     const fields = document.getElementById("form-fields");
     const status = document.getElementById("form-status");
     const saveButton = document.getElementById("save-item");
     const category = document.getElementById("menu-category");
+    let original = null;
     let saving = false;
     let created = false;
 
@@ -27,14 +29,14 @@ export async function setupMenuItemForm(document, search, api = createMenuApi())
         document.getElementById("available").checked = item.available;
     }
 
-    if (!restaurantId || params.has("item_id")) {
+    if (!restaurantId || (params.has("item_id") && !itemId)) {
         document.getElementById("restaurant-name").textContent = "";
-        showStatus("Open this add form with a restaurant ID. Editing is not available in this task.", true);
+        showStatus("Open this form with a restaurant ID and, when editing, an item ID.", true);
         return;
     }
 
-    document.getElementById("form-title").textContent = "Add menu item";
-    saveButton.textContent = "Add item";
+    document.getElementById("form-title").textContent = itemId ? "Edit menu item" : "Add menu item";
+    saveButton.textContent = itemId ? "Save changes" : "Add item";
     const backLink = document.getElementById("back-to-restaurant");
     backLink.href = `./restaurant.html?restaurant_id=${encodeURIComponent(restaurantId)}`;
     backLink.hidden = false;
@@ -50,6 +52,13 @@ export async function setupMenuItemForm(document, search, api = createMenuApi())
             option.value = name;
             option.textContent = name;
             category.append(option);
+        }
+        if (itemId) {
+            original = await api.getItem(restaurantId, itemId);
+            if (original.id !== itemId || original.restaurant_id !== restaurantId) {
+                throw new Error("This item does not belong to the selected restaurant.");
+            }
+            showItem(original);
         }
         fields.disabled = false;
         showStatus("");
@@ -71,13 +80,19 @@ export async function setupMenuItemForm(document, search, api = createMenuApi())
                 picture_path: document.getElementById("picture-path").value,
                 available: document.getElementById("available").checked,
             });
+            const changes = itemId ? changedFields(values, original) : values;
+            if (itemId && Object.keys(changes).length === 0) {
+                showStatus("No changes to save.");
+                return;
+            }
             saving = true;
             fields.disabled = true;
             showStatus("Saving...");
-            const saved = await api.saveItem(restaurantId, null, values);
+            const saved = await api.saveItem(restaurantId, itemId, changes);
             showItem(saved);
-            created = true;
-            showStatus("Menu item added.");
+            original = saved;
+            created = itemId === null;
+            showStatus(created ? "Menu item added." : "Changes saved.");
             if (created) {
                 const nextLink = document.getElementById("next-item");
                 nextLink.href = `./menu-item-form.html?restaurant_id=${encodeURIComponent(restaurantId)}`;
