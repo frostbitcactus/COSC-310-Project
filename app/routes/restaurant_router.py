@@ -8,8 +8,18 @@ from app.core.config import get_restaurants_path
 router = APIRouter()
 
 @router.get("/restaurants", response_model=list[RestaurantReading])
-def get_restaurants():
-    return RestaurantService(RestaurantRepository(get_restaurants_path())).get_all_restaurants() 
+def get_restaurants(
+    name: str | None = None,
+    cuisine: str | None = None
+):
+    service = RestaurantService(
+        RestaurantRepository(get_restaurants_path())
+    )
+
+    return service.get_all_restaurants(
+        name=name,
+        cuisine=cuisine
+    )
 
 @router.get("/restaurants/{restaurant_id}", response_model=RestaurantReading)
 def get_restaurant(restaurant_id: str):
