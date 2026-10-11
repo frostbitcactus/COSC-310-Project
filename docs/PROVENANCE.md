@@ -27,3 +27,13 @@
 - **Tool:** OpenAI Codex
 - **Files:** `app/tests/menu_item_update_schema_test.py`
 - **Use:** The initial versions of these tests were written by AI.
+
+## M1 - Issue #20
+
+- **Student:** Ammaar Mahmoud (@frostbitcactus)
+- **Files:** `app/schemas/menu_item.py`, `app/tests/conftest.py`, `app/tests/menu_item_reading_schema_test.py`
+- **Label:** AI-ASSISTED
+- **Tool:** Claude Code (Anthropic)
+- **Use:** Helped explain inheritance, model configuration, validators, pytest fixtures, and how shared example records should be structured.
+- **Checks:** 16 new schema tests passed. Full suite: 73 passed, 1 dependency warning.
+- **PR:** Related to issue #20.
