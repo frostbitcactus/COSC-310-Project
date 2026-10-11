@@ -37,3 +37,21 @@
 - **Use:** Helped explain inheritance, model configuration, validators, pytest fixtures, and how shared example records should be structured.
 - **Checks:** 16 new schema tests passed. Full suite: 73 passed, 1 dependency warning.
 - **PR:** Related to issue #20.
+
+## M1 - Issue #58
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/services/menu_item_write_service.py`, `app/routes/menu_item_write_router.py`, `app/core/config.py`, `app/main.py`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Use:** Helped with Python functions, service rules, configurable file paths, API responses, and connecting the service to the repository.
+- **Checks:** Creation branch 125 passed, 1 existing dependency warning.
+
+## M1 - Creation endpoint test files
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/tests/menu_write_fixtures.py`, `app/tests/menu_item_create_endpoint_test.py`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** The initial versions of these tests were written by AI.
+- **Checks:** Tests use temporary files and check valid requests, rejected inputs, missing resources, category rules, and preservation of stored records.
