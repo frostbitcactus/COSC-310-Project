@@ -6,10 +6,32 @@ class RestaurantService:
     def __init__(self,repository:RestaurantRepository):
         self.repository = repository
 
-    def get_all_restaurants(self):
-         
-        return self.repository.get_all()
+    def get_all_restaurants(
+        self,
+        name: str | None = None,
+        cuisine: str | None = None
+    ):
+        restaurants = self.repository.get_all()
 
+        if name:
+            search_name = name.strip().casefold()
+
+            restaurants = [
+                restaurant
+                for restaurant in restaurants
+                if search_name in restaurant.name.casefold()
+            ]
+
+        if cuisine:
+            search_cuisine = cuisine.strip().casefold()
+
+            restaurants = [
+                restaurant
+                for restaurant in restaurants
+                if restaurant.cuisine.casefold() == search_cuisine
+            ]
+
+        return restaurants
 
     def get_restaurant_by_id(self,restaurant_id):
 
