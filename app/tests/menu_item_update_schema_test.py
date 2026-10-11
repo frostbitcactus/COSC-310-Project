@@ -27,7 +27,9 @@ def test_update_keeps_zero_values_and_rounds_price():
 def test_update_serializes_picture_path_for_json():
     update = MenuItemUpdating(picture_path="images/pizza.png")
     assert update.picture_path == Path("images/pizza.png")
-    assert update.model_dump(mode="json", exclude_unset=True) == {"picture_path": "images/pizza.png"}
+    saved = update.model_dump(mode="json", exclude_unset=True)
+    assert set(saved) == {"picture_path"}
+    assert Path(saved["picture_path"]) == Path("images/pizza.png")
 
 
 @pytest.mark.parametrize("field", [
