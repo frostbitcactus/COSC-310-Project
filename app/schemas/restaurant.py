@@ -1,5 +1,8 @@
 from pydantic import BaseModel, Field
 
+# Agreed restaurant ID format: rest- followed by 15 lowercase hex characters from a uuid4.
+RESTAURANT_ID_PATTERN = r"^rest-[0-9a-f]{15}$"
+
 class Restaurant(BaseModel):
 
     """
@@ -13,7 +16,7 @@ class Restaurant(BaseModel):
 
 class RestaurantReading(BaseModel):
 
-    id : str
+    id : str = Field(pattern=RESTAURANT_ID_PATTERN)
     name: str
     cuisine : str
     rating : float 

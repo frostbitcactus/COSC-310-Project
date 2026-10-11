@@ -1,6 +1,6 @@
 # Issue #59: validation
 
-Run locally on 2026-10-10. No PR opened or branch pushed.
+Run locally on 2026-10-10. Existing task PR is open. The latest local changes have not been committed or pushed.
 
 `/Users/david/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node --test frontend/tests/menu-item-logic.test.mjs frontend/tests/menu-item-form.test.mjs`
 
