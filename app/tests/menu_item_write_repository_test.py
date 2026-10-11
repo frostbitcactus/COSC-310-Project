@@ -36,7 +36,7 @@ def test_create_preserves_existing_records_and_persists(menu_file, item_data):
     assert read_items(menu_file) == before + [saved]
     assert saved["id"] == "item-3"
     assert saved["restaurant_id"] == "restaurant-1"
-    assert saved["picture_path"] == "images/pizza.png"
+    assert Path(saved["picture_path"]) == Path("images/pizza.png")
     assert "discounted_price" not in saved
     reopened = MenuItemWriteRepository(menu_file)
     assert read_items(reopened.path) == before + [saved]

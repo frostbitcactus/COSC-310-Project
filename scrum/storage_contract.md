@@ -14,6 +14,8 @@ The restaurant and menu item repository should be in different files.
 ```
 The code block above is what create the the random suffix for the restaurant's **id** and menu item's **id** and **restaurant_id** .
 
+The suffix is prefixed with `rest-` for restaurant IDs and `menu-` for menu item IDs. The agreed patterns are defined as `RESTAURANT_ID_PATTERN` in `app/schemas/restaurant.py` and `MENU_ITEM_ID_PATTERN` in `app/schemas/menu_item.py`; stored records that do not match them fail validation when read.
+
 **Restaurant JSON Path**: data/restaurants.json
 
 **Menu Item JSON Path**: data/menu_items.json
