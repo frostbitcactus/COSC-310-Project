@@ -14,15 +14,25 @@ async function loadRestaurant() {
 
     try {
         const response = await fetch(
-    `/restaurants/${encodeURIComponent(restaurantId)}`
-);
+            `/restaurants/${encodeURIComponent(restaurantId)}`
+        );
 
-        if (!response.ok) {
+        if (response.status === 404) {
             document.getElementById("restaurant-name").textContent =
                 "Restaurant not found";
 
             document.getElementById("error").textContent =
                 "Restaurant not found.";
+
+            return;
+        }
+
+        if (!response.ok) {
+            document.getElementById("restaurant-name").textContent =
+                "Could not load restaurant";
+
+            document.getElementById("error").textContent =
+                "Something went wrong. Please try again.";
 
             return;
         }
@@ -50,7 +60,7 @@ async function loadRestaurant() {
         const menuLink = document.getElementById("menu-link");
 
         menuLink.href =
-    `menu.html?restaurant_id=${encodeURIComponent(restaurant.id)}`;
+            `menu.html?restaurant_id=${encodeURIComponent(restaurant.id)}`;
 
         menuLink.hidden = false;
 
