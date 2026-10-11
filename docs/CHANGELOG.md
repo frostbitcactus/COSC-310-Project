@@ -22,6 +22,13 @@ Example entry:
 ## [M1] - 2026-10-10
 
 ### Added
+- service: Add menu-item partial updates with restaurant and category checks. (#62, @davidibie)
+- route: Add PATCH /restaurants/{restaurant_id}/menu/{item_id} with 200, 404, and 422 responses. (#62, @davidibie)
+- tests: Add isolated update service and endpoint tests, including create then update. (#62, @davidibie)
+
+## [M1] - 2026-10-10
+
+### Added
 - service: Add menu-item creation rules, unique IDs, and calculated response prices. (#58, @davidibie)
 - route: Add POST /restaurants/{restaurant_id}/menu with 201, 404, and 422 responses. (#58, @davidibie)
 - config: Add a configurable menu-item data path and register the write router. (#58, @davidibie)
@@ -33,6 +40,8 @@ Example entry:
 ## [M1] - 2026-10-08
 
 ### Added
+- repository: Add menu-item partial updates with restaurant matching and preservation tests. (#61, @davidibie)
+- schema: Add partial menu-item updates with rounding, protected fields, and explicit-null rejection. (#60, @davidibie)
 - repository: Add menu-item creation, duplicate-ID checks, safe writes, and isolated creation tests. (#57, @davidibie)
 - schema: Add MenuItemWriting with required-field checks, price rounding, discount limits, and protection against client-supplied IDs. (#56, @davidibie)
 - tests: Add menu-item schema tests for valid and invalid input, defaults, protected fields, whitespace handling, and price rounding. (#56, @davidibie)
