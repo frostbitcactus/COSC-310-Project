@@ -1,0 +1,60 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from app import main
+
+
+@pytest.fixture
+def client(menu_path, restaurants_path, monkeypatch):
+    monkeypatch.setenv("MENU_ITEMS_DATA_PATH", str(menu_path))
+    monkeypatch.setenv("RESTAURANTS_DATA_PATH", str(restaurants_path))
+    return TestClient(main.app)
+
+
+def test_get_menu_returns_items_with_calculated_fields(client):
+    response = client.get("/restaurants/rest-69dccb8159c94eb/menu")
+
+    assert response.status_code == 200
+    menu = response.json()
+    assert [item["id"] for item in menu] == ["menu-8bad2fa32f89415"]
+    assert menu[0]["restaurant_id"] == "rest-69dccb8159c94eb"
+    assert menu[0]["discounted_price"] == 12.95
+    assert menu[0]["is_discounted"] is True
+    assert menu[0]["picture_path"] == "images/placeholder.png"
+
+
+def test_get_menu_excludes_other_restaurants_items(client):
+    menu = client.get("/restaurants/rest-12512ce6e8ed402/menu").json()
+
+    assert {item["restaurant_id"] for item in menu} == {"rest-12512ce6e8ed402"}
+    assert "menu-8bad2fa32f89415" not in [item["id"] for item in menu]
+
+
+def test_get_menu_returns_empty_list_for_restaurant_without_items(client, empty_menu_restaurant_id):
+    response = client.get(f"/restaurants/{empty_menu_restaurant_id}/menu")
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_get_menu_returns_404_for_unknown_restaurant(client):
+    response = client.get("/restaurants/rest-ffffffffffffff0/menu")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Restaurant not found"}
+
+
+def test_get_menu_returns_404_for_malformed_restaurant_id(client):
+    response = client.get("/restaurants/not-a-real-id/menu")
+
+    assert response.status_code == 404
+
+
+def test_get_menu_is_documented_with_response_model_and_404(client):
+    operation = client.get("/openapi.json").json()["paths"]["/restaurants/{restaurant_id}/menu"]["get"]
+
+    assert operation["summary"] == "Get a restaurant's menu"
+    assert "404" in operation["responses"]
+    assert operation["parameters"][0]["description"]
+    schema = operation["responses"]["200"]["content"]["application/json"]["schema"]
+    assert schema["items"]["$ref"].endswith("/MenuItemReading")

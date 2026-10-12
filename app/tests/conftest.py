@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 
@@ -37,3 +39,58 @@ def menu_item_records() -> list[dict]:
 @pytest.fixture
 def menu_item_record(menu_item_records) -> dict:
     return menu_item_records[0]
+
+
+# Restaurants matching the example menu items, plus one restaurant with no menu items.
+EMPTY_MENU_RESTAURANT_ID = "rest-0a1b2c3d4e5f607"
+
+
+def _restaurant_record(restaurant_id: str, name: str) -> dict:
+    return {
+        "id": restaurant_id,
+        "name": name,
+        "cuisine": "Italian",
+        "rating": 4.5,
+        "review_count": 100,
+        "delivery_time_min": 20,
+        "delivery_time_max": 30,
+        "delivery_fee": 2.99,
+        "order_min_allowed_to_deliver": 15,
+        "address": "901 Columbus Ave, San Francisco, CA 94133",
+        "menu_categories": ["Pizza", "Pasta", "Dessert", "Starters"],
+    }
+
+
+RESTAURANT_RECORDS: list[dict] = [
+    _restaurant_record("rest-69dccb8159c94eb", "Mama Rosa's Pizza"),
+    _restaurant_record("rest-12512ce6e8ed402", "Rosa's Pasta"),
+    _restaurant_record(EMPTY_MENU_RESTAURANT_ID, "Empty Kitchen"),
+]
+
+
+@pytest.fixture
+def write_json():
+    def write(path, records) -> None:
+        with open(path, "w") as file:
+            json.dump(records, file)
+
+    return write
+
+
+@pytest.fixture
+def empty_menu_restaurant_id() -> str:
+    return EMPTY_MENU_RESTAURANT_ID
+
+
+@pytest.fixture
+def menu_path(tmp_path, menu_item_records, write_json):
+    path = tmp_path / "menu_items.json"
+    write_json(path, menu_item_records)
+    return path
+
+
+@pytest.fixture
+def restaurants_path(tmp_path, write_json):
+    path = tmp_path / "restaurants.json"
+    write_json(path, [dict(record) for record in RESTAURANT_RECORDS])
+    return path

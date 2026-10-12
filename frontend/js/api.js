@@ -43,6 +43,48 @@ export async function getRestaurantById(restaurantId) {
 }
 
 
+export class NotFoundError extends Error {}
+
+
+export async function getMenu(restaurantId) {
+
+    if (USE_MOCKS) {
+
+        const restaurant = await getRestaurantById(restaurantId);
+
+        if (!restaurant) {
+            throw new NotFoundError("Restaurant not found");
+        }
+
+        const response = await fetch("./mocks/menu_items.json");
+
+        if (!response.ok) {
+            throw new Error("Failed to load menu");
+        }
+
+        const items = await response.json();
+
+        return items.filter(
+            item => item.restaurant_id === restaurantId
+        );
+    }
+
+    const response = await fetch(
+        `${API_BASE_URL}/restaurants/${encodeURIComponent(restaurantId)}/menu`
+    );
+
+    if (response.status === 404) {
+        throw new NotFoundError("Restaurant not found");
+    }
+
+    if (!response.ok) {
+        throw new Error("Failed to load menu");
+    }
+
+    return await response.json();
+}
+
+
 export function isMockMode() {
     return USE_MOCKS;
 }
