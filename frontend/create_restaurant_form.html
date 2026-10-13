@@ -70,7 +70,7 @@
             <label for="menu-categories">Menu Categories</label><br>
                 <input type="text" id="menu-categories" name="menu-categories", placeholder="Breakfast, Lunch, Dinner", required><br>
             <button type="reset">Reset</button><br>
-            <button type="submit">Create Restaurant</button>
+            <button id="create-restaurant-button", type="submit">Create Restaurant</button>
         </fieldset>       
     </form>
     <br>
@@ -99,22 +99,35 @@
     async function sendData()
     {
         const restaurant = createRestaurantDictionary()
-        const response = await fetch("/restaurants", {
+        document.getElementById("create-restaurant-button").disabled = true
+        try 
+        {
+            const response = await fetch("/restaurants", {
             method: "POST",
             headers : {
-                "Content-Type" : "application/json"
-            },
-            body: JSON.stringify(restaurant)
-        })
-        document.getElementById("message-response").textContent = response.ok ? "Restaurant created successfully" : "Failed to create Restaurant"
+                    "Content-Type" : "application/json"
+                },
+                body: JSON.stringify(restaurant)
+            })
 
-        if(!response.ok)
-        {
-            console.log(await response.json())
-            return
+            document.getElementById("message-response").textContent = response.ok ? "Restaurant created successfully" : "Failed to create Restaurant"
+        
+            if (response.ok)
+            {
+                setTimeout(() => {window.location.href ="./index.html"}, 2000)
+            }
+
         }
-
-        setTimeout(() => {window.location.href ="./index.html"}, 2000)
+        catch (errorType)
+        {
+            console.error("Response Failed: ", errorType)
+            document.getElementById("message-response").textContent = "Unable to Connect to Server. Please Try Again."
+            document.getElementById("create-restaurant-button").style.display = "none"
+        }
+        finally
+        {
+            document.getElementById("create-restaurant-button").disabled = false
+        }
     }
 
     var create_restaurant = document.getElementById("create-restaurant-form")
@@ -131,6 +144,10 @@
 <!-- https://www.w3schools.com/html/html_forms.asp -->
 <!-- https://www.w3schools.com/tags/tag_fieldset.asp -->
 <!-- https://www.w3schools.com/tags/tag_style.as -->
+<!-- Disabling HTML buttons -->
+<!-- https://www.w3schools.com/jsref/prop_pushbutton_disabled.asp -->
+<!-- How to hide a button using Javascript -->
+<!-- https://www.w3schools.com/howto/howto_js_toggle_hide_show.asp -->
 <!-- JavaScript -->
 <!-- https://www.w3schools.com/js/js_htmldom_eventlistener.asp -->
 <!-- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify -->
@@ -139,4 +156,4 @@
 <!-- JavaScript Dictionaries -->
 <!-- https://medium.com/@ryan_forrester_/dictionaries-in-javascript-how-to-guide-05457a0c581b -->
 <!-- JavaScript Strings -->
- <!-- https://stackoverflow.com/questions/2470089/javascript-getelementbyid-and-convert-it-to-string -->
+<!-- https://stackoverflow.com/questions/2470089/javascript-getelementbyid-and-convert-it-to-string -->

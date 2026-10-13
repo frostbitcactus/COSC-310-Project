@@ -73,7 +73,7 @@
             <label for="menu-categories">Menu Categories</label><br>
                 <input type="text" id="menu-categories" name="menu-categories", placeholder="Breakfast, Lunch, Dinner"><br>
             <button type="reset">Reset</button><br>
-            <button type="submit">Update Restaurant</button>
+            <button id="update-restaurant-button", type="submit">Update Restaurant</button>
         </fieldset>       
     </form>
     <br>
@@ -133,22 +133,30 @@
     {
         const restaurantID = document.getElementById("restaurant-id").value
         const restaurant = UpdateRestaurantDictionary()
-        const response = await fetch(`/restaurants/${restaurantID}`, {
-            method: "PATCH",
-            headers : {
-                "Content-Type" : "application/json"
-            },
-            body: JSON.stringify(restaurant)
-        })
-        document.getElementById("message-response").textContent = response.ok ? "Restaurant Updated successfully" : "Failed to Update Restaurant"
-
-        if(!response.ok)
+        document.getElementById("update-restaurant-button").disabled = false
+        try 
         {
-            console.log(await response.json())
-            return;
+            const response = await fetch(`/restaurants/${restaurantID}`, {
+            method: "PATCH",
+                headers : {
+                    "Content-Type" : "application/json"
+                },
+                body: JSON.stringify(restaurant)
+            })
+            document.getElementById("message-response").textContent = response.ok ? "Restaurant Updated Successfully" : "Failed to Update Restaurant"
+
+            setTimeout(() => {window.location.href ="./index.html"}, 2000)
         }
-            
-        setTimeout(() => {window.location.href ="./index.html"}, 2000)
+        catch (errorType)
+        {
+            console.error("Response Failed: ", errorType)
+            document.getElementById("message-response").textContent = "Unable to Connect to Server. Please Try Again."
+            document.getElementById("update-restaurant-button").style.display = "none"
+        }
+        finally
+        {
+            document.getElementById("update-restaurant-button").disabled = true
+        }
     }
 
     var Update_restaurant = document.getElementById("update-restaurant-form")
@@ -165,6 +173,10 @@
 <!-- https://www.w3schools.com/html/html_forms.asp -->
 <!-- https://www.w3schools.com/tags/tag_fieldset.asp -->
 <!-- https://www.w3schools.com/tags/tag_style.as -->
+<!-- Disabling HTML buttons -->
+<!-- https://www.w3schools.com/jsref/prop_pushbutton_disabled.asp -->
+<!-- How to hide a button using Javascript -->
+<!-- https://www.w3schools.com/howto/howto_js_toggle_hide_show.asp -->
 <!-- JavaScript -->
 <!-- https://www.w3schools.com/js/js_htmldom_eventlistener.asp -->
 <!-- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify -->
@@ -173,4 +185,4 @@
 <!-- JavaScript Dictionaries -->
 <!-- https://medium.com/@ryan_forrester_/dictionaries-in-javascript-how-to-guide-05457a0c581b -->
 <!-- JavaScript Strings -->
- <!-- https://stackoverflow.com/questions/2470089/javascript-getelementbyid-and-convert-it-to-string -->
+<!-- https://stackoverflow.com/questions/2470089/javascript-getelementbyid-and-convert-it-to-string -->
