@@ -10,6 +10,16 @@
 - **Checks:** 35 schema tests passed. Full suite: 56 passed, 1 existing restaurant-router test failed, and 1 dependency warning.
 - **PR:** #85 (merged); related to issue #56.
 
+## M1 - Issue #60
+
+- **Student:** David Ibie (@davidibie)
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Files:** `app/schemas/menu_item_update.py`
+- **Use:** Helped explain validation, partial updates, file handling, tests, and frontend requests.
+- **Scope:** schema: Add partial menu-item updates with rounding, protected fields, and explicit-null rejection.
+- **Checks:** Task-specific checks are recorded in `docs/task-60-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
+
 ## M1 - Issue #57
 
 - **Student:** David Ibie (@davidibie)
@@ -25,7 +35,7 @@
 - **Student:** David Ibie (@davidibie)
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
-- **Files:** `app/tests/menu_item_write_repository_test.py`
+- **Files:** `app/tests/menu_item_update_schema_test.py`, `app/tests/menu_item_write_repository_test.py`
 - **Use:** The initial versions of these tests were written by AI.
 
 ## M1 - Issue #20
