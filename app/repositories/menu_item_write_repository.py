@@ -4,6 +4,7 @@ from tempfile import NamedTemporaryFile
 from threading import Lock
 
 from app.schemas.menu_item import MenuItemWriting
+from app.schemas.menu_item_update import MenuItemUpdating
 
 
 class MenuItemWriteRepository:
@@ -70,3 +71,16 @@ class MenuItemWriteRepository:
             items.append(new_item)
             self._save_items(items)
             return new_item
+          
+    def update_menu_item(self, data: MenuItemUpdating, menu_item_id: str,
+                         restaurant_id: str) -> dict | None:
+        with self._write_lock:
+            items = self._read_items()
+            for item in items:
+                if item["id"] == menu_item_id and item["restaurant_id"] == restaurant_id:
+                    changes = data.model_dump(mode="json", exclude_unset=True)
+                    if changes:
+                        item.update(changes)
+                        self._save_items(items)
+                    return item
+            return None

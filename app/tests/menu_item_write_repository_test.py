@@ -6,6 +6,7 @@ import pytest
 
 from app.repositories.menu_item_write_repository import MenuItemWriteRepository
 from app.schemas.menu_item import MenuItemWriting
+from app.schemas.menu_item_update import MenuItemUpdating
 
 
 @pytest.fixture
@@ -39,6 +40,7 @@ def test_create_preserves_existing_records_and_persists(menu_file, item_data):
     assert Path(saved["picture_path"]) == Path("images/pizza.png")
     assert "discounted_price" not in saved
     reopened = MenuItemWriteRepository(menu_file)
+    assert reopened.update_menu_item(MenuItemUpdating(), "item-3", "restaurant-1") == saved
     assert read_items(reopened.path) == before + [saved]
 
 
@@ -52,6 +54,37 @@ def test_duplicate_id_does_not_change_storage(menu_file, item_data):
     before = menu_file.read_bytes()
     with pytest.raises(ValueError, match="already exists"):
         MenuItemWriteRepository(menu_file).create_menu_item(item_data, "restaurant-2", "item-1")
+    assert menu_file.read_bytes() == before
+
+
+def test_update_preserves_ids_omitted_fields_and_other_items(menu_file):
+    before = read_items(menu_file)
+    changes = MenuItemUpdating(name="New Pizza", original_price=4.236, available=False, discount_fraction=0)
+    saved = MenuItemWriteRepository(menu_file).update_menu_item(changes, "item-1", "restaurant-1")
+    expected = {**before[0], "name": "New Pizza", "original_price": 4.24,
+                "available": False, "discount_fraction": 0}
+    assert saved == expected
+    assert read_items(menu_file) == [expected, before[1]]
+    reopened = MenuItemWriteRepository(menu_file)
+    assert reopened.update_menu_item(MenuItemUpdating(), "item-1", "restaurant-1") == expected
+
+
+@pytest.mark.parametrize("item_id,restaurant_id", [
+    ("missing", "restaurant-1"), ("item-1", "restaurant-2"),
+])
+def test_missing_or_wrong_parent_does_not_write(menu_file, item_id, restaurant_id):
+    before = menu_file.read_bytes()
+    result = MenuItemWriteRepository(menu_file).update_menu_item(
+        MenuItemUpdating(name="Changed"), item_id, restaurant_id,
+    )
+    assert result is None
+    assert menu_file.read_bytes() == before
+
+
+def test_empty_update_does_not_rewrite_file(menu_file):
+    before = menu_file.read_bytes()
+    result = MenuItemWriteRepository(menu_file).update_menu_item(MenuItemUpdating(), "item-1", "restaurant-1")
+    assert result == read_items(menu_file)[0]
     assert menu_file.read_bytes() == before
 
 

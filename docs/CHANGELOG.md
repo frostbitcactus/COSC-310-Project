@@ -22,6 +22,7 @@ Example entry:
 ## [M1] - 2026-10-08
 
 ### Added
+- repository: Add menu-item partial updates with restaurant matching and preservation tests. (#61, @davidibie)
 - schema: Add partial menu-item updates with rounding, protected fields, and explicit-null rejection. (#60, @davidibie)
 - repository: Add menu-item creation, duplicate-ID checks, safe writes, and isolated creation tests. (#57, @davidibie)
 - schema: Add MenuItemWriting with required-field checks, price rounding, discount limits, and protection against client-supplied IDs. (#56, @davidibie)
