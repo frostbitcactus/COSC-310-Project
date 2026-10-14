@@ -30,7 +30,7 @@
 - **Scope:** schema: Add partial menu-item updates with rounding, protected fields, and explicit-null rejection.
 - **Checks:** Task-specific checks are recorded in `docs/task-60-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
 
-## M1 - Issue #61
+## M1 - Issue #61 
 
 - **Student:** David Ibie (@davidibie)
 - **Label:** AI-ASSISTED
@@ -45,7 +45,7 @@
 - **Student:** David Ibie (@davidibie)
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
-- **Files:** `app/tests/menu_item_write_repository_test.py`, `app/tests/menu_item_update_schema_test.py`
+- **Files:** `app/tests/menu_item_write_repository_test.py`, `app/tests/menu_item_update_schema_test.py`, `app/tests/menu_item_update_schema_test.py`, `app/tests/menu_item_write_repository_test.py`
 - **Use:** The initial versions of these tests were written by AI.
 
 ## M1 - Issue #20
