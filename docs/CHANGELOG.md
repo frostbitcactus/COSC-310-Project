@@ -23,6 +23,7 @@ Example entry:
 
 ### Added
 - schema: Add partial menu-item updates with rounding, protected fields, and explicit-null rejection. (#60, @davidibie)
+- repository: Add menu-item creation, duplicate-ID checks, safe writes, and isolated creation tests. (#57, @davidibie)
 - schema: Add MenuItemWriting with required-field checks, price rounding, discount limits, and protection against client-supplied IDs. (#56, @davidibie)
 - tests: Add menu-item schema tests for valid and invalid input, defaults, protected fields, whitespace handling, and price rounding. (#56, @davidibie)
 - docs: Record assistance and validation results for the menu-item schema and tests in PROVENANCE.md. (#56, @davidibie)
