@@ -71,7 +71,7 @@ class MenuItemWriteRepository:
             items.append(new_item)
             self._save_items(items)
             return new_item
-          
+
     def update_menu_item(self, data: MenuItemUpdating, menu_item_id: str,
                          restaurant_id: str) -> dict | None:
         with self._write_lock:

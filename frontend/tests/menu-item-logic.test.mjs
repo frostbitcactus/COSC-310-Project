@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readItemValues} from "../js/menu-item-values.js";
+import {readItemValues, changedFields} from "../js/menu-item-values.js";
 import {createMenuApi, menuItemUrl} from "../js/menu-item-api.js";
 
 const input = {name: "  Pepperoni Pizza  ", menu_category: "Pizza", original_price: "4.236",
@@ -24,11 +24,18 @@ for (const [field, value] of [["name", " "], ["menu_category", ""], ["picture_pa
     });
 }
 
-test("URLs encode restaurant IDs", () => {
-    assert.equal(menuItemUrl("r/a"), "/restaurants/r%2Fa/menu");
+test("update contains only changed fields, including false and zero", () => {
+    const original = {...readItemValues(input), available: true, original_price: 10};
+    assert.deepEqual(changedFields({...original, available: false, original_price: 0}, original),
+        {available: false, original_price: 0});
+    assert.deepEqual(changedFields(original, original), {});
 });
 
-for (const [itemId, method] of [[null, "POST"]]) {
+test("URLs keep both IDs and encode special characters", () => {
+    assert.equal(menuItemUrl("r/a", "i b"), "/restaurants/r%2Fa/menu/i%20b");
+});
+
+for (const [itemId, method] of [[null, "POST"], ["item-1", "PATCH"]]) {
     test(`save sends ${method} to the correct URL`, async () => {
         const api = createMenuApi(async (url, options) => {
             assert.equal(url, menuItemUrl("restaurant-1", itemId));
@@ -40,6 +47,14 @@ for (const [itemId, method] of [[null, "POST"]]) {
         assert.deepEqual(await api.saveItem("restaurant-1", itemId, {available: false}), {id: "item-1"});
     });
 }
+
+test("edit loads the agreed detail endpoint", async () => {
+    const api = createMenuApi(async url => {
+        assert.equal(url, "/restaurants/restaurant-1/menu/item-1");
+        return new Response(JSON.stringify({id: "item-1"}));
+    });
+    assert.deepEqual(await api.getItem("restaurant-1", "item-1"), {id: "item-1"});
+});
 
 for (const [status, detail, message] of [
     [404, "Missing", /could not be found/],
@@ -55,7 +70,7 @@ for (const [status, detail, message] of [
 
 test("unreadable server response produces a useful error", async () => {
     const api = createMenuApi(async () => new Response("not json"));
-    await assert.rejects(api.getRestaurant("r"), /unreadable response/);
+    await assert.rejects(api.getItem("r", "i"), /unreadable response/);
 });
 
 test("network errors propagate so the form can show failure", async () => {

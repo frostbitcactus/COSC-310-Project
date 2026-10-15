@@ -39,7 +39,7 @@
 - **Scope:** schema: Add partial menu-item updates with rounding, protected fields, and explicit-null rejection.
 - **Checks:** Task-specific checks are recorded in `docs/task-60-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
 
-## M1 - Issue #61 
+## M1 - Issue #61
 
 - **Student:** David Ibie (@davidibie)
 - **Label:** AI-ASSISTED
@@ -48,6 +48,16 @@
 - **Use:** Helped explain validation, partial updates, file handling, tests, and frontend requests.
 - **Scope:** repository: Add menu-item partial updates with restaurant matching and preservation tests.
 - **Checks:** Task-specific checks are recorded in `docs/task-61-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
+
+## M1 - Issue #63
+
+- **Student:** David Ibie (@davidibie)
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Files:** `frontend/js/menu-item-*.js`
+- **Use:** The initial versions of the frontend files were written by AI.
+- **Scope:** frontend: Add edit prefill, PATCH requests, changed-field updates, and edit tests.
+- **Checks:** Task-specific checks are recorded in `docs/task-63-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
 
 ## M1 - Test files
 
