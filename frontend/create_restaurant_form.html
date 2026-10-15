@@ -99,7 +99,11 @@
     async function sendData()
     {
         const restaurant = createRestaurantDictionary()
-        document.getElementById("create-restaurant-button").disabled = true
+        const createRestaurantButton = document.getElementById("create-restaurant-button") 
+        const messageResponse = document.getElementById("message-response")
+
+        createRestaurantButton.disabled = true
+
         try 
         {
             const response = await fetch("/restaurants", {
@@ -109,33 +113,36 @@
                 },
                 body: JSON.stringify(restaurant)
             })
-
-            document.getElementById("message-response").textContent = response.ok ? "Restaurant created successfully" : "Failed to create Restaurant"
-        
-            if (response.ok)
+            
+            if(response.ok)
             {
+                messageResponse.textContent = "Restaurant Created Successfully"
                 setTimeout(() => {window.location.href ="./index.html"}, 2000)
             }
 
+            else
+            {
+                messageResponse.textContent = "Failed to Create Restaurant. Please check your fields."    
+                createRestaurantButton.disabled = false
+            }
         }
         catch (errorType)
         {
             console.error("Response Failed: ", errorType)
-            document.getElementById("message-response").textContent = "Unable to Connect to Server. Please Try Again."
-            document.getElementById("create-restaurant-button").style.display = "none"
-        }
-        finally
-        {
-            document.getElementById("create-restaurant-button").disabled = false
+            messageResponse.textContent = "Unable to Connect to Server. Please Try Again."
+            createRestaurantButton.disabled = false
         }
     }
 
-    var create_restaurant = document.getElementById("create-restaurant-form")
+    const createRestaurantForm = document.getElementById("create-restaurant-form")
 
-    create_restaurant.addEventListener("submit", async (event) => {
+    if(createRestaurantForm)
+    {
+        createRestaurantForm.addEventListener("submit", async (event) => {
         event.preventDefault()
         await sendData()
-    })
+        })
+    }
 </script>
 </html>
 
