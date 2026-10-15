@@ -19,6 +19,35 @@
 - **Use:** The initial versions of the frontend files were written by AI.
 - **Scope:** frontend: Add menu-item creation form, input validation, error feedback, and duplicate-submit tests.
 - **Checks:** Task-specific checks are recorded in `docs/task-59-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
+## M1 - Issue #57
+
+- **Student:** David Ibie (@davidibie)
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Files:** `app/repositories/menu_item_write_repository.py`
+- **Use:** Helped explain validation, partial updates, file handling, tests, and frontend requests.
+- **Scope:** repository: Add menu-item creation, duplicate-ID checks, safe writes, and isolated creation tests.
+- **Checks:** Task-specific checks are recorded in `docs/task-57-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
+
+## M1 - Issue #60
+
+- **Student:** David Ibie (@davidibie)
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Files:** `app/schemas/menu_item_update.py`
+- **Use:** Helped explain validation, partial updates, file handling, tests, and frontend requests.
+- **Scope:** schema: Add partial menu-item updates with rounding, protected fields, and explicit-null rejection.
+- **Checks:** Task-specific checks are recorded in `docs/task-60-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
+
+## M1 - Issue #61 
+
+- **Student:** David Ibie (@davidibie)
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Files:** `app/repositories/menu_item_write_repository.py`
+- **Use:** Helped explain validation, partial updates, file handling, tests, and frontend requests.
+- **Scope:** repository: Add menu-item partial updates with restaurant matching and preservation tests.
+- **Checks:** Task-specific checks are recorded in `docs/task-61-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
 
 ## M1 - Test files
 
@@ -26,6 +55,7 @@
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
 - **Files:** `frontend/tests/menu-item-logic.test.mjs`, `frontend/tests/menu-item-form.test.mjs`
+- **Files:** `app/tests/menu_item_write_repository_test.py`, `app/tests/menu_item_update_schema_test.py`, `app/tests/menu_item_update_schema_test.py`, `app/tests/menu_item_write_repository_test.py`
 - **Use:** The initial versions of these tests were written by AI.
 
 ## M1 - Issue #20
