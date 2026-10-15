@@ -217,13 +217,13 @@ def test_restaurant_accepts_valid_id(restaurant_record):
 @pytest.mark.parametrize(
     "restaurant_id",
     [
-        "menu-69dccb8159c94eb",    # wrong prefix
-        "rest-69dccb8159c94e",     # 14 hex characters
-        "rest-69dccb8159c94ebb",   # 16 hex characters
-        "rest-69DCCB8159C94EB",    # uppercase hex
-        "rest-69dccb8159c94eg",    # non-hex character
-        "xrest-69dccb8159c94eb",   # text before the ID
-        "rest-69dccb8159c94eb/x",  # text after the ID
+        "menu-69dccb8159c94eb",
+        "rest-69dccb8159c94e",
+        "rest-69dccb8159c94ebb",
+        "rest-69DCCB8159C94EB",
+        "rest-69dccb8159c94eg",
+        "xrest-69dccb8159c94eb",
+        "rest-69dccb8159c94eb/x",
         "rest-001",
     ],
 )
