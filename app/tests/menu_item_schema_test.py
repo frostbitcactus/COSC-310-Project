@@ -216,7 +216,7 @@ def test_stored_item_survives_json_round_trip(menu_item_record):
 
     saved = json.loads(json.dumps(item.model_dump(mode="json")))
 
-    assert saved["picture_path"] == "images/placeholder.png"
+    assert Path(saved["picture_path"]) == Path("images/placeholder.png")
     assert MenuItem(**saved) == item
 
 
