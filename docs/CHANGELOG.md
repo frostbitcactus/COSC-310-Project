@@ -19,6 +19,17 @@ Example entry:
 - repository: Add RestaurantRepository with JSON read support. (#3, @davidibie)
 ```
 
+## [M1] - 2026-10-10
+
+### Added
+- service: Add menu-item creation rules, unique IDs, and calculated response prices. (#58, @davidibie)
+- route: Add POST /restaurants/{restaurant_id}/menu with 201, 404, and 422 responses. (#58, @davidibie)
+- config: Add a configurable menu-item data path and register the write router. (#58, @davidibie)
+- tests: Add isolated creation service and endpoint tests. (#58, @davidibie)
+
+### Fixed
+- tests: Compare picture paths as Path objects so separators can differ by operating system. (@davidibie)
+
 ## [M1] - 2026-10-08
 
 ### Added
