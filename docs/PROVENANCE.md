@@ -10,6 +10,15 @@
 - **Checks:** 35 schema tests passed. Full suite: 56 passed, 1 existing restaurant-router test failed, and 1 dependency warning.
 - **PR:** #85 (merged); related to issue #56.
 
+## M1 - Issue #59
+
+- **Student:** David Ibie (@davidibie)
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Files:** `frontend/menu-item-form.html`, `frontend/menu-item-form.css`, `frontend/js/menu-item-*.js`
+- **Use:** The initial versions of the frontend files were written by AI.
+- **Scope:** frontend: Add menu-item creation form, input validation, error feedback, and duplicate-submit tests.
+- **Checks:** Task-specific checks are recorded in `docs/task-59-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
 ## M1 - Issue #57
 
 - **Student:** David Ibie (@davidibie)
@@ -45,7 +54,7 @@
 - **Student:** David Ibie (@davidibie)
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
-- **Files:** `app/tests/menu_item_write_repository_test.py`, `app/tests/menu_item_update_schema_test.py`
+- **Files:** `frontend/tests/menu-item-logic.test.mjs`, `frontend/tests/menu-item-form.test.mjs`, `app/tests/menu_item_write_repository_test.py`, `app/tests/menu_item_update_schema_test.py`
 - **Use:** The initial versions of these tests were written by AI.
 
 ## M1 - Issue #20

@@ -115,12 +115,12 @@ def test_create_allows_more_decimal_places_in_discount(valid_item):
 @pytest.mark.parametrize(
     "item_id",
     [
-        "rest-8bad2fa32f89415",    # wrong prefix
-        "menu-8bad2fa32f8941",     # 14 hex characters
-        "menu-8bad2fa32f894155",   # 16 hex characters
-        "menu-8BAD2FA32F89415",    # uppercase hex
-        "xmenu-8bad2fa32f89415",   # text before the ID
-        "menu-8bad2fa32f89415/x",  # text after the ID
+        "rest-8bad2fa32f89415",
+        "menu-8bad2fa32f8941",
+        "menu-8bad2fa32f894155",
+        "menu-8BAD2FA32F89415",
+        "xmenu-8bad2fa32f89415",
+        "menu-8bad2fa32f89415/x",
         "item-1",
     ],
 )
@@ -135,9 +135,9 @@ def test_stored_item_rejects_invalid_id(menu_item_record, item_id):
 @pytest.mark.parametrize(
     "restaurant_id",
     [
-        "menu-69dccb8159c94eb",    # wrong prefix
-        "rest-69dccb8159c94e",     # 14 hex characters
-        "rest-69DCCB8159C94EB",    # uppercase hex
+        "menu-69dccb8159c94eb",
+        "rest-69dccb8159c94e",
+        "rest-69DCCB8159C94EB",
         "rest-001",
     ],
 )
