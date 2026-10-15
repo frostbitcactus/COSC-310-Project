@@ -57,3 +57,69 @@
 - **Use:** Helped explain inheritance, model configuration, validators, pytest fixtures, and how shared example records should be structured.
 - **Checks:** 16 new schema tests passed. Full suite: 73 passed, 1 dependency warning.
 - **PR:** Related to issue #20.
+
+## M1 - Issue #18
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `frontend/index.html`, `frontend/styles.css`, `frontend/js/api.js`, `frontend/js/restaurants.js`, `app/main.py`, `app/tests/frontend_test.py`
+- **Label:** AI-GENERATED
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** ChatGPT generated the initial frontend code, including the HTML structure, CSS styling, restaurant cards, and JavaScript functionality. AI also helped me understand how to organize the frontend files and connect them to our FastAPI backend.
+- **Scope:** AI was used to generate the frontend foundation and provide guidance on API integration. I worked on connecting parts of the frontend to the existing API, integrating the code into our project, and making adjustments to ensure everything worked together.
+- **Checks:** Manually tested the frontend through FastAPI to verify that the restaurant listing loaded and displayed restaurant information correctly.
+- **PR:** Related to issue #18.
+
+## M1 - Issue #36
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/tests/test_restaurant_listing_health.py`
+- **Label:** AI-ASSISTED
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** Helped explain how to test restaurant listing and health endpoints with pytest, understand assertions, and run targeted tests and the full test suite.
+- **Scope:** Added or checked automated tests for the restaurant listing and health endpoints.
+- **Checks:** 3 targeted tests passed. Full suite: 65 passed, 1 warning.
+- **PR:** Related to issue #36; PR number/status not confirmed.
+
+## M1 - Issue #38
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/services/restauraunt_service.py`, `app/tests/test_restaurant_search_filter.py`
+- **Label:** AI-ASSISTED
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** Helped me understand and test case-insensitive restaurant name searching, cuisine filtering, and how both filters work together.
+- **Scope:** Restaurant search/filter rules, including partial name matches, exact cuisine matches ignoring case, combined filters, and empty results.
+- **Checks:** 5 search/filter tests passed. Full suite: 62 passed, 1 warning. Search/filter work was associated with commit `59f7c82`.
+- **PR:** Related to issue #38 and PR #84.
+
+## M1 - Issue #39
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/tests/restaurant_router_test.py`
+- **Label:** AI-ASSISTED
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** Helped explain FastAPI's optional `name` and `cuisine` query parameters, review endpoint behavior, and understand and test router requests with pytest and Swagger.
+- **Scope:** Tested name searches, cuisine filters, combined filtering, empty results, and numeric search inputs for the existing `/restaurants` endpoint.
+- **Checks:** 14 router tests passed with 1 dependency warning. Four API requests were also checked in Swagger and returned HTTP 200.
+- **PR:** Related to issue #39.
+
+## M1 - Issue #40
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `frontend/js/restaurants.js`, `frontend/js/api.js`, `frontend/index.html`, `app/tests/frontend_test.py`
+- **Label:** AI-ASSISTED
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** Helped me review the search box and cuisine controls, understand how to display filtered restaurant cards, and check loading, no-results, and error messages.
+- **Scope:** Frontend restaurant search/filter controls and related checks. The earlier version filtered results locally in JavaScript; sending the filters to the live API still required verification.
+- **Checks:** 7 frontend tests passed. Full suite: 143 passed, 1 warning. These results did not by themselves verify every required UI state or live query-parameter request.
+- **PR:** Related to issue #40.
+
+## M1 - Issue #29 (related to Issue #42)
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `frontend/restaurant.html`, `frontend/js/restaurant.js`, `frontend/js/api.js`
+- **Label:** AI-ASSISTED
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** Helped me modify the restaurant details page to display its ID, name, cuisine, and address; suggested HTML and JavaScript changes for the Browse Menu link and error handling; and helped debug file paths, duplicate JavaScript files, and API 404 responses. I adapted suggested code in this work.
+- **Scope:** Restaurant details display, handling missing or unknown restaurant IDs, and preserving the selected restaurant ID in menu navigation.
+- **Checks:** Manually confirmed that a valid restaurant displayed its name, cuisine, and address. In a later branch test run, 2 frontend tests and 9 router tests passed; the full suite reported 101 passed with 1 unrelated menu-path failure. Final unknown-ID and menu navigation verification was still pending in the recorded work.
+- **PR:** Related to issues #29 and #42.
