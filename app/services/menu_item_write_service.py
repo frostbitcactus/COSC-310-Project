@@ -3,6 +3,7 @@ import uuid
 from app.repositories.menu_item_write_repository import MenuItemWriteRepository
 from app.repositories.restaurant_repository import RestaurantRepository
 from app.schemas.menu_item import MenuItemReading, MenuItemWriting
+from app.schemas.menu_item_update import MenuItemUpdating
 
 
 class MenuItemNotFoundError(LookupError):
@@ -56,3 +57,13 @@ class MenuItemWriteService:
                 continue
             return to_menu_item_reading(item)
         raise MenuItemIdConflictError("Could not allocate a unique menu item ID. Please try again")
+
+    def update_menu_item(self, restaurant_id: str, item_id: str,
+                         data: MenuItemUpdating) -> MenuItemReading:
+        restaurant = self._get_restaurant(restaurant_id)
+        if "menu_category" in data.model_fields_set:
+            self._check_category(data.menu_category, restaurant)
+        item = self.menu_repository.update_menu_item(data, item_id, restaurant_id)
+        if item is None:
+            raise MenuItemNotFoundError("Menu item not found for this restaurant")
+        return to_menu_item_reading(item)

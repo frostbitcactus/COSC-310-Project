@@ -64,8 +64,7 @@
 - **Student:** David Ibie (@davidibie)
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
-- **Files:** `frontend/tests/menu-item-logic.test.mjs`, `frontend/tests/menu-item-form.test.mjs`
-- **Files:** `app/tests/menu_item_write_repository_test.py`, `app/tests/menu_item_update_schema_test.py`, `app/tests/menu_item_update_schema_test.py`, `app/tests/menu_item_write_repository_test.py`
+- **Files:** `frontend/tests/menu-item-logic.test.mjs`, `frontend/tests/menu-item-form.test.mjs`, `app/tests/menu_item_write_repository_test.py`, `app/tests/menu_item_update_schema_test.py`
 - **Use:** The initial versions of these tests were written by AI.
 
 ## M1 - Issue #20
@@ -91,6 +90,24 @@
 
 - **Student:** David Ibie (@davidibie)
 - **Files:** `app/tests/menu_write_fixtures.py`, `app/tests/menu_item_create_endpoint_test.py`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** The initial versions of these tests were written by AI.
+- **Checks:** Tests use temporary files and check valid requests, rejected inputs, missing resources, category rules, and preservation of stored records.
+
+## M1 - Issue #62
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/services/menu_item_write_service.py`, `app/routes/menu_item_write_router.py`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Use:** Helped with Python functions, service rules, configurable file paths, API responses, and connecting the service to the repository.
+- **Checks:** Update branch 173 passed, 1 existing dependency warning.
+
+## M1 - Update endpoint test files
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/tests/menu_item_update_endpoint_test.py`
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
 - **Use:** The initial versions of these tests were written by AI.
