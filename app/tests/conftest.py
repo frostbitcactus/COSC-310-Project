@@ -3,8 +3,6 @@ import json
 import pytest
 
 
-# Example stored menu-item records shared across test files. They follow the shape of
-# data/menu_items.json but live here so tests never read or modify the committed data.
 MENU_ITEM_RECORDS: list[dict] = [
     {
         "id": "menu-8bad2fa32f89415",
@@ -41,7 +39,6 @@ def menu_item_record(menu_item_records) -> dict:
     return menu_item_records[0]
 
 
-# Restaurants matching the example menu items, plus one restaurant with no menu items.
 EMPTY_MENU_RESTAURANT_ID = "rest-0a1b2c3d4e5f607"
 
 

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -20,7 +22,7 @@ def test_get_menu_returns_items_with_calculated_fields(client):
     assert menu[0]["restaurant_id"] == "rest-69dccb8159c94eb"
     assert menu[0]["discounted_price"] == 12.95
     assert menu[0]["is_discounted"] is True
-    assert menu[0]["picture_path"] == "images/placeholder.png"
+    assert Path(menu[0]["picture_path"]) == Path("images/placeholder.png")
 
 
 def test_get_menu_excludes_other_restaurants_items(client):

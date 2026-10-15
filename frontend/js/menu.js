@@ -6,10 +6,6 @@ import {
 } from "./api.js";
 
 
-/* -----------------------------------
-   LOAD MENU
------------------------------------ */
-
 async function loadMenu() {
 
     const status =
@@ -54,10 +50,6 @@ async function loadMenu() {
 }
 
 
-/* -----------------------------------
-   RESTAURANT NAME IN TITLE
------------------------------------ */
-
 async function showRestaurantName(restaurantId) {
 
     try {
@@ -73,15 +65,10 @@ async function showRestaurantName(restaurantId) {
 
     } catch (error) {
 
-        // The menu is still usable without the restaurant name.
         console.error(error);
     }
 }
 
-
-/* -----------------------------------
-   DISPLAY MENU
------------------------------------ */
 
 function displayMenu(items, restaurantId) {
 
@@ -115,10 +102,6 @@ function displayMenu(items, restaurantId) {
     }
 }
 
-
-/* -----------------------------------
-   CREATE MENU ITEM
------------------------------------ */
 
 function createMenuItem(item, restaurantId) {
 
@@ -201,10 +184,6 @@ function createMenuItem(item, restaurantId) {
 }
 
 
-/* -----------------------------------
-   HELPERS
------------------------------------ */
-
 function formatMoney(value) {
 
     return `$${Number(value).toFixed(2)}`;
@@ -218,9 +197,5 @@ function mockParameter() {
         : "";
 }
 
-
-/* -----------------------------------
-   START PAGE
------------------------------------ */
 
 loadMenu();
