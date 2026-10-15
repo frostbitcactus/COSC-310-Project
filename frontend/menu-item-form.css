@@ -1,0 +1,46 @@
+.menu-editor {
+    max-width: 580px;
+    margin: 32px auto;
+    padding: 0 20px;
+    color: #333;
+}
+.menu-editor fieldset {
+    display: grid;
+    gap: 10px;
+    padding: 20px;
+    border: 1px solid #ccc;
+}
+.menu-editor input:not([type="checkbox"]),
+.menu-editor select,
+.menu-editor textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px;
+    font: inherit;
+}
+.menu-editor label {
+    margin-top: 8px;
+}
+.menu-editor small {
+    color: #555;
+}
+.menu-editor button {
+    margin-top: 12px;
+    padding: 12px;
+    background: #436c4d;
+    color: white;
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+}
+.menu-editor button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+.menu-editor :focus-visible {
+    outline: 3px solid #436c4d;
+    outline-offset: 3px;
+}
+#form-status[data-error="true"] {
+    color: #a21b1b;
+}

@@ -22,6 +22,7 @@ Example entry:
 ## [M1] - 2026-10-08
 
 ### Added
+- frontend: Add menu-item creation form, input validation, error feedback, and duplicate-submit tests. (#59, @davidibie)
 - repository: Add menu-item partial updates with restaurant matching and preservation tests. (#61, @davidibie)
 - schema: Add partial menu-item updates with rounding, protected fields, and explicit-null rejection. (#60, @davidibie)
 - repository: Add menu-item creation, duplicate-ID checks, safe writes, and isolated creation tests. (#57, @davidibie)
