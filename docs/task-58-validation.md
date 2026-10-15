@@ -13,3 +13,7 @@ The creation form also successfully submitted to the real local backend. The edi
 ## October 14 branch update
 
 Prepared against main at 91660caa. `python -m pytest -q`: 155 passed, 1 existing dependency warning.
+
+## October 15 integration update
+
+Prepared against main at de1a3f9f. 174 Python tests passed, 1 existing dependency warning. Both menu read and write routers are preserved where applicable.

@@ -49,6 +49,16 @@
 - **Scope:** repository: Add menu-item partial updates with restaurant matching and preservation tests.
 - **Checks:** Task-specific checks are recorded in `docs/task-61-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
 
+## M1 - Issue #63
+
+- **Student:** David Ibie (@davidibie)
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Files:** `frontend/js/menu-item-*.js`
+- **Use:** The initial versions of the frontend files were written by AI.
+- **Scope:** frontend: Add edit prefill, PATCH requests, changed-field updates, and edit tests.
+- **Checks:** Task-specific checks are recorded in `docs/task-63-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
+
 ## M1 - Test files
 
 - **Student:** David Ibie (@davidibie)

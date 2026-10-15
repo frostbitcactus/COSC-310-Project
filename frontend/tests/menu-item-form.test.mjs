@@ -124,10 +124,46 @@ test("blank name gives validation feedback without submitting", async () => {
     assert.match(document.getElementById("form-status").textContent, /Enter a name/);
 });
 
-test("add-only form rejects edit URLs", async () => {
+test("edit loads existing values and sends only changed price and availability", async () => {
     const document = makeDocument();
     await setupMenuItemForm(document, "?restaurant_id=restaurant-1&item_id=item-1", mockApi({
-        getRestaurant: () => assert.fail("Edit is not available yet"),
+        saveItem: async (restaurantId, itemId, changes) => {
+            assert.equal(restaurantId, "restaurant-1");
+            assert.equal(itemId, "item-1");
+            assert.deepEqual(changes, {original_price: 0, available: false});
+            return {...item, ...changes};
+        },
+    }));
+    assert.equal(document.getElementById("item-name").value, "Cheese Pizza");
+    document.getElementById("original-price").value = "0";
+    document.getElementById("available").checked = false;
+    await submit(document);
+    assert.equal(document.getElementById("form-status").textContent, "Changes saved.");
+});
+
+test("unchanged edit avoids an unnecessary request", async () => {
+    const document = makeDocument();
+    await setupMenuItemForm(document, "?restaurant_id=restaurant-1&item_id=item-1", mockApi({
+        saveItem: () => assert.fail("No changes to save"),
+    }));
+    await submit(document);
+    assert.equal(document.getElementById("form-status").textContent, "No changes to save.");
+});
+
+test("wrong-restaurant detail response keeps edit form disabled", async () => {
+    const document = makeDocument();
+    await setupMenuItemForm(document, "?restaurant_id=restaurant-1&item_id=item-1", mockApi({
+        getItem: async () => ({...item, restaurant_id: "restaurant-2"}),
     }));
     assert.equal(document.getElementById("form-fields").disabled, true);
+    assert.match(document.getElementById("form-status").textContent, /does not belong/);
+});
+
+test("missing menu item shows load error", async () => {
+    const document = makeDocument();
+    await setupMenuItemForm(document, "?restaurant_id=restaurant-1&item_id=missing", mockApi({
+        getItem: async () => {throw new Error("Menu item not found");},
+    }));
+    assert.equal(document.getElementById("form-fields").disabled, true);
+    assert.match(document.getElementById("form-status").textContent, /not found/);
 });
