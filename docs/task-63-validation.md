@@ -45,3 +45,8 @@ Run locally on 2026-10-10. Existing task PR is open. The latest local changes ha
 ℹ todo 0
 ℹ duration_ms 44.667334
 ```
+
+## October 14 branch update
+
+Prepared against main at 91660caa. `python -m pytest -q`: 138 passed, 1 existing dependency warning.
+Menu-item JavaScript checks: 31 passed.
