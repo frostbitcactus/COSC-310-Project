@@ -35,10 +35,17 @@ Example entry:
 - tests: Add ID format tests for valid IDs, wrong prefixes, wrong lengths, uppercase or non-hex characters, and surrounding text. (#20, @frostbitcactus)
 - ci: Add GitHub Actions workflow that runs pytest on pull requests and pushes to main. (#66, @frostbitcactus)
 - docs: Add CHANGELOG.md with the agreed entry format. (#78, @frostbitcactus)
+- config: Add get_menu_items_path (the same function as #58) and register the menu read router. (#51, @frostbitcactus)
+- repository: Add MenuItemReadRepository to read a restaurant's stored menu items. (#51, @frostbitcactus)
+- api: Add GET /restaurants/{restaurant_id}/menu with a menu service that calculates discounted prices and returns 404 for unknown restaurants. (#52, @frostbitcactus)
+- frontend: Add the menu browsing page with loading, empty, not-found, and error states, marked unavailable items, and item links that keep both IDs. (#53, @frostbitcactus)
+- tests: Add menu repository, service, route, and frontend tests, with shared restaurant and menu file fixtures in conftest.py. (#51, #52, #53, @frostbitcactus)
 
 ### Changed
 - schema: Make MenuItemWriting the base model that MenuItem and MenuItemReading extend, and default discount_fraction to 0.0. (#20, @frostbitcactus)
 - ci: Update actions/checkout and actions/setup-python to v7 to run on Node.js 24. (#66, @frostbitcactus)
 - docs: Document the rest-/menu- ID format in the API and storage contracts, and update frontend mock restaurant IDs to match. (#20, @frostbitcactus)
+- docs: Update the menu endpoint's status codes and the menu read repository's return type in the API and storage contracts. (#52, @frostbitcactus)
+- frontend: Make the mock restaurant and menu data mirror the real data files, keeping one mock-only unavailable item. (#53, @frostbitcactus)
 
 ### Fixed

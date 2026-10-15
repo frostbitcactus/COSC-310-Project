@@ -35,8 +35,8 @@ ___
 
 - GET /restaurants/{restaurant_id}/menu 
     - Status Codes:
-        - 200 OK 
-        - 404 Not Found (If the menu in the restaurant is not found or If the restaurant is not found)
+        - 200 OK (a list of MenuItemReading, including unavailable items; an existing restaurant with no menu items returns an empty list)
+        - 404 Not Found (If the restaurant is not found, including a restaurant ID in the wrong format)
 
 - GET /restaurants/{restaurant_id}/menu/{item_id} 
     - Status Codes: 
