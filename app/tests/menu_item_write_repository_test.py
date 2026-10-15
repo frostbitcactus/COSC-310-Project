@@ -41,6 +41,7 @@ def test_create_preserves_existing_records_and_persists(menu_file, item_data):
     assert "discounted_price" not in saved
     reopened = MenuItemWriteRepository(menu_file)
     assert reopened.update_menu_item(MenuItemUpdating(), "item-3", "restaurant-1") == saved
+    assert read_items(reopened.path) == before + [saved]
 
 
 def test_create_initializes_missing_file(tmp_path, item_data):
