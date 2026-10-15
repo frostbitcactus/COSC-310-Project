@@ -82,7 +82,7 @@
     <p id="message-response", style="font-size: 20px; text-align: center;"></p>
 </body>
 <script>
-    function UpdateRestaurantDictionary()
+    function updateRestaurantDictionary()
     {
         const restaurant = {}
 
@@ -129,11 +129,27 @@
         return restaurant
     }
 
+    function updateRestaurantFormEvent(event)
+    {
+        event.preventDefault()
+        sendData()
+    }
+
+    function resetRestaurantFormEvent(event)
+    {
+        const messageResponse = document.getElementById("message-response")
+        messageResponse.textContent = ""
+    }
+
     async function sendData()
     {
         const restaurantID = document.getElementById("restaurant-id").value
-        const restaurant = UpdateRestaurantDictionary()
-        document.getElementById("update-restaurant-button").disabled = false
+        const restaurant = updateRestaurantDictionary()
+        const updateRestaurantButton = document.getElementById("update-restaurant-button")
+        const messageResponse = document.getElementById("message-response")
+        
+        updateRestaurantButton.disabled = true
+
         try 
         {
             const response = await fetch(`/restaurants/${restaurantID}`, {
@@ -143,28 +159,34 @@
                 },
                 body: JSON.stringify(restaurant)
             })
-            document.getElementById("message-response").textContent = response.ok ? "Restaurant Updated Successfully" : "Failed to Update Restaurant"
 
-            setTimeout(() => {window.location.href ="./index.html"}, 2000)
+            if(response.ok)
+            {
+                messageResponse.textContent = "Restaurant Updated Successfully"
+                setTimeout(() => {window.location.href ="./index.html"}, 2000)
+            }
+
+            else
+            {
+                messageResponse.textContent = "Failed to Update Restaurant. Please check your fields."    
+                updateRestaurantButton.disabled = false
+            }
         }
         catch (errorType)
         {
             console.error("Response Failed: ", errorType)
-            document.getElementById("message-response").textContent = "Unable to Connect to Server. Please Try Again."
-            document.getElementById("update-restaurant-button").style.display = "none"
-        }
-        finally
-        {
-            document.getElementById("update-restaurant-button").disabled = true
+            messageResponse.textContent = "Unable to Connect to Server. Please Try Again."
+            updateRestaurantButton.disabled = false
         }
     }
 
-    var Update_restaurant = document.getElementById("update-restaurant-form")
+    const updateRestaurantForm = document.getElementById("update-restaurant-form")
 
-    Update_restaurant.addEventListener("submit", async (event) => {
-        event.preventDefault()
-        await sendData()
-    })
+    if(updateRestaurantForm)
+    {
+        updateRestaurantForm.addEventListener("submit", async (event) => { updateRestaurantFormEvent(event) })
+        updateRestaurantForm.addEventListener("reset", async (event) => {  resetRestaurantFormEvent(event) })
+    }
 </script>
 </html>
 
