@@ -50,3 +50,7 @@ Run locally on 2026-10-10. Existing task PR is open. The latest local changes ha
 
 Prepared against main at 91660caa. `python -m pytest -q`: 138 passed, 1 existing dependency warning.
 Menu-item JavaScript checks: 31 passed.
+
+## October 15 integration update
+
+Prepared against main at de1a3f9f. 157 Python tests passed, 1 existing dependency warning. Both menu read and write routers are preserved where applicable.
