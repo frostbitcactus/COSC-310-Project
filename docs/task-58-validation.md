@@ -9,3 +9,7 @@ Checked locally on Python 3.14.7 on 2026-10-10.
 Tests use temporary restaurant and menu files. They cover valid requests, rejected inputs, missing resources, category membership, stored data preservation, and calculated response prices.
 
 The creation form also successfully submitted to the real local backend. The edit form still needs the menu-item GET route to prefill its fields. PATCH itself is tested through the real FastAPI routes.
+
+## October 14 branch update
+
+Prepared against main at 91660caa. `python -m pytest -q`: 155 passed, 1 existing dependency warning.
