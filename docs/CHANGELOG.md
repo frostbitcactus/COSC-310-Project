@@ -19,9 +19,25 @@ Example entry:
 - repository: Add RestaurantRepository with JSON read support. (#3, @davidibie)
 ```
 
+## [M1] - 2026-10-10
+
+### Added
+- service: Add menu-item partial updates with restaurant and category checks. (#62, @davidibie)
+- route: Add PATCH /restaurants/{restaurant_id}/menu/{item_id} with 200, 404, and 422 responses. (#62, @davidibie)
+- tests: Add isolated update service and endpoint tests, including create then update. (#62, @davidibie)
+- service: Add menu-item creation rules, unique IDs, and calculated response prices. (#58, @davidibie)
+- route: Add POST /restaurants/{restaurant_id}/menu with 201, 404, and 422 responses. (#58, @davidibie)
+- config: Add a configurable menu-item data path and register the write router. (#58, @davidibie)
+- tests: Add isolated creation service and endpoint tests. (#58, @davidibie)
+
+### Fixed
+- tests: Compare picture paths as Path objects so separators can differ by operating system. (@davidibie)
+
 ## [M1] - 2026-10-08
 
 ### Added
+- frontend: Add edit prefill, PATCH requests, changed-field updates, and edit tests. (#63, @davidibie)
+- frontend: Add menu-item creation form, input validation, error feedback, and duplicate-submit tests. (#59, @davidibie)
 - repository: Add menu-item partial updates with restaurant matching and preservation tests. (#61, @davidibie)
 - schema: Add partial menu-item updates with rounding, protected fields, and explicit-null rejection. (#60, @davidibie)
 - repository: Add menu-item creation, duplicate-ID checks, safe writes, and isolated creation tests. (#57, @davidibie)
