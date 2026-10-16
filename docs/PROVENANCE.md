@@ -231,3 +231,12 @@
 - **Use:** Helped explained and incorporate restaurant menu validaton.
 - **Checks:** 199 passed, 1 warning in 1.69s
 - **PR:** #99 https://github.com/frostbitcactus/COSC-310-Project/pull/99
+
+## M1 - Scrum Records
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `docs/scrum-records.md`
+- **Label:** AI-Assisted
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** I gathered all the relevant information from our team's Discord messages and what I remembered from our weekly Saturday meetings. I used ChatGPT to help organize the information, draft the Scrum report, and improve its wording and formatting.
+- **Scope:** Documented our sprint planning, team progress, blockers, dependencies, PR reviews, and retrospective using the information I collected.
+- **Checks:** Reviewed the report against our Discord conversations to make sure the information was accurate and relevant. The report was prepared for teammate review.
