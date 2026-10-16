@@ -11,3 +11,9 @@ def get_restaurants_path() -> Path:
         return Path(configured_path).expanduser().resolve()
 
     return PROJECT_ROOT / "data" / "restaurants.json"
+
+def get_menu_items_path() -> Path:
+    configured_path = os.getenv("MENU_ITEMS_DATA_PATH")
+    if configured_path:
+        return Path(configured_path).expanduser().resolve()
+    return PROJECT_ROOT / "data" / "menu_items.json"

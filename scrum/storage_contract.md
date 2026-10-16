@@ -31,7 +31,9 @@ The suffix is prefixed with `rest-` for restaurant IDs and `menu-` for menu item
 
 ## Menu Item Repository Layer Function Names (In Progress)
 
-- `get_all(restaurant_id : str) -> list[MenuItemReading]`
+Reads live in `menu_item_read_repository` and writes in `menu_item_write_repository`. Repositories return the stored `MenuItem` model; the service layer adds the calculated fields to build `MenuItemReading`.
+
+- `get_all(restaurant_id : str) -> list[MenuItem]` (`MenuItemReadRepository`; an empty list when the restaurant has no items or the menu file does not exist; invalid stored records raise a validation error)
 - `get_by_id(menu_item_id : str, restaurant_id : str) -> MenuItemReading | None`
 - `create_menu_item(data : MenuItemWriting, restaurant_id :str) -> MenuItemReading`
 - `update_menu_item(data : MenuItemUpdating, menu_item_id : str, restaurant_id : str,) -> MenuItemReading | None`

@@ -543,6 +543,109 @@ nav a:hover {
 }
 
 
+.menu-page {
+    max-width: 720px;
+
+    margin: 30px auto 70px;
+
+    padding: 0 20px;
+}
+
+
+.menu-list {
+    list-style: none;
+
+    margin: 20px 0 0;
+
+    padding: 0;
+}
+
+
+.menu-item {
+    border-bottom: 1px solid #dddddd;
+}
+
+
+.menu-item-link {
+    display: grid;
+
+    grid-template-columns: 1fr auto;
+
+    gap: 4px 12px;
+
+    padding: 14px 5px;
+
+    color: inherit;
+
+    text-decoration: none;
+}
+
+
+.menu-item-link:hover {
+    background-color: #eef5f0;
+}
+
+
+.menu-item h3 {
+    margin: 0;
+
+    font-size: 16px;
+
+    font-weight: normal;
+
+    color: #333;
+}
+
+
+.menu-item-price {
+    margin: 0;
+
+    grid-column: 1;
+
+    font-size: 13px;
+
+    color: #52735c;
+}
+
+
+.original-price {
+    color: #aaa;
+}
+
+
+.availability {
+    grid-column: 2;
+
+    grid-row: 1 / span 2;
+
+    align-self: center;
+
+    font-size: 11px;
+
+    padding: 4px 6px;
+}
+
+
+.available {
+    color: #52735c;
+
+    background-color: #eef5f0;
+}
+
+
+.unavailable-badge {
+    color: #8a3b3b;
+
+    background-color: #f6e8e8;
+}
+
+
+.menu-item.unavailable h3,
+.menu-item.unavailable .menu-item-price {
+    color: #aaa;
+}
+
+
 /* ----------------------------------
    FOOTER
 ---------------------------------- */
