@@ -47,8 +47,9 @@ class RestaurantService:
 
     def update_restaurant(self, restaurant_id : str, data : RestaurantUpdating) -> RestaurantReading | None:
 
-        if "name" in data.model_fields_set and data.name is None:
-            raise ValueError("Restaurant name cannot be null.")
+        for required_field in RestaurantWriting.model_fields:
+            if(required_field in data.model_fields_set and getattr(data, required_field) is None):
+                raise ValueError(f"Restaurant {required_field} cannot be null.")
 
         if data.menu_categories is not None:
             restaurant : RestaurantReading | None = self.get_restaurant_by_id(restaurant_id)
