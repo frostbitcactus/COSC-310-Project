@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.schemas.menu_item import MenuItemReading
 
 
 client = TestClient(app)
@@ -18,7 +19,6 @@ def test_frontend_javascript_loads():
     response = client.get("/app/js/restaurants.js")
 
     assert response.status_code == 200
-
 
 def test_search_and_cuisine_controls_exist():
     response = client.get("/app/")
@@ -56,3 +56,30 @@ def test_search_and_filter_functions_exist():
     assert response.status_code == 200
     assert "function filterRestaurants()" in response.text
     assert "function createCuisineFilters()" in response.text
+
+def test_menu_page_loads_with_required_elements():
+
+    response = client.get("/app/menu.html")
+
+    assert response.status_code == 200
+    for element_id in ["back-link", "menu-title", "menu-status", "menu-list"]:
+        assert f'id="{element_id}"' in response.text
+    assert './js/menu.js' in response.text
+
+
+def test_mock_menu_items_match_reading_schema_and_mock_restaurants():
+
+    mock_items = client.get("/app/mocks/menu_items.json").json()
+    mock_restaurant_ids = {
+        restaurant["id"]
+        for restaurant in client.get("/app/mocks/restaurants.json").json()
+    }
+
+    items = [MenuItemReading(**item) for item in mock_items]
+
+    assert {item.restaurant_id for item in items} <= mock_restaurant_ids
+    assert any(not item.available for item in items)
+    for item in items:
+        assert item.discounted_price == round(item.original_price * (1 - item.discount_fraction), 2)
+        assert item.is_discounted == (item.discount_fraction > 0)
+

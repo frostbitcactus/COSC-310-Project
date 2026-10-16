@@ -10,6 +10,15 @@
 - **Checks:** 35 schema tests passed. Full suite: 56 passed, 1 existing restaurant-router test failed, and 1 dependency warning.
 - **PR:** #85 (merged); related to issue #56.
 
+## M1 - Issue #59
+
+- **Student:** David Ibie (@davidibie)
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Files:** `frontend/menu-item-form.html`, `frontend/menu-item-form.css`, `frontend/js/menu-item-*.js`
+- **Use:** The initial versions of the frontend files were written by AI.
+- **Scope:** frontend: Add menu-item creation form, input validation, error feedback, and duplicate-submit tests.
+- **Checks:** Task-specific checks are recorded in `docs/task-59-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
 ## M1 - Issue #57
 
 - **Student:** David Ibie (@davidibie)
@@ -30,7 +39,7 @@
 - **Scope:** schema: Add partial menu-item updates with rounding, protected fields, and explicit-null rejection.
 - **Checks:** Task-specific checks are recorded in `docs/task-60-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
 
-## M1 - Issue #61 
+## M1 - Issue #61
 
 - **Student:** David Ibie (@davidibie)
 - **Label:** AI-ASSISTED
@@ -40,12 +49,22 @@
 - **Scope:** repository: Add menu-item partial updates with restaurant matching and preservation tests.
 - **Checks:** Task-specific checks are recorded in `docs/task-61-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
 
+## M1 - Issue #63
+
+- **Student:** David Ibie (@davidibie)
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Files:** `frontend/js/menu-item-*.js`
+- **Use:** The initial versions of the frontend files were written by AI.
+- **Scope:** frontend: Add edit prefill, PATCH requests, changed-field updates, and edit tests.
+- **Checks:** Task-specific checks are recorded in `docs/task-63-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
+
 ## M1 - Test files
 
 - **Student:** David Ibie (@davidibie)
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
-- **Files:** `app/tests/menu_item_write_repository_test.py`, `app/tests/menu_item_update_schema_test.py`, `app/tests/menu_item_update_schema_test.py`, `app/tests/menu_item_write_repository_test.py`
+- **Files:** `frontend/tests/menu-item-logic.test.mjs`, `frontend/tests/menu-item-form.test.mjs`, `app/tests/menu_item_write_repository_test.py`, `app/tests/menu_item_update_schema_test.py`
 - **Use:** The initial versions of these tests were written by AI.
 
 ## M1 - Issue #20
@@ -57,3 +76,39 @@
 - **Use:** Helped explain inheritance, model configuration, validators, pytest fixtures, and how shared example records should be structured.
 - **Checks:** 16 new schema tests passed. Full suite: 73 passed, 1 dependency warning.
 - **PR:** Related to issue #20.
+
+## M1 - Issue #58
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/services/menu_item_write_service.py`, `app/routes/menu_item_write_router.py`, `app/core/config.py`, `app/main.py`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Use:** Helped with Python functions, service rules, configurable file paths, API responses, and connecting the service to the repository.
+- **Checks:** Creation branch 125 passed, 1 existing dependency warning.
+
+## M1 - Creation endpoint test files
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/tests/menu_write_fixtures.py`, `app/tests/menu_item_create_endpoint_test.py`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** The initial versions of these tests were written by AI.
+- **Checks:** Tests use temporary files and check valid requests, rejected inputs, missing resources, category rules, and preservation of stored records.
+
+## M1 - Issue #62
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/services/menu_item_write_service.py`, `app/routes/menu_item_write_router.py`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Use:** Helped with Python functions, service rules, configurable file paths, API responses, and connecting the service to the repository.
+- **Checks:** Update branch 173 passed, 1 existing dependency warning.
+
+## M1 - Update endpoint test files
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/tests/menu_item_update_endpoint_test.py`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** The initial versions of these tests were written by AI.
+- **Checks:** Tests use temporary files and check valid requests, rejected inputs, missing resources, category rules, and preservation of stored records.

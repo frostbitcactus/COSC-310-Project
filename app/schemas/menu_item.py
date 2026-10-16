@@ -4,7 +4,6 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.schemas.restaurant import RESTAURANT_ID_PATTERN
 
-# Agreed menu-item ID format: menu- followed by 15 lowercase hex characters from a uuid4.
 MENU_ITEM_ID_PATTERN = r"^menu-[0-9a-f]{15}$"
 
 
