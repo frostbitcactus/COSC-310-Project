@@ -122,3 +122,11 @@
 - **Checks:** 2 restaurant creation and updating passed,  1 failed (due to test_stored_item_survives_json_round_trip()), 100 passed, 1 warning
 - **PR:** #99 https://github.com/frostbitcactus/COSC-310-Project/pull/99
 
+## M1 - Issue #72
+- **Student:** Patrik Dela Cruz (@JPatrikDC)
+- **Files:** `app\tests\restaurant_router_test.py`, `app\services\restauraunt_service.py`
+- **Label:** AI Assisted 
+- **Tool:** Microsoft Co-Pilot
+- **Use:** Helped explained and incorporate restaurant menu validaton.
+- **Checks:** 199 passed, 1 warning in 1.69s
+- **PR:** #99 https://github.com/frostbitcactus/COSC-310-Project/pull/99
