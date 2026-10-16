@@ -9,7 +9,11 @@ app.include_router(menu_item_router.router)
 app.include_router(menu_item_write_router.router)
 
 
-@app.get("/health")
+@app.get(
+    "/health", response_model=dict[str, str], tags=["Health"],
+    summary="Check application health",
+    description="Return a status of ok when the application can answer requests.",
+)
 def health():
     return {"status": "ok"}
 

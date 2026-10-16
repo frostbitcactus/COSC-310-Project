@@ -19,6 +19,15 @@ Example entry:
 - repository: Add RestaurantRepository with JSON read support. (#3, @davidibie)
 ```
 
+## [M1] - 2026-10-15
+
+### Changed
+- docs: Complete setup, navigation, endpoint, configuration, and test instructions in the README. (#71, @davidibie)
+- docs: Describe restaurant and menu write parameters, outcomes, and health responses in OpenAPI. (#76, @davidibie)
+
+### Added
+- tests: Check API descriptions, documented parameters, request/response schemas, and interactive documentation. (#76, @davidibie)
+
 ## [M1] - 2026-10-10
 
 ### Added

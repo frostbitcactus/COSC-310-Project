@@ -1,16 +1,20 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Path, Query
 from app.services.restauraunt_service import RestaurantService # Not sure why Restaurant Service file is misspelled
 from app.repositories.restaurant_repository import RestaurantRepository
 from app.schemas.restaurant import Restaurant, RestaurantReading, RestaurantWriting, RestaurantUpdating
 from app.core.config import get_restaurants_path
 
 
-router = APIRouter()
+router = APIRouter(tags=["Restaurants"])
 
-@router.get("/restaurants", response_model=list[RestaurantReading])
+@router.get(
+    "/restaurants", response_model=list[RestaurantReading],
+    summary="List and filter restaurants",
+    description="List restaurants using optional filters. Both filters apply when supplied together. No matches returns an empty list.",
+)
 def get_restaurants(
-    name: str | None = None,
-    cuisine: str | None = None
+    name: str | None = Query(default=None, description="Match part of a restaurant name, ignoring case."),
+    cuisine: str | None = Query(default=None, description="Match a complete cuisine name, ignoring case.")
 ):
     service = RestaurantService(
         RestaurantRepository(get_restaurants_path())
@@ -21,8 +25,12 @@ def get_restaurants(
         cuisine=cuisine
     )
 
-@router.get("/restaurants/{restaurant_id}", response_model=RestaurantReading)
-def get_restaurant(restaurant_id: str):
+@router.get(
+    "/restaurants/{restaurant_id}", response_model=RestaurantReading,
+    summary="Get one restaurant", description="Return the restaurant matching the supplied ID.",
+    responses={404: {"description": "Restaurant not found"}},
+)
+def get_restaurant(restaurant_id: str = Path(description="ID of the restaurant to retrieve.")):
     restaurant = RestaurantService(RestaurantRepository(get_restaurants_path())).get_restaurant_by_id(restaurant_id)
 
     if restaurant is None:
@@ -30,7 +38,12 @@ def get_restaurant(restaurant_id: str):
 
     return restaurant
 
-@router.post("/restaurants", response_model = RestaurantReading, status_code = 201)
+@router.post(
+    "/restaurants", response_model=RestaurantReading, status_code=201,
+    summary="Create a restaurant",
+    description="Save a restaurant with a server-generated ID and return the saved record.",
+    responses={422: {"description": "Restaurant input does not satisfy the request schema"}},
+)
 def create_restaurant(restaurant_data : RestaurantWriting) -> RestaurantReading:
     service = RestaurantService(RestaurantRepository(get_restaurants_path()))
     restaurant = service.create_restaurant(restaurant_data)
@@ -40,8 +53,14 @@ def create_restaurant(restaurant_data : RestaurantWriting) -> RestaurantReading:
 
     return restaurant
 
-@router.patch("/restaurants/{restaurant_id}", response_model = RestaurantReading)
-def update_restaurant(restaurant_id : str, restaurant_data : RestaurantUpdating) -> RestaurantReading:
+@router.patch(
+    "/restaurants/{restaurant_id}", response_model=RestaurantReading,
+    summary="Update a restaurant",
+    description="Change the supplied restaurant fields. Fields omitted from the request stay unchanged.",
+    responses={404: {"description": "Restaurant not found"},
+               422: {"description": "Restaurant input does not satisfy the request schema"}},
+)
+def update_restaurant(restaurant_data: RestaurantUpdating, restaurant_id: str = Path(description="ID of the restaurant to update.")) -> RestaurantReading:
     service = RestaurantService(RestaurantRepository(get_restaurants_path()))
 
     restaurant = service.update_restaurant(restaurant_id, restaurant_data)
