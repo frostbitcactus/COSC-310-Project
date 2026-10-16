@@ -1,37 +1,31 @@
 # M1 documentation audit
 
-Checked on October 15, 2026. This branch is a proposed final README and documentation update. It must be reviewed and integrated before submission.
+Updated on October 16, 2026 against main ec4110f, after pr 99, 107, 108, 109, and 110 merged. This documentation update still requires review and merge.
 
 ## Changes
 
-- Replace README placeholders with setup, frontend, API, data-path, and test instructions.
-- Document case-insensitive restaurant filtering, generated IDs, partial menu updates, menu categories, and calculated discounts.
-- Add descriptions and parameter documentation to restaurant routes and menu creation. Describe the health response model.
-- Add checks that each API operation has a description, documented parameters, response schemas, and applicable request/error information.
-- Document the merged PATCH menu route and both path IDs on this branch. The single menu item GET description is provided by pr 110.
+- Replace README placeholders with setup, frontend pages, API endpoints, data settings, and test commands.
+- Document case-insensitive restaurant filtering, generated IDs, partial menu updates, category rules, and calculated discounts.
+- Describe API operations, path/query parameters, request/response schemas, and applicable error responses in OpenAPI.
+- Document restaurant PATCH 400 responses for explicit nulls and removal of categories used by menu items.
+- Clarify that the menu file's parent directory must exist and the restaurant file must already exist, as requested in the review.
 
 ## Validation
 
-- Documentation branch updated to main 323f31f: 197 Python tests and 31 menu form JavaScript tests passed.
-- Combined local snapshot including pending feature PRs: 222 Python tests and 31 menu form JavaScript tests passed. This is integration evidence, not a claim that these changes are already on main.
-- Existing TestClient dependency warning remains.
-- Verified health, list, filtering with no matches, restaurant details, menu, item details, 404 results, menu creation (201), menu updates (200), rejected null menu input (422), and saved item values through a fresh application client.
-- Opened the combined app in Swagger UI and confirmed all nine operations display under Restaurants, Menu, and Health.
-- Earlier live-browser integration verified editing a price and availability, reloading the edit form, and reading the updated item details.
-- Rechecked pr 99 form submission using the current create form at abaf3175ce: success, rejected-server-response, and network-failure checks passed for both forms (six checks).
-- The README uses normal Python and Node executable names. The local environment uses absolute executable paths for these same commands. Windows commands still require a teammate's Windows verification.
+- After merging the final feature code locally: 225 Python tests and 31 menu form JavaScript tests passed. One existing TestClient dependency warning remains.
+- Earlier isolated runtime checks verified health, lists, filters with no matches, restaurant details, menus, item details, missing targets, item creation/updates, rejected inputs, and saved values through a fresh application client.
+- Runtime checks on the merged restaurant update implementation rejected null for all ten required fields and rejected removal of used categories without changing either data file; a valid name update succeeded.
+- Browser integration verified editing item price/availability, reloading the form, and retrieving the updated details.
+- Swagger UI rendered all nine API operations. Documentation tests also check descriptions, parameters, schemas, and /docs availability.
+- Restaurant forms passed six JavaScript checks for successful saves, rejected server responses, and network failures.
+- Commands were run with the existing local Python and Node installations. A separate clean environment and Windows setup verification remain team release checks.
 
-## Before this README is merged
+## Findings resolved in pr 99
 
-- Menu updates are merged through pr 103. Merge pr 110 for item details.
-- Merge pr 99 for restaurant create/edit pages.
-- Re-run the README commands on the final main with the teammate responsible for final setup checks. Confirm navigation against the merged frontend.
+The original audit reproduced category removal leaving existing menu items outside the restaurant's categories, and explicit null values being written into required restaurant fields. Patrik added checks before writing and isolated menu test data. Rechecks confirmed rejected operations preserve the restaurant and menu files. The final merged code is included in the passing suite above.
 
-## Restaurant endpoint findings for its owner
+## Remaining release checks
 
-These were reproduced with disposable data files; representative project data was not changed.
-
-1. PATCH a restaurant with menu_categories set to a list that omits a category used by an existing menu item. The response is 200, leaving the item outside its restaurant's categories. Reject that removal and preserve both files.
-2. PATCH a restaurant with {"name": null}. The response is 500 and null is already written into the JSON file. Reject explicit null for required stored fields before writing and verify the file stays unchanged.
-
-The second finding can also leave subsequent reads unable to validate the restaurant. Endpoint owners should add isolated regression tests for these cases. This documentation change does not alter restaurant business rules.
+- Obtain the documentation PR approvals and merge it.
+- Run the final README setup and persistence checks with the teammate responsible for issue 73.
+- Confirm every member can run and explain the final submitted version.

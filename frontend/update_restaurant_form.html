@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+    <head>
+    <title>Update Restaurant Form Page</title>
+    <link rel="stylesheet" href="./styles.css">
+    <style>
+        label
+        {
+            font-family:Arial, Helvetica, sans-serif;
+            font-size: 20px;
+            font-weight: bold; 
+        }
+        input, button
+        {
+            font-family:Arial, Helvetica, sans-serif;
+            font-size: 20px;
+            margin: 0;
+            margin-block-start: 0.83em;
+            margin-block-end: 0.83em;
+            box-sizing: border-box;
+        }
+    </style>
+    </head>
+<body>
+    <header class="hero-header">
+        <div class="hero-overlay">
+            <div class="top-nav">
+                <a href="./index.html" class="logo">
+                    🍽 PAKD Lunch
+                </a>
+            </div>
+            <div class="hero-text">
+                <h1>Restaurant Form</h1>
+                <p>
+                    Update a restaurant information.
+                </p>
+            </div>
+        </div>
+    </header>
+    <h2 style="text-align: center;">Restaurant Information</h2>
+    <form style="text-align: center; border: none;", id="update-restaurant-form">
+        <fieldset style="border: none;">
+            <label for="restaurant-id">Restaurant ID</label><br>
+                <input type="text" id="restaurant-id" name="restaurant-id", required><br>
+
+            <label for="restaurant-name">Restaurant Name</label><br>
+                <input type="text" id="restaurant-name" name="restaurant-name"><br>
+
+            <label for="cuisine">Cuisine Type</label><br>
+                <input type="text" id="cuisine" name="cuisine"><br>
+
+            <label for="rating">Rating</label><br>
+                <input type="number" id="rating" name="rating", min="0", max="5.0" step="0.1"><br>
+
+            <label for="review-count">Review Count</label><br>
+                <input type="number" id="review-count" name="review-count", min="0"><br>
+
+            <label for="delivery-time-min">Minimum Delivery Time</label><br>
+                <input type="number" id="delivery-time-min" name="delivery-time-min", min="0"><br>
+
+            <label for="delivery-time-max">Maximum Delivery Time</label><br>
+                <input type="number" id="delivery-time-max" name="delivery-time-max", min="0"><br>
+
+            <label for="delivery-fee">Delivery Fee</label><br>
+                <input type="number" id="delivery-fee" name="delivery-fee", min="0"><br>
+
+            <label for="order-min-allowed-to-deliver">Minimum Order Cost for Delivery</label><br>
+                <input type="number" id="order-min-allowed-to-deliver" name="order-min-allowed-to-deliver", min="0"><br>
+
+            <label for="address">Address</label><br>
+                <input type="text" id="address" name="address"><br>
+
+            <label for="menu-categories">Menu Categories</label><br>
+                <input type="text" id="menu-categories" name="menu-categories", placeholder="Breakfast, Lunch, Dinner"><br>
+            <button type="reset">Reset</button><br>
+            <button id="update-restaurant-button", type="submit">Update Restaurant</button>
+        </fieldset>       
+    </form>
+    <br>
+    <br>
+    <hr>
+    <p id="message-response", style="font-size: 20px; text-align: center;"></p>
+</body>
+<script>
+    function updateRestaurantDictionary()
+    {
+        const restaurant = {}
+
+        const name = document.getElementById("restaurant-name").value
+        if(name != "")
+            restaurant.name = name
+
+        const cuisine =  document.getElementById("cuisine").value
+        if(cuisine != "")
+            restaurant.cuisine = cuisine
+
+        const rating = document.getElementById("rating").value
+        if(rating != "")
+            restaurant.rating = parseFloat(rating)
+
+        const review_count =  document.getElementById("review-count").value
+        if(review_count != "")
+            restaurant.review_count = parseInt(review_count)
+
+        const delivery_time_min =  document.getElementById("delivery-time-min").value
+        if(delivery_time_min != "")
+            restaurant.delivery_time_min = parseInt(delivery_time_min)
+        
+        const delivery_time_max = document.getElementById("delivery-time-max").value
+        if(delivery_time_max != "")
+            restaurant.delivery_time_max = parseInt(delivery_time_max)
+
+        const delivery_fee = document.getElementById("delivery-fee").value
+        if(delivery_fee != "")
+            restaurant.delivery_fee = parseFloat(delivery_fee)
+            
+        const order_min_allowed_to_deliver = document.getElementById("order-min-allowed-to-deliver").value
+        if(order_min_allowed_to_deliver != "")
+            restaurant.order_min_allowed_to_deliver = parseInt(order_min_allowed_to_deliver)
+
+        const address = document.getElementById("address").value
+        if(address != "")
+            restaurant.address = address
+        
+        const menu_categories =  document.getElementById("menu-categories").value
+        if(menu_categories != "")
+            restaurant.menu_categories = menu_categories.split(",").map(category => category.trim()) 
+            
+        return restaurant
+    }
+
+    function updateRestaurantFormEvent(event)
+    {
+        event.preventDefault()
+        sendData()
+    }
+
+    function resetRestaurantFormEvent(event)
+    {
+        const messageResponse = document.getElementById("message-response")
+        messageResponse.textContent = ""
+    }
+
+    async function sendData()
+    {
+        const restaurantID = document.getElementById("restaurant-id").value
+        const restaurant = updateRestaurantDictionary()
+        const updateRestaurantButton = document.getElementById("update-restaurant-button")
+        const messageResponse = document.getElementById("message-response")
+        
+        updateRestaurantButton.disabled = true
+
+        try 
+        {
+            const response = await fetch(`/restaurants/${restaurantID}`, {
+            method: "PATCH",
+                headers : {
+                    "Content-Type" : "application/json"
+                },
+                body: JSON.stringify(restaurant)
+            })
+
+            if(response.ok)
+            {
+                messageResponse.textContent = "Restaurant Updated Successfully"
+                setTimeout(() => {window.location.href ="./index.html"}, 2000)
+            }
+
+            else
+            {
+                messageResponse.textContent = "Failed to Update Restaurant. Please check your fields."    
+                updateRestaurantButton.disabled = false
+            }
+        }
+        catch (errorType)
+        {
+            console.error("Response Failed: ", errorType)
+            messageResponse.textContent = "Unable to Connect to Server. Please Try Again."
+            updateRestaurantButton.disabled = false
+        }
+    }
+
+    const updateRestaurantForm = document.getElementById("update-restaurant-form")
+
+    if(updateRestaurantForm)
+    {
+        updateRestaurantForm.addEventListener("submit", async (event) => { updateRestaurantFormEvent(event) })
+        updateRestaurantForm.addEventListener("reset", async (event) => {  resetRestaurantFormEvent(event) })
+    }
+</script>
+</html>
+
+<!-- References -->
+<!-- HTML -->
+<!-- https://www.w3schools.com/html/html_forms.asp -->
+<!-- https://www.w3schools.com/tags/tag_fieldset.asp -->
+<!-- https://www.w3schools.com/tags/tag_style.as -->
+<!-- Disabling HTML buttons -->
+<!-- https://www.w3schools.com/jsref/prop_pushbutton_disabled.asp -->
+<!-- How to hide a button using Javascript -->
+<!-- https://www.w3schools.com/howto/howto_js_toggle_hide_show.asp -->
+<!-- JavaScript -->
+<!-- https://www.w3schools.com/js/js_htmldom_eventlistener.asp -->
+<!-- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify -->
+<!-- HTML Form To JavaScript -->
+<!-- https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Sending_forms_through_JavaScript -->
+<!-- JavaScript Dictionaries -->
+<!-- https://medium.com/@ryan_forrester_/dictionaries-in-javascript-how-to-guide-05457a0c581b -->
+<!-- JavaScript Strings -->
+<!-- https://stackoverflow.com/questions/2470089/javascript-getelementbyid-and-convert-it-to-string -->

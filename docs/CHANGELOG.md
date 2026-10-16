@@ -19,6 +19,11 @@ Example entry:
 - repository: Add RestaurantRepository with JSON read support. (#3, @davidibie)
 ```
 
+## [M1] - 2026-10-16
+
+### Changed
+- docs: Clarify data file requirements and document restaurant update rejection responses after final feature merges. (#71, #76, @davidibie)
+
 ## [M1] - 2026-10-15
 
 ### Changed
@@ -64,6 +69,9 @@ Example entry:
 - api: Add GET /restaurants/{restaurant_id}/menu with a menu service that calculates discounted prices and returns 404 for unknown restaurants. (#52, @frostbitcactus)
 - frontend: Add the menu browsing page with loading, empty, not-found, and error states, marked unavailable items, and item links that keep both IDs. (#53, @frostbitcactus)
 - tests: Add menu repository, service, route, and frontend tests, with shared restaurant and menu file fixtures in conftest.py. (#51, #52, #53, @frostbitcactus)
+- api: Add GET /restaurants/{restaurant_id}/menu/{item_id}, with item lookup by item and restaurant ID and 404s for unknown restaurants, missing items, and items from another restaurant. (#54, @frostbitcactus)
+- frontend: Add the menu-item detail page with loading, not-found, and error states and a link back to the same restaurant's menu. (#55, @frostbitcactus)
+- tests: Add menu-item lookup repository, service, route, and frontend tests. (#54, #55, @frostbitcactus)
 
 ### Changed
 - schema: Make MenuItemWriting the base model that MenuItem and MenuItemReading extend, and default discount_fraction to 0.0. (#20, @frostbitcactus)
@@ -71,5 +79,6 @@ Example entry:
 - docs: Document the rest-/menu- ID format in the API and storage contracts, and update frontend mock restaurant IDs to match. (#20, @frostbitcactus)
 - docs: Update the menu endpoint's status codes and the menu read repository's return type in the API and storage contracts. (#52, @frostbitcactus)
 - frontend: Make the mock restaurant and menu data mirror the real data files, keeping one mock-only unavailable item. (#53, @frostbitcactus)
+- docs: Update the menu-item endpoint's status codes and the read repository's get_by_id return type in the API and storage contracts. (#54, @frostbitcactus)
 
 ### Fixed

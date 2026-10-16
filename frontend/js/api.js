@@ -85,6 +85,40 @@ export async function getMenu(restaurantId) {
 }
 
 
+export async function getMenuItem(restaurantId, itemId) {
+
+    if (USE_MOCKS) {
+
+        const items = await getMenu(restaurantId);
+
+        const item = items.find(
+            menuItem => menuItem.id === itemId
+        );
+
+        if (!item) {
+            throw new NotFoundError("Menu item not found");
+        }
+
+        return item;
+    }
+
+    const response = await fetch(
+        `${API_BASE_URL}/restaurants/${encodeURIComponent(restaurantId)}/menu/${encodeURIComponent(itemId)}`
+    );
+
+    if (response.status === 404) {
+        const body = await response.json().catch(() => ({}));
+        throw new NotFoundError(body.detail || "Menu item not found");
+    }
+
+    if (!response.ok) {
+        throw new Error("Failed to load menu item");
+    }
+
+    return await response.json();
+}
+
+
 export function isMockMode() {
     return USE_MOCKS;
 }

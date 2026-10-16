@@ -56,14 +56,19 @@ def create_restaurant(restaurant_data : RestaurantWriting) -> RestaurantReading:
 @router.patch(
     "/restaurants/{restaurant_id}", response_model=RestaurantReading,
     summary="Update a restaurant",
-    description="Change the supplied restaurant fields. Fields omitted from the request stay unchanged.",
-    responses={404: {"description": "Restaurant not found"},
+    description="Change the supplied restaurant fields. Fields omitted from the request stay unchanged. Reject explicit null values and removal of categories still used by menu items.",
+    responses={400: {"description": "A required field is null or a removed category is still used by menu items"},
+               404: {"description": "Restaurant not found"},
                422: {"description": "Restaurant input does not satisfy the request schema"}},
 )
 def update_restaurant(restaurant_data: RestaurantUpdating, restaurant_id: str = Path(description="ID of the restaurant to update.")) -> RestaurantReading:
     service = RestaurantService(RestaurantRepository(get_restaurants_path()))
 
-    restaurant = service.update_restaurant(restaurant_id, restaurant_data)
+    try:
+        restaurant = service.update_restaurant(restaurant_id, restaurant_data)
+
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
 
     if restaurant is None:
         raise HTTPException(status_code=404, detail="Restaurant is not found")

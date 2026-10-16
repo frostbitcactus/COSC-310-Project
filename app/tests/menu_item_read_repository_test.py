@@ -36,3 +36,18 @@ def test_repository_fails_loudly_on_invalid_stored_record(menu_path, menu_item_r
 
     with pytest.raises(ValidationError):
         MenuItemReadRepository(menu_path).get_all("rest-69dccb8159c94eb")
+
+
+def test_repository_finds_item_by_id_and_restaurant(menu_path):
+    item = MenuItemReadRepository(menu_path).get_by_id("menu-8bad2fa32f89415", "rest-69dccb8159c94eb")
+
+    assert isinstance(item, MenuItem)
+    assert item.name == "Margherita Pizza"
+
+
+def test_repository_returns_none_for_missing_item(menu_path):
+    assert MenuItemReadRepository(menu_path).get_by_id("menu-ffffffffffffff0", "rest-69dccb8159c94eb") is None
+
+
+def test_repository_returns_none_for_item_from_another_restaurant(menu_path):
+    assert MenuItemReadRepository(menu_path).get_by_id("menu-8bad2fa32f89415", "rest-12512ce6e8ed402") is None

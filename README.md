@@ -53,7 +53,7 @@ The bare http://127.0.0.1:8000/ address has no page and returns 404.
 - `GET /restaurants` lists restaurants. Optional `name` and `cuisine` query parameters filter the results without case sensitivity. For example: `/restaurants?name=pizza&cuisine=Italian`. No matches returns an empty list.
 - `GET /restaurants/{restaurant_id}` returns one restaurant, or 404 if it does not exist.
 - `POST /restaurants` creates a restaurant and returns 201 with a generated ID.
-- `PATCH /restaurants/{restaurant_id}` updates submitted restaurant fields.
+- `PATCH /restaurants/{restaurant_id}` updates submitted restaurant fields. It returns 400 if a required field is explicitly null or a removed category is still used by a menu item, and 404 if the restaurant does not exist.
 - `GET /restaurants/{restaurant_id}/menu` lists that restaurant's menu, including unavailable items. An empty menu returns an empty list. An unknown restaurant returns 404.
 - `GET /restaurants/{restaurant_id}/menu/{item_id}` returns one menu item. An unknown restaurant, missing item, or item belonging to another restaurant returns 404.
 - `POST /restaurants/{restaurant_id}/menu` creates a menu item and returns 201.
@@ -80,7 +80,7 @@ Replace ID and ITEM_ID with real IDs from API responses or representative data. 
 
 Representative data is stored in `data/restaurants.json` and `data/menu_items.json`. Each menu item references an existing restaurant ID and a category from that restaurant.
 
-By default, `app/core/config.py` locates these files relative to the project root. To use separate data, set `RESTAURANTS_DATA_PATH` and `MENU_ITEMS_DATA_PATH` before starting the app. Use paths to JSON files containing lists of records. The menu file's parent directory must already exist.
+By default, `app/core/config.py` locates these files relative to the project root. To use separate data, set `RESTAURANTS_DATA_PATH` and `MENU_ITEMS_DATA_PATH` before starting the app. Use paths to JSON files containing lists of records. The menu file's parent directory must already exist, and the restaurant file must already exist.
 
 **Mac/Linux example:**
 

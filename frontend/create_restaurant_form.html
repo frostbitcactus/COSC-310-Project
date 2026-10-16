@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+    <head>
+    <title>Create Restaurant Form Page</title>
+    <link rel="stylesheet" href="./styles.css">
+    <style>
+        label
+        {
+            font-family:Arial, Helvetica, sans-serif;
+            font-size: 20px;
+            font-weight: bold; 
+        }
+        input, button
+        {
+            font-family:Arial, Helvetica, sans-serif;
+            font-size: 20px;
+            margin: 0;
+            margin-block-start: 0.83em;
+            margin-block-end: 0.83em;
+            box-sizing: border-box;
+        }
+    </style>
+    </head>
+<body>
+    <header class="hero-header">
+        <div class="hero-overlay">
+            <div class="top-nav">
+                <a href="./index.html" class="logo">
+                    🍽 PAKD Lunch
+                </a>
+            </div>
+            <div class="hero-text">
+                <h1>Restaurant Form</h1>
+                <p>
+                    Create a restaurant for the customers.
+                </p>
+            </div>
+        </div>
+    </header>
+    <h2 style="text-align: center;">Restaurant Information</h2>
+    <form style="text-align: center; border: none;", id="create-restaurant-form">
+        <fieldset style="border: none;">
+            <label for="restaurant-name">Restaurant Name</label><br>
+                <input type="text" id="restaurant-name" name="restaurant-name", required><br>
+
+            <label for="cuisine">Cuisine Type</label><br>
+                <input type="text" id="cuisine" name="cuisine", required><br>
+
+            <label for="rating">Rating</label><br>
+                <input type="number" id="rating" name="rating", min="0", max="5.0" step="0.1", required><br>
+
+            <label for="review-count">Review Count</label><br>
+                <input type="number" id="review-count" name="review-count", min="0", required><br>
+
+            <label for="delivery-time-min">Minimum Delivery Time</label><br>
+                <input type="number" id="delivery-time-min" name="delivery-time-min", min="0", required><br>
+
+            <label for="delivery-time-max">Maximum Delivery Time</label><br>
+                <input type="number" id="delivery-time-max" name="delivery-time-max", min="0", required><br>
+
+            <label for="delivery-fee">Delivery Fee</label><br>
+                <input type="number" id="delivery-fee" name="delivery-fee", min="0", required><br>
+
+            <label for="order-min-allowed-to-deliver">Minimum Order Cost for Delivery</label><br>
+                <input type="number" id="order-min-allowed-to-deliver" name="order-min-allowed-to-deliver", min="0", required><br>
+
+            <label for="address">Address</label><br>
+                <input type="text" id="address" name="address", required><br>
+
+            <label for="menu-categories">Menu Categories</label><br>
+                <input type="text" id="menu-categories" name="menu-categories", placeholder="Breakfast, Lunch, Dinner", required><br>
+            <button type="reset">Reset</button><br>
+            <button id="create-restaurant-button", type="submit">Create Restaurant</button>
+        </fieldset>       
+    </form>
+    <br>
+    <br>
+    <hr>
+    <p id="message-response", style="font-size: 20px; text-align: center;"></p>
+</body>
+<script>
+    function createRestaurantDictionary()
+    {
+        const restaurant = {
+            name : document.getElementById("restaurant-name").value,
+            cuisine : document.getElementById("cuisine").value,
+            rating : parseFloat(document.getElementById("rating").value),
+            review_count : parseInt(document.getElementById("review-count").value),
+            delivery_time_min : parseInt(document.getElementById("delivery-time-min").value),
+            delivery_time_max : parseInt(document.getElementById("delivery-time-max").value),
+            delivery_fee : parseFloat(document.getElementById("delivery-fee").value),
+            order_min_allowed_to_deliver : parseInt(document.getElementById("order-min-allowed-to-deliver").value),
+            address : document.getElementById("address").value,
+            menu_categories :  document.getElementById("menu-categories").value.split(",").map(category => category.trim()) 
+        }
+        return restaurant
+    }
+
+    function createRestaurantFormEvent(event)
+    {
+        event.preventDefault()
+        sendData()
+    }
+
+    function resetRestaurantFormEvent(event)
+    {
+        const messageResponse = document.getElementById("message-response")
+        messageResponse.textContent = ""
+    }
+
+    async function sendData()
+    {
+        const restaurant = createRestaurantDictionary()
+        const createRestaurantButton = document.getElementById("create-restaurant-button") 
+        const messageResponse = document.getElementById("message-response")
+
+        createRestaurantButton.disabled = true
+
+        try 
+        {
+            const response = await fetch("/restaurants", {
+            method: "POST",
+            headers : {
+                    "Content-Type" : "application/json"
+                },
+                body: JSON.stringify(restaurant)
+            })
+            
+            if(response.ok)
+            {
+                messageResponse.textContent = "Restaurant Created Successfully"
+                setTimeout(() => {window.location.href ="./index.html"}, 2000)
+            }
+
+            else
+            {
+                messageResponse.textContent = "Failed to Create Restaurant. Please check your fields."    
+                createRestaurantButton.disabled = false
+            }
+        }
+        catch (errorType)
+        {
+            console.error("Response Failed: ", errorType)
+            messageResponse.textContent = "Unable to Connect to Server. Please Try Again."
+            createRestaurantButton.disabled = false
+        }
+    }
+
+    const createRestaurantForm = document.getElementById("create-restaurant-form")
+
+    if(createRestaurantForm)
+    {
+        createRestaurantForm.addEventListener("submit", async (event) => { createRestaurantFormEvent(event) })
+        createRestaurantForm.addEventListener("reset", async (event) => { resetRestaurantFormEvent(event) })
+    }
+</script>
+</html>
+
+<!-- References -->
+<!-- HTML -->
+<!-- https://www.w3schools.com/html/html_forms.asp -->
+<!-- https://www.w3schools.com/tags/tag_fieldset.asp -->
+<!-- https://www.w3schools.com/tags/tag_style.as -->
+<!-- Disabling HTML buttons -->
+<!-- https://www.w3schools.com/jsref/prop_pushbutton_disabled.asp -->
+<!-- How to hide a button using Javascript -->
+<!-- https://www.w3schools.com/howto/howto_js_toggle_hide_show.asp -->
+<!-- JavaScript -->
+<!-- https://www.w3schools.com/js/js_htmldom_eventlistener.asp -->
+<!-- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify -->
+<!-- HTML Form To JavaScript -->
+<!-- https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Sending_forms_through_JavaScript -->
+<!-- JavaScript Dictionaries -->
+<!-- https://medium.com/@ryan_forrester_/dictionaries-in-javascript-how-to-guide-05457a0c581b -->
+<!-- JavaScript Strings -->
+<!-- https://stackoverflow.com/questions/2470089/javascript-getelementbyid-and-convert-it-to-string -->
