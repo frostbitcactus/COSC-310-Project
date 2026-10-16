@@ -22,3 +22,13 @@ export function readItemValues(values) {
     }
     return item;
 }
+
+export function changedFields(item, original) {
+    const changes = {};
+    for (const [field, value] of Object.entries(item)) {
+        if (value !== original[field]) {
+            changes[field] = value;
+        }
+    }
+    return changes;
+}
