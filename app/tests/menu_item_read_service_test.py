@@ -2,7 +2,11 @@ import pytest
 
 from app.repositories.menu_item_read_repository import MenuItemReadRepository
 from app.repositories.restaurant_repository import RestaurantRepository
-from app.services.menu_item_read_service import MenuItemReadService, RestaurantNotFoundError
+from app.services.menu_item_read_service import (
+    MenuItemNotFoundError,
+    MenuItemReadService,
+    RestaurantNotFoundError,
+)
 
 
 @pytest.fixture
@@ -51,3 +55,27 @@ def test_service_keeps_unavailable_items(service, menu_path, menu_item_records, 
 
     assert len(menu) == 1
     assert menu[0].available is False
+
+
+def test_service_returns_one_item_with_calculated_price(service):
+    item = service.get_menu_item("rest-69dccb8159c94eb", "menu-8bad2fa32f89415")
+
+    assert item.id == "menu-8bad2fa32f89415"
+    assert item.restaurant_id == "rest-69dccb8159c94eb"
+    assert item.discounted_price == 12.95
+    assert item.is_discounted is True
+
+
+def test_service_item_lookup_raises_for_unknown_restaurant(service):
+    with pytest.raises(RestaurantNotFoundError):
+        service.get_menu_item("rest-ffffffffffffff0", "menu-8bad2fa32f89415")
+
+
+def test_service_item_lookup_raises_for_missing_item(service):
+    with pytest.raises(MenuItemNotFoundError):
+        service.get_menu_item("rest-69dccb8159c94eb", "menu-ffffffffffffff0")
+
+
+def test_service_item_lookup_raises_for_item_from_another_restaurant(service):
+    with pytest.raises(MenuItemNotFoundError):
+        service.get_menu_item("rest-12512ce6e8ed402", "menu-8bad2fa32f89415")

@@ -83,3 +83,12 @@ def test_mock_menu_items_match_reading_schema_and_mock_restaurants():
         assert item.discounted_price == round(item.original_price * (1 - item.discount_fraction), 2)
         assert item.is_discounted == (item.discount_fraction > 0)
 
+
+def test_menu_item_page_loads_with_required_elements():
+
+    response = client.get("/app/menu-item.html")
+
+    assert response.status_code == 200
+    for element_id in ["back-link", "item-status", "item-details", "item-name", "item-price", "item-availability"]:
+        assert f'id="{element_id}"' in response.text
+    assert './js/menu-item.js' in response.text

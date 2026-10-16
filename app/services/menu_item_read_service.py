@@ -7,6 +7,10 @@ class RestaurantNotFoundError(Exception):
     pass
 
 
+class MenuItemNotFoundError(Exception):
+    pass
+
+
 class MenuItemReadService:
     def __init__(
         self,
@@ -21,6 +25,17 @@ class MenuItemReadService:
             raise RestaurantNotFoundError(restaurant_id)
 
         return [to_reading(item) for item in self.menu_item_repository.get_all(restaurant_id)]
+
+    def get_menu_item(self, restaurant_id: str, menu_item_id: str) -> MenuItemReading:
+        if self.restaurant_repository.get_by_id(restaurant_id) is None:
+            raise RestaurantNotFoundError(restaurant_id)
+
+        item = self.menu_item_repository.get_by_id(menu_item_id, restaurant_id)
+
+        if item is None:
+            raise MenuItemNotFoundError(menu_item_id)
+
+        return to_reading(item)
 
 
 def to_reading(item: MenuItem) -> MenuItemReading:
