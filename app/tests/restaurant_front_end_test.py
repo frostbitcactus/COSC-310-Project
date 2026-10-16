@@ -18,3 +18,19 @@ def test_update_restaurant_page_loads():
     assert response.status_code == 200
     assert "Update Restaurant" in response.text
     assert "Restaurant ID" in response.text
+
+def test_user_view_interface_page_loads():
+
+    response = client.get("/app/user_view_interface.html")
+
+    assert response.status_code == 200
+    assert "User Interface View" in response.text
+    
+
+def test_restaurant_manager_interface_page_loads():
+
+    response = client.get("/app/user_view_interface.html")
+
+    assert response.status_code == 200
+    assert "Restaurant Manager" in response.text
+  
