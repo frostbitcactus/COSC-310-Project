@@ -213,3 +213,21 @@
 - **Tool:** OpenAI Codex
 - **Use:** The initial versions of these tests were written by AI.
 - **Checks:** Tests use temporary files and check valid requests, rejected inputs, missing resources, category rules, and preservation of stored records.
+
+## M1 - Issue #72
+- **Student:** Patrik Dela Cruz (@JPatrikDC)
+- **Files:** `app/tests/restaurant_front_end_test.py`, `frontend/create_restaurant_form.html`, `frontend/update_restaurant_form.html`
+- **Label:** AI Assisted 
+- **Tool:** Microsoft Co-Pilot
+- **Use:** Helped explained how the frontend works for HTML, and Javascript, FastAPI.
+- **Checks:** 2 restaurant creation and updating passed,  1 failed (due to test_stored_item_survives_json_round_trip()), 100 passed, 1 warning
+- **PR:** #99 https://github.com/frostbitcactus/COSC-310-Project/pull/99
+
+## M1 - Issue #72
+- **Student:** Patrik Dela Cruz (@JPatrikDC)
+- **Files:** `app\tests\restaurant_router_test.py`, `app\services\restauraunt_service.py`
+- **Label:** AI Assisted 
+- **Tool:** Microsoft Co-Pilot
+- **Use:** Helped explained and incorporate restaurant menu validaton.
+- **Checks:** 199 passed, 1 warning in 1.69s
+- **PR:** #99 https://github.com/frostbitcactus/COSC-310-Project/pull/99

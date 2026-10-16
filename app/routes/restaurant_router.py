@@ -44,7 +44,11 @@ def create_restaurant(restaurant_data : RestaurantWriting) -> RestaurantReading:
 def update_restaurant(restaurant_id : str, restaurant_data : RestaurantUpdating) -> RestaurantReading:
     service = RestaurantService(RestaurantRepository(get_restaurants_path()))
 
-    restaurant = service.update_restaurant(restaurant_id, restaurant_data)
+    try:
+        restaurant = service.update_restaurant(restaurant_id, restaurant_data)
+
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
 
     if restaurant is None:
         raise HTTPException(status_code=404, detail="Restaurant is not found")

@@ -8,8 +8,22 @@ from app.schemas.restaurant import Restaurant, RestaurantReading, RestaurantUpda
 from app.services.restauraunt_service import RestaurantService # Not sure why Restaurant Service file is wrongly spelled 
 
 
-restaurant_data = RestaurantRepository(get_restaurants_path())
-
+def _create_restaurant_repository() -> list[dict]:
+    restaurant = [
+    {
+        "id" : "rest-69dccb8159c94eb",
+        "name" : "Mama Rosa's Pizza",
+        "cuisine" : "Italian",
+        "rating" : 4.8,
+        "review_count" : 342,
+        "delivery_time_min" : 25,
+        "delivery_time_max" : 35,
+        "delivery_fee" : 2.99,
+        "order_min_allowed_to_deliver" : 15,
+        "address" : "901 Columbus Ave, San Francisco, CA 94133",
+        "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
+    }]
+    return restaurant
 
 def test_get_all_restaurants_service(tmp_path):
     test_json = tmp_path / "restaurants.json"
@@ -73,8 +87,15 @@ def test_failure_get_all_restaurants_service(tmp_path):
         RestaurantService(repository).get_all_restaurants()
 
 
-def test_get_restaurant_by_id_service():
-    restaurant: RestaurantReading | None = RestaurantService(restaurant_data).get_restaurant_by_id("rest-69dccb8159c94eb")
+def test_get_restaurant_by_id_service(tmp_path):
+    test_json : Path = tmp_path / "restaurants.json"
+    restaurant_data : list[dict] = _create_restaurant_repository() 
+
+    with open(test_json, "w") as file:
+            json.dump(restaurant_data, file, indent = 4)
+    repository = RestaurantRepository(str(test_json))
+
+    restaurant: RestaurantReading | None = RestaurantService(repository).get_restaurant_by_id("rest-69dccb8159c94eb")
 
     assert restaurant is not None
     assert restaurant.id == "rest-69dccb8159c94eb"
