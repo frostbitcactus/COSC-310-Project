@@ -43,6 +43,9 @@ class RestaurantService:
         return self.repository.create_restaurant(restaurant_id, data)
 
     def update_restaurant(self, restaurant_id : str, data : RestaurantUpdating) -> RestaurantReading | None:
+
+        if "name" in data.model_fields_set and data.name is None:
+            raise ValueError("Restaurant name cannot be null.")
         
         return self.repository.update_restaurant(restaurant_id, data)
     

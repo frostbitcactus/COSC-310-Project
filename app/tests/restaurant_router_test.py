@@ -43,6 +43,21 @@ def test_client_writing_updating(tmp_path, monkeypatch):
 
 client = TestClient(main.app)
 
+def create_restaurant_dict() -> dict:
+    restaurant = {
+        "name" : "Nina E's Pizza",
+        "cuisine" : "Italian",
+        "rating" : 4.8,
+        "review_count" : 12,
+        "delivery_time_min" : 25,
+        "delivery_time_max" : 35,
+        "delivery_fee" : 2.99,
+        "order_min_allowed_to_deliver" : 15,
+        "address" : "901 Columbus Ave, San Francisco, CA 94133",
+        "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
+    }
+    return restaurant
+
 def test_get_restaurants():
     response = client.get("/restaurants")
     restaurants = response.json()
@@ -235,5 +250,34 @@ def test_update_restaurants_invalid_review_count_router():
 
     restaurant = response.json()
     assert response.status_code == 422
+
+def test_update_invalid_name_router():
+    response = client.post("/restaurants", json = create_restaurant_dict())
+    restaurant = response.json()
+
+    assert response.status_code == 201
+    assert "id" in restaurant
+    assert "name" in restaurant
+    assert restaurant["name"] == "Nina E's Pizza"
+
+    restaurant_id : str = restaurant["id"]
+
+    response = client.patch(f"/restaurants/{restaurant_id}" , json = {
+        "name" : None
+        })
+
+    restaurant = response.json()
+
+    assert response.status_code == 400
+    assert restaurant["detail"] == "Restaurant name cannot be null."
+
+    response = client.get(f"/restaurants/{restaurant_id}")
+    restaurant = response.json()
+
+    assert response.status_code == 200
+    assert restaurant["name"] == "Nina E's Pizza"
+
+
+
 
 
