@@ -251,7 +251,7 @@ def test_update_restaurants_invalid_review_count_router():
     restaurant = response.json()
     assert response.status_code == 422
 
-def test_update_invalid_name_router():
+def test_update_restaurant_invalid_name_router():
     response = client.post("/restaurants", json = create_restaurant_dict())
     restaurant = response.json()
 
@@ -277,6 +277,27 @@ def test_update_invalid_name_router():
     assert response.status_code == 200
     assert restaurant["name"] == "Nina E's Pizza"
 
+def test_update_restaurant_cannot_remove_category_in_use_router():
+    response = client.get("/restaurants/rest-69dccb8159c94eb")
+    restaurant = response.json()
+
+    assert response.status_code == 200
+    assert "id" in restaurant
+    assert "name" in restaurant
+
+    restaurant_id : str = restaurant["id"]
+
+    response = client.patch(f"/restaurants/{restaurant_id}" , json = {
+        "menu_categories" : []
+        })
+
+    assert response.status_code == 400
+
+    response = client.get(f"/restaurants/{restaurant_id}")
+    restaurant = response.json()
+
+    assert response.status_code == 200
+    assert restaurant["menu_categories"] == ["Pizza","Pasta","Dessert","Starters"]
 
 
 
