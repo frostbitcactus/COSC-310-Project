@@ -40,8 +40,8 @@ ___
 
 - GET /restaurants/{restaurant_id}/menu/{item_id} 
     - Status Codes: 
-        - 200 OK
-        - 404 Not Found (If the item inside a menu is not found or If the restaurant is not found)
+        - 200 OK (a single MenuItemReading with the calculated discounted price)
+        - 404 Not Found ("Restaurant not found" if the restaurant does not exist; "Menu item not found" if the restaurant has no item with this ID, including an item that belongs to another restaurant)
 
 - POST /restaurants/{restaurant_id}/menu 
     - Status Codes:

@@ -357,3 +357,43 @@ def test_update_restaurant_cannot_remove_category_in_use_router():
 
     assert response.status_code == 200
     assert restaurant["menu_categories"] == ["Pizza","Pasta","Dessert","Starters"]
+def test_get_restaurants_by_name():
+    response = client.get("/restaurants?name=mama")
+
+    assert response.status_code == 200
+    restaurants = response.json()
+    assert len(restaurants) == 1
+    assert restaurants[0]["name"] == "Mama Rosa's Pizza"
+
+
+def test_get_restaurants_by_cuisine():
+    response = client.get("/restaurants?cuisine=Italian")
+
+    assert response.status_code == 200
+    restaurants = response.json()
+    assert len(restaurants) == 2
+    assert all(r["cuisine"] == "Italian" for r in restaurants)
+
+
+def test_get_restaurants_by_name_and_cuisine():
+    response = client.get("/restaurants?name=mama&cuisine=Italian")
+
+    assert response.status_code == 200
+    restaurants = response.json()
+    assert len(restaurants) == 1
+    assert restaurants[0]["name"] == "Mama Rosa's Pizza"
+
+
+def test_get_restaurants_no_matches():
+    response = client.get("/restaurants?name=sushi")
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_get_restaurants_invalid_query():
+    response = client.get("/restaurants?name=123")
+
+    assert response.status_code == 200
+    assert isinstance(response.json(), list)
+

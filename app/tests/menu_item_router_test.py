@@ -60,3 +60,46 @@ def test_get_menu_is_documented_with_response_model_and_404(client):
     assert operation["parameters"][0]["description"]
     schema = operation["responses"]["200"]["content"]["application/json"]["schema"]
     assert schema["items"]["$ref"].endswith("/MenuItemReading")
+
+
+def test_get_menu_item_returns_item_with_calculated_fields(client):
+    response = client.get("/restaurants/rest-69dccb8159c94eb/menu/menu-8bad2fa32f89415")
+
+    assert response.status_code == 200
+    item = response.json()
+    assert item["id"] == "menu-8bad2fa32f89415"
+    assert item["restaurant_id"] == "rest-69dccb8159c94eb"
+    assert item["name"] == "Margherita Pizza"
+    assert item["discounted_price"] == 12.95
+    assert item["available"] is True
+
+
+def test_get_menu_item_returns_404_for_unknown_restaurant(client):
+    response = client.get("/restaurants/rest-ffffffffffffff0/menu/menu-8bad2fa32f89415")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Restaurant not found"}
+
+
+def test_get_menu_item_returns_404_for_missing_item(client):
+    response = client.get("/restaurants/rest-69dccb8159c94eb/menu/menu-ffffffffffffff0")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Menu item not found"}
+
+
+def test_get_menu_item_returns_404_for_item_from_another_restaurant(client):
+    response = client.get("/restaurants/rest-12512ce6e8ed402/menu/menu-8bad2fa32f89415")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Menu item not found"}
+
+
+def test_get_menu_item_is_documented_with_response_model_and_404(client):
+    operation = client.get("/openapi.json").json()["paths"]["/restaurants/{restaurant_id}/menu/{item_id}"]["get"]
+
+    assert operation["summary"] == "Get one menu item"
+    assert "404" in operation["responses"]
+    assert all(parameter["description"] for parameter in operation["parameters"])
+    schema = operation["responses"]["200"]["content"]["application/json"]["schema"]
+    assert schema["$ref"].endswith("/MenuItemReading")
