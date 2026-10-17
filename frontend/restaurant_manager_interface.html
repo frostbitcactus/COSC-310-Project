@@ -1,7 +1,11 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
     <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Restaurant Manager</title>
     <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./menu-item-form.css">
     </head>
 <body>
     <header class="hero-header">
@@ -14,8 +18,7 @@
                <nav>
                     <a href="./create_restaurant_form.html">Create Restaurant Form</a>
                     <a href="./update_restaurant_form.html">Update Restaurant Form</a>
-                    <a href="">Create Menu Items</a><br> 
-                    <a href="">Update Menu Items</a><br>
+                    <a href="#menu-management">Manage Menu Items</a>
                 </nav>
             </div>
 
@@ -24,6 +27,23 @@
             </div>
         </div>
     </header>
+    <main id="menu-management" class="menu-editor">
+        <h2>Manage menu items</h2>
+        <p>Choose a restaurant to add an item, or choose an existing item to edit it.</p>
+        <p id="manager-status" role="status" aria-live="polite"></p>
+        <button id="reload-restaurants" type="button">Reload restaurants</button>
+        <p>
+            <label for="manager-restaurant">Restaurant</label>
+            <select id="manager-restaurant" disabled></select>
+        </p>
+        <p><a id="add-menu-item" hidden>Add menu item</a></p>
+        <p>
+            <label for="manager-item">Menu item</label>
+            <select id="manager-item" disabled></select>
+        </p>
+        <p><a id="edit-menu-item" hidden>Edit selected item</a></p>
+    </main>
+    <script type="module" src="./js/menu-manager.js"></script>
 </body>
 </html>
 
