@@ -96,8 +96,13 @@ One thing that made the end of M1 harder was having several merge conflicts, rev
 
 For the next milestone, We think it would help to write a short summary after each Saturday call with everyone's progress, blockers, estimated finish times, and next steps. We should also try to deal with integration problems and reviews earlier instead of leaving so many near the end. These are my takeaways from the milestone, not minutes from a formal retrospective meeting.
 
-## 6. Evidence used
+## 6. Decision Recipt
+
+One meaningful engineering decision we made for M1 was agreeing on the format for the restaurant IDs. Originally, we were between assigning ids to restaurants in order of their addition, starting from 1.  However, we realized that with the ordered id, there wouldn’t be a standardized length, which would make it difficult to keep uniform records. Additionally, if there was a deleted restaurant item, there would be a chance of the numbers overlapping, and to get around that you would have to iterate at least once through all the restaurant items to see if a number is taken. ultimately, we decided to go with a generated 15 character uuid with a “rest-“ prefix, because the uuid generation is already a written function, and the chances of a repeat when generated are almost 0.
+
+## 7. Evidence used
 
 - Team Discord messages from October 1–16, 2026, including the dated excerpts above
 - My recollection of our regular Saturday morning Discord calls
 - GitHub [issues](https://github.com/frostbitcactus/COSC-310-Project/issues) and [pull requests](https://github.com/frostbitcactus/COSC-310-Project/pulls), including the PR numbers discussed in Discord
+
