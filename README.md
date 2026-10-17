@@ -74,6 +74,8 @@ The service calculates `discounted_price` and `is_discounted` for responses rath
 - `/app/menu-item-form.html?restaurant_id=ID` adds a menu item.
 - `/app/menu-item-form.html?restaurant_id=ID&item_id=ITEM_ID` edits a menu item.
 
+Open `/app/restaurant_manager_interface.html` from the homepage's Restaurant Manager link. Under Manage menu items, select a restaurant, then use Add menu item or select an existing item and use Edit selected item. The links supply the IDs automatically. An empty menu still allows adding its first item. Reload restaurants after creating a new restaurant.
+
 Replace ID and ITEM_ID with real IDs from API responses or representative data. These pages use the running API. Use the links on the restaurant and menu pages to navigate between screens.
 
 ## Data and configuration
@@ -113,7 +115,7 @@ The tests are in `app/tests/` and use temporary data for isolated checks. The se
 Run the menu item form JavaScript tests with Node.js:
 
 ```bash
-node --test frontend/tests/menu-item-logic.test.mjs frontend/tests/menu-item-form.test.mjs
+node --test frontend/tests/menu-item-logic.test.mjs frontend/tests/menu-item-form.test.mjs frontend/tests/menu-manager.test.mjs
 ```
 
 GitHub Actions runs the Python suite on pull requests and pushes to main. The JavaScript tests are run separately.

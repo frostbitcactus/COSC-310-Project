@@ -25,12 +25,15 @@ def test_user_view_interface_page_loads():
 
     assert response.status_code == 200
     assert "User Interface View" in response.text
-    
+
 
 def test_restaurant_manager_interface_page_loads():
 
-    response = client.get("/app/user_view_interface.html")
+    response = client.get("/app/restaurant_manager_interface.html")
 
     assert response.status_code == 200
     assert "Restaurant Manager" in response.text
-  
+    assert 'id="manager-restaurant"' in response.text
+    assert 'id="manager-item"' in response.text
+    assert './js/menu-manager.js' in response.text
+

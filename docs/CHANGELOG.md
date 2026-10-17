@@ -22,6 +22,8 @@ Example entry:
 ## [M1] - 2026-10-16
 
 ### Changed
+- frontend: Connect restaurant selection and menu item selection to the add/edit forms, clear stale selections, and handle empty/error states. (#72, @davidibie)
+- tests: Cover manager navigation and correct the manager page test URL. (#72, @davidibie)
 - docs: Clarify data file requirements and document restaurant update rejection responses after final feature merges. (#71, #76, @davidibie)
 
 ## [M1] - 2026-10-15
