@@ -116,15 +116,30 @@ def test_update_preserves_other_restaurants_items(menu_client, isolated_menu_dat
     assert json.loads(menu.read_text())[1]==other
 
 
-def test_create_then_update_through_actual_endpoints(menu_client, item_payload):
-    created=menu_client.post(f"/restaurants/{REST_ID}/menu",json=item_payload)
-    assert created.status_code==201
-    item_id=created.json()["id"]
-    updated=menu_client.patch(f"/restaurants/{REST_ID}/menu/{item_id}",json={"name":"Cheese Pizza","discount_fraction":0.5})
-    assert updated.status_code==200
-    assert updated.json()["id"]==item_id
-    assert updated.json()["name"]=="Cheese Pizza"
-    assert updated.json()["discounted_price"]==6.25
+def test_create_update_and_read_return_consistent_prices(menu_client, item_payload):
+    menu_path = f"/restaurants/{REST_ID}/menu"
+    created = menu_client.post(menu_path, json=item_payload)
+    assert created.status_code == 201
+    item_path = f"{menu_path}/{created.json()['id']}"
+
+    first_read = menu_client.get(item_path)
+    assert first_read.status_code == 200
+    assert first_read.json() == created.json()
+    assert first_read.json()["discounted_price"] == 10.0
+
+    updated = menu_client.patch(item_path, json={"name": "Cheese Pizza", "discount_fraction": 0.5})
+    assert updated.status_code == 200
+    assert updated.json()["id"] == created.json()["id"]
+    assert updated.json()["name"] == "Cheese Pizza"
+    assert updated.json()["discounted_price"] == 6.25
+
+    second_read = menu_client.get(item_path)
+    assert second_read.status_code == 200
+    assert second_read.json() == updated.json()
+
+    menu = menu_client.get(menu_path)
+    assert menu.status_code == 200
+    assert updated.json() in menu.json()
 
 
 def test_update_route_is_registered_in_docs(menu_client):
