@@ -250,3 +250,11 @@
 - **Use:** Helped explain gaps in what I was missing with the tests based on my `Order` and `OrderItem` models.
 - **Checks:** All 10 tests passed locally. They cover a valid order, the default `placed` status, malformed IDs, invalid dates and statuses, an empty item list, zero quantity, and negative prices.
 
+## M2 - Issue #174 (Order repository tests)
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/tests/order_repository_test.py`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Use:** Helped me decide what cases to test and understand how `tmp_path` isolates test data and how `pytest.raises` checks for an expected error.
+- **Checks:** All 6 repository tests passed locally. They cover a missing file, saving and reopening an order, keeping existing orders, looking up known and unknown IDs, and rejecting a duplicate ID without changing the saved file.
