@@ -1,6 +1,5 @@
-import json
-
-import pytest
+import json, pytest
+from pwdlib import PasswordHash
 
 
 MENU_ITEM_RECORDS: list[dict] = [
@@ -64,6 +63,25 @@ RESTAURANT_RECORDS: list[dict] = [
     _restaurant_record(EMPTY_MENU_RESTAURANT_ID, "Empty Kitchen"),
 ]
 
+def _convert_password_to_password_hash(password : str) -> str:
+    password_hash : PasswordHash = PasswordHash.recommended()
+    return password_hash.hash(password)
+
+def _customer_record(customer_email: str, name : str, phone_number : str, password : str) -> dict:
+    return {
+        "email" : customer_email,
+        "full_name" : name,
+        "phone_number" : phone_number,
+        "password_hash" : _convert_password_to_password_hash(password),
+        "active" : True,
+        "role" : "customer" 
+    }
+
+CUSTOMER_RECORDS : list[dict] = [
+    _customer_record("liam.vance.kelowna@gmail.com", "Liam Vance", "250-555-0148", "Cedar-Forest"),
+    _customer_record("chloe.macleod.yyc@gmail.com", "Chloe MacLeod", "403-555-0192", "Prairie-Chinook"),
+    _customer_record("marcus.chen.vic@gmail.com", "Marcus Chen", "778-555-0174", "Ocean-Ferry")
+]
 
 @pytest.fixture
 def write_json():
@@ -91,3 +109,4 @@ def restaurants_path(tmp_path, write_json):
     path = tmp_path / "restaurants.json"
     write_json(path, [dict(record) for record in RESTAURANT_RECORDS])
     return path
+
