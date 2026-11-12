@@ -8,6 +8,7 @@
 - Each customer can have one active cart.
 - Adding an existing item increases its quantity.
 - Customers cannot mix items from different restaurants.
+- If a customer tries to add an item from another restaurant, the backend rejects the request and keeps the current cart unchanged.
 
 ## Pricing
 - The backend calculates the cart subtotal.
