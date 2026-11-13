@@ -1,6 +1,6 @@
-import json, os
+import json
 from pathlib import Path
-from app.schemas.customer import CustomerReading, CustomerUpdating, CustomerWriting
+from app.schemas.customer import CustomerReading, CustomerUpdating
 
 class CustomerRepository:
     def __init__(self, path) -> None:
