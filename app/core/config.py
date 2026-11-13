@@ -17,3 +17,9 @@ def get_menu_items_path() -> Path:
     if configured_path:
         return Path(configured_path).expanduser().resolve()
     return PROJECT_ROOT / "data" / "menu_items.json"
+
+def get_customer_paths() -> Path:
+    configured_path = os.getenv("CUSTOMER_DATA_PATH")
+    if configured_path:
+        return Path(configured_path).expanduser().resolve()
+    return PROJECT_ROOT / "data" / "customers.json"
