@@ -1,7 +1,7 @@
-from fastapi import APIRouter, HTTPException, Path, Header, Depends
+from fastapi import APIRouter, HTTPException, Path, Header, Depends, Body
 from app.schemas.customer import CustomerReading, CustomerUpdating
 from app.repositories.customer_repository import CustomerRepository
-from app.services.customer_service import CustomerService, CustomerNotFound
+from app.services.customer_service import CustomerService, CustomerNotFound, CustomerInvalidFields
 from app.core.config import get_customer_paths
 
 router = APIRouter(tags=["Customer"])
@@ -10,7 +10,7 @@ def _customer_service() -> CustomerService:
     return CustomerService(CustomerRepository(get_customer_paths()))
 
 def _verify_current_customer_user_email(email : str, current_user_email : str) -> None:
-    if current_user_email != email.lower():
+    if current_user_email.lower() != email.lower():
         raise HTTPException(status_code=403, detail="Forbidden: You can only access your own account.")
 
 """Temporary authorization and authentication waiting for P1's official authentication implementation
@@ -66,19 +66,20 @@ def get_customer(email : str = Path(description="Email address of the customer")
     summary="Update customer data",
     description="Updates Customer fields using allowed the CustomerUpdating schema",
     responses = {
-        404 : {
-                "description" : "No customer exists with this email address.",
-                "content": {"application/json": {"example": {"detail": "Customer not found"}}},
-        }
+        404 : {"description" : "No customer exists with this email address."},
+        422 : {"description" : "Invalid customer fields."}
     }
 )
-def update_customer(email : str = Path(description="Email address of the customer"), current_user_email: str = Depends(get_current_user_email), data : CustomerUpdating  = Path(description="Data of customer to be used in updating")) -> CustomerReading | None:
+def update_customer(email : str = Path(description="Email address of the customer"), current_user_email: str = Depends(get_current_user_email), data : CustomerUpdating  = Body(description="Data of customer to be used in updating")) -> CustomerReading | None:
     _verify_current_customer_user_email(email, current_user_email)
     
     try:
         return _customer_service().update_customer(email, data)
     except CustomerNotFound:
-         raise HTTPException(status_code=404, detail="Customer Not Found")
+        raise HTTPException(status_code=404, detail="Customer Not Found")
+
+    except CustomerInvalidFields:
+        raise HTTPException(status_code=422, detail="Invalid customer fields inputted")
 
 @router.post(
     "/customers/{email}/deactivate",

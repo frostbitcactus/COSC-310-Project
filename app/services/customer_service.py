@@ -5,6 +5,9 @@ from app.repositories.customer_repository import CustomerRepository
 class CustomerNotFound(Exception):
     pass
 
+class CustomerInvalidFields(Exception):
+    pass
+
 class CustomerService:
     def __init__(self, customer_repository: CustomerRepository,):
           self.customer_repository = customer_repository
