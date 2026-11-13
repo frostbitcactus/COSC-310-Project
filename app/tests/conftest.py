@@ -67,20 +67,21 @@ def _convert_password_to_password_hash(password : str) -> str:
     password_hash : PasswordHash = PasswordHash.recommended()
     return password_hash.hash(password)
 
-def _customer_record(customer_email: str, name : str, phone_number : str, password : str) -> dict:
+def _customer_record(customer_email: str, name : str, phone_number : str, address : str, password : str) -> dict:
     return {
         "email" : customer_email,
         "full_name" : name,
         "phone_number" : phone_number,
+        "address" : address,
         "password_hash" : _convert_password_to_password_hash(password),
         "active" : True,
         "role" : "customer" 
     }
 
 CUSTOMER_RECORDS : list[dict] = [
-    _customer_record("liam.vance.kelowna@gmail.com", "Liam Vance", "250-555-0148", "Cedar-Forest"),
-    _customer_record("chloe.macleod.yyc@gmail.com", "Chloe MacLeod", "403-555-0192", "Prairie-Chinook"),
-    _customer_record("marcus.chen.vic@gmail.com", "Marcus Chen", "778-555-0174", "Ocean-Ferry")
+    _customer_record("liam.vance.kelowna@gmail.com", "Liam Vance", "250-555-0148", "1420 Lakeshore Rd, Kelowna, BC V1W 3G4", "Cedar-Forest"),
+    _customer_record("chloe.macleod.yyc@gmail.com", "Chloe MacLeod", "403-555-0192", "815 17th Ave SW, Calgary, AB T2T 0A1", "Prairie-Chinook"),
+    _customer_record("marcus.chen.vic@gmail.com", "Marcus Chen", "778-555-0174", "642 Gorge Rd E, Victoria, BC V8T 2W6", "Ocean-Ferry")
 ]
 
 @pytest.fixture
@@ -110,3 +111,8 @@ def restaurants_path(tmp_path, write_json):
     write_json(path, [dict(record) for record in RESTAURANT_RECORDS])
     return path
 
+@pytest.fixture
+def customers_path(tmp_path, write_json):
+    path = tmp_path / "customers.json"
+    write_json(path, [dict(record) for record in CUSTOMER_RECORDS])
+    return path
