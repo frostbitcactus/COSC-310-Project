@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
 
 class CustomerReading(BaseModel):
     email : str
@@ -18,6 +18,8 @@ class CustomerWriting(BaseModel):
     role : str = Field(default="customer",pattern=r"^customer$")
 
 class CustomerUpdating(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     full_name : str | None  = None
     phone_number : str | None =  Field(default=None, pattern=r"^\d{3}-\d{3}-\d{4}$")
     address: str | None = Field(default=None, min_length=1)

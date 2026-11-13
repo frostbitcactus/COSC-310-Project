@@ -1,4 +1,4 @@
-import pytest
+import pytest, json
 
 from fastapi.testclient import TestClient
 from app import main
@@ -55,3 +55,27 @@ def test_deactivate_customer_forbidden(client):
     response = client.post("/customers/chloe.macleod.yyc@gmail.com/deactivate", headers={"Current-User-Email": "liam.vance.kelowna@gmail.com"})
 
     assert response.status_code == 403
+
+def test_update_customer_address(client, authentication_header):
+    response = client.patch("/customers/liam.vance.kelowna@gmail.com", headers=authentication_header, json={"address": "123 New Street, Vancouver, BC"})
+
+    assert response.status_code == 200
+    assert response.json()["address"] == "123 New Street, Vancouver, BC"
+
+def test_update_customer_protected_field_should_be_changed(client, authentication_header):
+    response = client.patch("/customers/liam.vance.kelowna@gmail.com", headers=authentication_header,json={"role": "admin"})
+
+    assert response.status_code == 422
+
+def test_update_customer_removed_authenticated_customer_should_not_update(client, authentication_header, customers_path):
+    with open(customers_path, "r") as file:
+        customers = json.load(file)
+
+    customers = [customer for customer in customers if customer["email"] != "liam.vance.kelowna@gmail.com"]
+
+    with open(customers_path, "w") as file:
+        json.dump(customers, file)
+
+    response = client.patch( "/customers/liam.vance.kelowna@gmail.com", headers=authentication_header, json={"full_name": "New Name"})
+
+    assert response.status_code == 404
