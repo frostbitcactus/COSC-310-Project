@@ -92,3 +92,21 @@ def test_menu_item_page_loads_with_required_elements():
     for element_id in ["back-link", "item-status", "item-details", "item-name", "item-price", "item-availability"]:
         assert f'id="{element_id}"' in response.text
     assert './js/menu-item.js' in response.text
+
+def test_customer_profile_page_loads_with_required_elements():
+    response = client.get("/app/customer-profile.html")
+
+    assert response.status_code == 200
+
+    for element_id in [
+        "customer-profile-form",
+        "email",
+        "full-name",
+        "phone-number",
+        "address",
+        "update-profile-button",
+        "message-response"
+    ]:
+        assert f'id="{element_id}"' in response.text
+
+    assert "Customer Profile" in response.text
