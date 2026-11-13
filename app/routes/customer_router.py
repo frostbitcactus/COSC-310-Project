@@ -2,12 +2,12 @@ from fastapi import APIRouter, HTTPException, Path, Header, Depends, Body
 from app.schemas.customer import CustomerReading, CustomerUpdating
 from app.repositories.customer_repository import CustomerRepository
 from app.services.customer_service import CustomerService, CustomerNotFound, CustomerInvalidFields
-from app.core.config import get_customer_paths
+from app.core.config import get_customers_paths
 
 router = APIRouter(tags=["Customer"])
 
 def _customer_service() -> CustomerService:
-    return CustomerService(CustomerRepository(get_customer_paths()))
+    return CustomerService(CustomerRepository(get_customers_paths()))
 
 def _verify_current_customer_user_email(email : str, current_user_email : str) -> None:
     if current_user_email.lower() != email.lower():
