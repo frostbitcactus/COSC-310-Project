@@ -33,3 +33,17 @@ class StoredUser(UserReading):
 
     def to_reading(self) -> UserReading:
         return UserReading(**self.model_dump(exclude={"password_hash"}))
+
+
+class LoginRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: UserEmail
+    password: str = Field(min_length=1)
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
+    expires_in: int
+    user: UserReading
