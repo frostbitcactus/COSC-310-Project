@@ -7,6 +7,9 @@ from app.core.config import get_restaurants_path
 
 router = APIRouter(tags=["Restaurants"])
 
+def _get_restaurant_service() -> RestaurantService:
+    return RestaurantService(RestaurantRepository(get_restaurants_path()))
+
 @router.get(
     "/restaurants", response_model=list[RestaurantReading],
     summary="List and filter restaurants",
@@ -16,9 +19,7 @@ def get_restaurants(
     name: str | None = Query(default=None, description="Match part of a restaurant name, ignoring case."),
     cuisine: str | None = Query(default=None, description="Match a complete cuisine name, ignoring case.")
 ):
-    service = RestaurantService(
-        RestaurantRepository(get_restaurants_path())
-    )
+    service : RestaurantService = _get_restaurant_service()
 
     return service.get_all_restaurants(
         name=name,
@@ -31,7 +32,7 @@ def get_restaurants(
     responses={404: {"description": "Restaurant not found"}},
 )
 def get_restaurant(restaurant_id: str = Path(description="ID of the restaurant to retrieve.")):
-    restaurant = RestaurantService(RestaurantRepository(get_restaurants_path())).get_restaurant_by_id(restaurant_id)
+    restaurant = _get_restaurant_service().get_restaurant_by_id(restaurant_id)
 
     if restaurant is None:
         raise HTTPException(status_code=404, detail="Restaurant not found")
@@ -45,7 +46,7 @@ def get_restaurant(restaurant_id: str = Path(description="ID of the restaurant t
     responses={422: {"description": "Restaurant input does not satisfy the request schema"}},
 )
 def create_restaurant(restaurant_data : RestaurantWriting) -> RestaurantReading:
-    service = RestaurantService(RestaurantRepository(get_restaurants_path()))
+    service : RestaurantService = _get_restaurant_service()
     restaurant = service.create_restaurant(restaurant_data)
 
     if restaurant is None:
@@ -62,7 +63,7 @@ def create_restaurant(restaurant_data : RestaurantWriting) -> RestaurantReading:
                422: {"description": "Restaurant input does not satisfy the request schema"}},
 )
 def update_restaurant(restaurant_data: RestaurantUpdating, restaurant_id: str = Path(description="ID of the restaurant to update.")) -> RestaurantReading:
-    service = RestaurantService(RestaurantRepository(get_restaurants_path()))
+    service : RestaurantService = _get_restaurant_service()
 
     try:
         restaurant = service.update_restaurant(restaurant_id, restaurant_data)
