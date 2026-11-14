@@ -20,6 +20,19 @@
             margin-block-end: 0.83em;
             box-sizing: border-box;
         }
+        #deactivate-account-button
+        {
+            color: white;
+            background-color: #c0392b;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+        #deactivate-account-button:disabled
+        {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
     </style>
     </head>
 <body>
@@ -51,18 +64,21 @@
             <input type="text" id="address" name="address" required minlength="1"><br>
             <button type="reset">Reset</button><br>
             <button id="update-profile-button" type="submit">Save Changes</button>
+            <br>
+            <hr>
+            <br>
+            <button id="deactivate-account-button" type="button">Deactivate My Account</button>
         </fieldset>
     </form>
     <br>
     <br>
     <hr>
-    <p id="message-response"
-       style="font-size: 20px; text-align: center;">
-    </p>
+    <p id="message-response" style="font-size: 20px; text-align: center;"></p>
 </body>
 <script>
     // Temporary customer information for testing. Replace this with the authenticated user's information, still waiting for P1's authentication system.
-    const CUSTOMER_EMAIL = "liam.vance.kelowna@gmail.com"
+    const CUSTOMER_EMAIL = "chloe.macleod.yyc@gmail.com"
+
     function createCustomerDictionary()
     {
         const customer = {
@@ -79,6 +95,13 @@
         document.getElementById("full-name").value = customer.full_name
         document.getElementById("phone-number").value = customer.phone_number
         document.getElementById("address").value = customer.address
+    }
+
+    // Temporary customer signout for testing. Replace this with the authenticated user's information, still waiting for P1's authentication system.
+    // Keep function signature but change function definition while keeping setTimeout(() => {window.location.href ="./index.html"}, 2000)
+    function signOutCustomer()
+    {
+        setTimeout(() => {window.location.href ="./index.html"}, 2000)
     }
 
     async function getCustomerInformation()
@@ -105,19 +128,21 @@
                 messageResponse.textContent = ""
             }
 
+            else if (response.status == 401)
+            {
+                messageResponse.textContent = "You must log in to view your profile."
+            }
+
             else
             {
-                messageResponse.textContent =
-                    "Failed to Retrieve Customer Information."
+                messageResponse.textContent = "Failed to Retrieve Customer Information."
             }
         }
 
         catch(errorType)
         {
             console.error("Response Failed: ", errorType)
-
-            messageResponse.textContent =
-                "Unable to Connect to Server. Please Try Again."
+            messageResponse.textContent  = "Unable to Connect to Server. Please Try Again."
         }
     }
 
@@ -196,15 +221,95 @@
             updateProfileButton.disabled = false
         }
     }
+    
+    async function deactivateCustomerAccount()
+    {
+        let deactivationSuccessful = false
+        const confirmed = confirm( "Are you sure you want to deactivate your account? You will no longer be able to access your account.")
+        if(!confirmed)
+        {
+            return
+        }
+
+        const deactivateButton = document.getElementById("deactivate-account-button")
+        const updateProfileButton = document.getElementById("update-profile-button")
+        const messageResponse = document.getElementById("message-response")
+
+        deactivateButton.disabled = true
+        updateProfileButton.disabled = true
+        messageResponse.textContent = "Deactivating Account..."
+
+        try
+        {
+            const response = await fetch(
+                `/customers/${encodeURIComponent(CUSTOMER_EMAIL)}/deactivate`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Current-User-Email": CUSTOMER_EMAIL
+                    }
+                }
+            )
+
+            if(response.ok)
+            {
+                deactivationSuccessful = true
+                messageResponse.textContent = "Your account has been deactivated successfully. You are now signed out."
+                signOutCustomer()
+            }
+
+            else if(response.status === 401)
+            {
+                messageResponse.textContent = "You must be logged in to deactivate your account."
+            }
+
+            else if(response.status === 403)
+            {
+                messageResponse.textContent = "You are not authorized to deactivate this account."
+            }
+
+            else if(response.status === 404)
+            {
+                messageResponse.textContent = "Customer account not found."
+            }
+
+            else
+            {
+                messageResponse.textContent = "Failed to deactivate your account. Please try again."
+            }
+        }
+
+        catch(errorType)
+        {
+            console.error("Deactivation Failed: ", errorType)
+            messageResponse.textContent = "Unable to Connect to Server. Please Try Again."
+        }
+
+        finally
+        {
+            if(!deactivationSuccessful)
+            {
+                deactivateButton.disabled = false
+                updateProfileButton.disabled = false    
+            }
+            
+        }
+    }
 
     getCustomerInformation()
 
     const customerProfileForm = document.getElementById("customer-profile-form")
+    const deactivateButton = document.getElementById("deactivate-account-button")
 
     if(customerProfileForm)
     {
         customerProfileForm.addEventListener("submit", updateCustomerFormEvent)
         customerProfileForm.addEventListener("reset",resetCustomerFormEvent)
+    }
+
+    if(deactivateButton)
+    {
+        deactivateButton.addEventListener("click",deactivateCustomerAccount)
     }
 </script>
 </html>
