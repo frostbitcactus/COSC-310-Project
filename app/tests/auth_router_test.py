@@ -205,3 +205,15 @@ def test_register_rejects_invalid_input_with_422_and_no_new_record(users_path, u
 
     assert response.status_code == 422
     assert len(UserRepository(users_path).get_all()) == len(user_records)
+
+
+def test_deactivation_blocks_a_protected_operation_for_a_registered_customer(users_path):
+    registered = client.post("/auth/register", json=NEW_CUSTOMER).json()
+    headers = {"Authorization": f"Bearer {_login(NEW_CUSTOMER['email'], NEW_CUSTOMER['password']).json()['access_token']}"}
+    assert client.get("/auth/me", headers=headers).json()["id"] == registered["id"]
+
+    UserRepository(get_users_path()).deactivate_user(registered["id"])
+
+    assert client.get("/auth/me", headers=headers).status_code == 401
+    assert _login(NEW_CUSTOMER["email"], NEW_CUSTOMER["password"]).status_code == 403
+    assert UserRepository(users_path).get_by_id(registered["id"]).active is False
