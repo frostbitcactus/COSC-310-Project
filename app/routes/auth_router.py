@@ -3,8 +3,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.core.config import get_access_token_minutes, get_auth_secret_key, get_users_path
 from app.repositories.user_repository import UserRepository
-from app.schemas.users import LoginRequest, TokenResponse, UserReading, UserRole
-from app.services.auth_service import AccountInactive, AuthenticationFailed, AuthService
+from app.schemas.users import LoginRequest, TokenResponse, UserReading, UserRegistration, UserRole
+from app.services.auth_service import AccountInactive, AuthenticationFailed, AuthService, EmailAlreadyRegistered
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -55,6 +55,24 @@ def require_role(role: UserRole, label: str):
 get_active_customer = require_role("customer", "customers")
 get_current_restaurant_manager = require_role("restaurant_manager", "restaurant managers")
 get_current_admin = require_role("admin", "admins")
+
+
+@router.post(
+    "/register", response_model=UserReading, status_code=201,
+    summary="Register a customer",
+    description="Create an active customer account with a server-generated ID. The password is stored only as an "
+                "Argon2 hash and is never returned. Clients cannot choose the ID, role or active state.",
+    responses={
+        409: {"description": "The email is already registered; no account is created",
+              "content": {"application/json": {"example": {"detail": "Email is already registered"}}}},
+        422: {"description": "Registration input does not satisfy the request schema"},
+    },
+)
+def register(registration: UserRegistration, service: AuthService = Depends(get_auth_service)) -> UserReading:
+    try:
+        return service.register_customer(registration)
+    except EmailAlreadyRegistered as error:
+        raise HTTPException(status_code=409, detail=str(error))
 
 
 @router.post(
