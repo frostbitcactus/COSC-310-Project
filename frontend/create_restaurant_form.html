@@ -79,6 +79,9 @@
     <p id="message-response", style="font-size: 20px; text-align: center;"></p>
 </body>
 <script>
+    // Temporary email until P1 authentication is integrated.
+    const RESTAURANT_MANAGER_EMAIL = "noah.lindqvist.yeg@gmail.com";
+
     function createRestaurantDictionary()
     {
         const restaurant = {
@@ -115,33 +118,44 @@
         const messageResponse = document.getElementById("message-response")
 
         createRestaurantButton.disabled = true
+        messageResponse.textContent = "Creating Restaurant..."
 
         try 
         {
             const response = await fetch("/restaurants", {
             method: "POST",
             headers : {
-                    "Content-Type" : "application/json"
+                    "Content-Type" : "application/json",
+                    "Current-User-Email": RESTAURANT_MANAGER_EMAIL
                 },
                 body: JSON.stringify(restaurant)
             })
-            
+
             if(response.ok)
             {
                 messageResponse.textContent = "Restaurant Created Successfully"
                 setTimeout(() => {window.location.href ="./index.html"}, 2000)
             }
+            else if (response.status === 401) 
+                messageResponse.textContent = "Authentication Required. Please Sign In."     
+
+            else if (response.status === 403) 
+                messageResponse.textContent ="You are not authorized to create another restaurant."
+
+            else if (response.status === 422 || response.status === 400)
+                messageResponse.textContent = "Invalid Restaurant Information. Please Check Your Fields."
 
             else
-            {
-                messageResponse.textContent = "Failed to Create Restaurant. Please check your fields."    
-                createRestaurantButton.disabled = false
-            }
+                messageResponse.textContent = "Failed to Create Restaurant. Please check your fields."
         }
         catch (errorType)
         {
             console.error("Response Failed: ", errorType)
             messageResponse.textContent = "Unable to Connect to Server. Please Try Again."
+        }
+
+        finally
+        {
             createRestaurantButton.disabled = false
         }
     }
@@ -150,8 +164,8 @@
 
     if(createRestaurantForm)
     {
-        createRestaurantForm.addEventListener("submit", async (event) => { createRestaurantFormEvent(event) })
-        createRestaurantForm.addEventListener("reset", async (event) => { resetRestaurantFormEvent(event) })
+        createRestaurantForm.addEventListener("submit", createRestaurantFormEvent)
+        createRestaurantForm.addEventListener("reset", resetRestaurantFormEvent)
     }
 </script>
 </html>
