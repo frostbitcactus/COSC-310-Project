@@ -92,3 +92,34 @@ def test_menu_item_page_loads_with_required_elements():
     for element_id in ["back-link", "item-status", "item-details", "item-name", "item-price", "item-availability"]:
         assert f'id="{element_id}"' in response.text
     assert './js/menu-item.js' in response.text
+
+
+def test_login_page_loads_with_sign_in_and_registration_forms():
+
+    response = client.get("/app/login.html")
+
+    assert response.status_code == 200
+    for element_id in ["login-form", "login-email", "login-password", "login-status", "register-form",
+                       "register-name", "register-email", "register-phone", "register-address",
+                       "register-password", "register-confirm", "register-status", "sign-out"]:
+        assert f'id="{element_id}"' in response.text
+    assert 'type="password"' in response.text
+    assert './js/login.js' in response.text
+
+
+def test_login_script_never_logs_or_stores_passwords():
+
+    script = client.get("/app/js/login.js").text + client.get("/app/js/api.js").text
+
+    assert "console.log" not in script
+    assert "localStorage.setItem(SESSION_KEY, JSON.stringify(session))" in script
+    assert "password" not in script.split("const session = {")[1].split("};")[0]
+
+
+def test_home_page_links_to_sign_in():
+
+    response = client.get("/app/")
+
+    assert 'id="account-nav"' in response.text
+    assert './login.html' in response.text
+    assert './js/login.js' in response.text
