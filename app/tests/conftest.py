@@ -67,6 +67,23 @@ def _convert_password_to_password_hash(password : str) -> str:
     password_hash : PasswordHash = PasswordHash.recommended()
     return password_hash.hash(password)
 
+def _restaurant_manager_record(restaurant_manager_email: str, name : str, phone_number : str, address : str, password : str, restaurant_id : str) -> dict:
+    return {
+    "email" : restaurant_manager_email,
+    "full_name" : name,
+    "phone_number" : phone_number,
+    "address" : address,
+    "password_hash" : _convert_password_to_password_hash(password),
+    "active" : True,
+    "role" : "restaurant_manager",
+    "restaurant_id" : restaurant_id 
+}
+
+RESTAURANT_MANAGER_RECORDS: list[dict] = [
+    _restaurant_manager_record("noah.lindqvist.yeg@gmail.com", "Noah Lindqvist", "780-555-0136", "10420 Jasper Ave NW, Edmonton, AB T5J 1Z3", "River-Valley-Bison", "rest-69dccb8159c94eb"),
+    _restaurant_manager_record("maya.deschamps.bc@gmail.com", "Maya Deschamps", "236-555-0181", "345 Victoria St, Kamloops, BC V2C 2A3", "Pine-Canyon-Eagle", "rest-12512ce6e8ed402")
+]
+
 def _customer_record(customer_email: str, name : str, phone_number : str, address : str, password : str) -> dict:
     return {
         "email" : customer_email,
@@ -115,4 +132,10 @@ def restaurants_path(tmp_path, write_json):
 def customers_path(tmp_path, write_json):
     path = tmp_path / "customers.json"
     write_json(path, [dict(record) for record in CUSTOMER_RECORDS])
+    return path
+
+@pytest.fixture
+def restaurant_managers_path(tmp_path, write_json):
+    path = tmp_path / "restaurant_managers.json"
+    write_json(path, [dict(record) for record in RESTAURANT_MANAGER_RECORDS])
     return path
