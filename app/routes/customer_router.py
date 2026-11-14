@@ -13,6 +13,16 @@ def _verify_current_customer_user_email(email : str, current_user_email : str) -
     if current_user_email.lower() != email.lower():
         raise HTTPException(status_code=403, detail="Forbidden: You can only access your own account.")
 
+def _verify_current_customer_is_active(email : str) -> None:
+    try:
+        customer : CustomerReading | None= _customer_service().get_customer(email)
+
+        if customer is not None and not customer.active:
+            raise HTTPException(status_code=401, detail="Account is inactive.")
+
+    except CustomerNotFound:
+        raise HTTPException(status_code=401,detail="Invalid user credentials.")
+
 """Temporary authorization and authentication waiting for P1's official authentication implementation
     Delete VALID_CUSTOMER_EMAILS """
 
@@ -36,6 +46,8 @@ def get_current_user_email(current_user_email : str | None = Header(
 
     if current_user_email.lower() not in VALID_CUSTOMER_EMAILS:
         raise HTTPException(status_code=401, detail= "Invalid user credentials")
+
+    _verify_current_customer_is_active(current_user_email)
     
     return current_user_email.lower()
     

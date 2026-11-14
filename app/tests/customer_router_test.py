@@ -67,7 +67,7 @@ def test_update_customer_protected_field_should_be_changed(client, authenticatio
 
     assert response.status_code == 422
 
-def test_update_customer_removed_authenticated_customer_should_not_update(client, authentication_header, customers_path):
+def test_update_customer_removed_authenticated_customer_should_not_update_unauthorized(client, authentication_header, customers_path):
     with open(customers_path, "r") as file:
         customers = json.load(file)
 
@@ -78,4 +78,16 @@ def test_update_customer_removed_authenticated_customer_should_not_update(client
 
     response = client.patch( "/customers/liam.vance.kelowna@gmail.com", headers=authentication_header, json={"full_name": "New Name"})
 
-    assert response.status_code == 404
+    assert response.status_code == 401
+
+def test_update_deactivated_customer_unauthorized(client, authentication_header):
+    email : str = "liam.vance.kelowna@gmail.com"
+
+    deactivate_response = client.post(f"/customers/{email}/deactivate", headers=authentication_header)
+
+    assert deactivate_response.status_code == 200
+
+    update_response = client.patch(f"/customers/{email}",headers=authentication_header, json={"full_name": "Updated Name"})
+
+    assert update_response.status_code == 401
+    assert update_response.json()["detail"] == "Account is inactive."
