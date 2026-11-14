@@ -137,3 +137,68 @@ storing them separately:
 
 ### Task 3: Resources
 https://docs.google.com/document/d/1SfsH6UFzcAXzSDXBK78tc02mLrPjnQTCSqtB13wvoL0/edit?tab=t.0
+# M2 Authentication and Permission Contract
+
+Issue #118 : [M2][T01] Agree the identity, role, and permission contract. Owner: P1. All four members approve this section through the PR review.
+
+## Identity
+- All users (customers, restaurant managers, admins) are stored in **one** file, `data/users.json`, through **one** repository, `app/repositories/user_repository.py`. The path is configurable with the `USERS_DATA_PATH` environment variable. There is no second user store.
+- User IDs follow the same stable format as restaurants and menu items: `user-` followed by 15 lowercase hex characters (`USER_ID_PATTERN = ^user-[0-9a-f]{15}$`). The service generates the ID; clients never send or change it.
+- Email is unique (case-insensitive, stored in lowercase) and is what a user signs in with. The user ID, not the email, is what other records (carts, orders) store to refer to a user.
+
+## Stored User Fields
+The fields agreed in the "Milestone 2 - API Contracts" document, plus `id`:
+
+    id : str (USER_ID_PATTERN)
+    email : str (valid email)
+    full_name : str
+    phone_number : str (###-###-####)
+    address : str
+    password_hash : str (Argon2 through pwdlib; the plain password is never stored)
+    active : bool
+    role : "customer" | "restaurant_manager" | "admin"
+    restaurant_id : str | None (only a restaurant manager may have one; one restaurant per manager)
+
+- `password_hash` is never returned by the API. Responses use the safe `UserReading` model.
+- `admin` is a valid role so an admin account can exist and sign in. No admin features or extra permissions exist yet in M2.
+
+## Credentials and Token Transport
+- `POST /auth/login` takes JSON `{email, password}` and returns a signed access token (JWT, HS256) with its expiry and the signed-in user.
+- Clients send the token on protected requests as `Authorization: Bearer <token>`. The `/docs` page has an **Authorize** button that accepts the token.
+- The token holds only the user ID and its expiry. On **every** protected request the backend reloads the user from the repository and checks that the account still exists and is active, so old tokens cannot bypass deactivation, and the current role is always used.
+- Tokens expire after `AUTH_TOKEN_MINUTES` (default 60). The signing secret is read from `AUTH_SECRET_KEY`; when it is not set, a random secret is generated at startup (tokens stop working after a restart). No secret is committed to the repository.
+- Logging out is done by the client discarding its token. There is no server-side session store.
+
+## Endpoints
+- POST /auth/register
+    - 201 Created (returns `UserReading`; creates an active `customer`)
+    - 409 Conflict (email already registered; no record is created)
+    - 422 Unprocessable Content (invalid input, or a client tries to send fields such as `id`, `role` or `active`)
+- POST /auth/login
+    - 200 OK (returns the token, its type, its lifetime in seconds and the `UserReading`)
+    - 401 Unauthorized ("Incorrect email or password", without saying which one was wrong)
+    - 403 Forbidden (correct password, but the account is deactivated)
+    - 422 Unprocessable Content (invalid input)
+- GET /auth/me
+    - 200 OK (returns the signed-in `UserReading`)
+    - 401 Unauthorized (missing, invalid or expired token, unknown user, or deactivated account)
+
+## Shared Dependency (import from `app/routes/auth_router.py`)
+- `get_current_user` returns the signed-in, active `UserReading`, or responds 401.
+- `get_active_customer`, `get_current_restaurant_manager`, `get_current_admin` do the same and also respond 403 when the signed-in user has a different role.
+- Protected routes use these dependencies instead of their own credential checks or temporary headers such as `Current-User-Email`.
+- Tests use the shared fake-user helpers in `app/tests/conftest.py` (`fake_user`, `sign_in_as`, `auth_headers`) instead of their own.
+
+## Status Codes for Protected Requests
+- 401 Unauthorized: no token, an invalid or expired token, a user that no longer exists, or a deactivated account. The frontend treats any 401 as "signed out".
+- 403 Forbidden: a valid, active user whose role or ownership does not allow the action.
+
+## Permission Rules
+- Public (no sign-in): `GET /health`, `GET /restaurants`, `GET /restaurants/{restaurant_id}`, `GET /restaurants/{restaurant_id}/menu`, `GET /restaurants/{restaurant_id}/menu/{item_id}`, `POST /auth/register`, `POST /auth/login`.
+- Active customer only: profile, cart, checkout and order operations, and only on the customer's own records (another customer's records give 403).
+- Active restaurant manager only:
+    - Create a restaurant: only a manager who does not have a restaurant yet; the new restaurant becomes theirs.
+    - Update a restaurant, or add, update or change the availability of its menu items: only the manager whose `restaurant_id` matches.
+    - A manager cannot deactivate a restaurant.
+- Admin: signs in only. Admin features and permissions will be agreed in M3.
+- Customer self-deactivation is permanent; a deactivated account cannot sign in or use existing tokens.
