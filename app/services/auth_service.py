@@ -1,10 +1,11 @@
+import uuid
 from datetime import datetime, timedelta, timezone
 
 import jwt
 from pwdlib import PasswordHash
 
-from app.repositories.user_repository import UserRepository
-from app.schemas.users import LoginRequest, StoredUser, TokenResponse, UserReading
+from app.repositories.user_repository import UserEmailTaken, UserRepository
+from app.schemas.users import LoginRequest, StoredUser, TokenResponse, UserReading, UserRegistration
 
 TOKEN_ALGORITHM = "HS256"
 password_hasher = PasswordHash.recommended()
@@ -18,11 +19,28 @@ class AccountInactive(Exception):
     pass
 
 
+class EmailAlreadyRegistered(Exception):
+    pass
+
+
 class AuthService:
     def __init__(self, repository: UserRepository, secret_key: str, token_minutes: int):
         self.repository = repository
         self.secret_key = secret_key
         self.token_minutes = token_minutes
+
+    def register_customer(self, registration: UserRegistration) -> UserReading:
+        customer = StoredUser(
+            id="user-" + uuid.uuid4().hex[:15],
+            password_hash=password_hasher.hash(registration.password),
+            active=True,
+            role="customer",
+            **registration.model_dump(exclude={"password"}),
+        )
+        try:
+            return self.repository.create_user(customer).to_reading()
+        except UserEmailTaken:
+            raise EmailAlreadyRegistered("Email is already registered")
 
     def login(self, credentials: LoginRequest) -> TokenResponse:
         user = self.repository.get_by_email(credentials.email)

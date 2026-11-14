@@ -1,12 +1,15 @@
+import re
 from datetime import datetime, timezone
 
 import jwt
 import pytest
+from pydantic import ValidationError
 
 from app.repositories.user_repository import UserRepository
-from app.schemas.users import LoginRequest
+from app.schemas.users import USER_ID_PATTERN, LoginRequest, UserRegistration
 from app.services.auth_service import (
-    TOKEN_ALGORITHM, AccountInactive, AuthenticationFailed, AuthService, password_hasher,
+    TOKEN_ALGORITHM, AccountInactive, AuthenticationFailed, AuthService, EmailAlreadyRegistered,
+    password_hasher,
 )
 
 SECRET = "test-secret-key-that-is-at-least-32-bytes"
@@ -117,3 +120,67 @@ def test_token_for_a_user_that_no_longer_exists_is_rejected(service, repository,
 
     with pytest.raises(AuthenticationFailed, match="no longer exists"):
         service.get_current_user(token)
+
+
+def _registration(**overrides) -> UserRegistration:
+    fields = {
+        "email": "Ava.Singh@Example.com",
+        "full_name": "  Ava Singh ",
+        "phone_number": "250-555-0177",
+        "address": "88 Bernard Ave, Kelowna, BC",
+        "password": "Okanagan-Lake",
+    }
+    return UserRegistration(**{**fields, **overrides})
+
+
+def test_registration_creates_an_active_customer_with_a_hashed_password(service, repository):
+    created = service.register_customer(_registration())
+
+    stored = UserRepository(repository.path).get_by_id(created.id)
+    assert re.fullmatch(USER_ID_PATTERN, created.id)
+    assert created.email == "ava.singh@example.com"
+    assert created.full_name == "Ava Singh"
+    assert (created.role, created.active, created.restaurant_id) == ("customer", True, None)
+    assert stored.password_hash.startswith("$argon2id$")
+    assert "Okanagan-Lake" not in stored.password_hash
+    assert password_hasher.verify("Okanagan-Lake", stored.password_hash)
+    assert "password_hash" not in created.model_dump()
+
+
+def test_registered_customer_can_log_in(service):
+    created = service.register_customer(_registration())
+
+    assert _login(service, "ava.singh@example.com", "Okanagan-Lake").user == created
+
+
+def test_each_registration_gets_a_new_id(service):
+    first = service.register_customer(_registration())
+    second = service.register_customer(_registration(email="other@example.com"))
+
+    assert first.id != second.id
+
+
+def test_duplicate_registration_is_rejected_without_writing(service, users_path):
+    before = users_path.read_text()
+
+    with pytest.raises(EmailAlreadyRegistered):
+        service.register_customer(_registration(email="LIAM.vance.kelowna@gmail.com"))
+
+    assert users_path.read_text() == before
+
+
+@pytest.mark.parametrize("change", [
+    {"email": "not-an-email"},
+    {"full_name": "   "},
+    {"address": ""},
+    {"phone_number": "2505550177"},
+    {"password": "short"},
+    {"password": "x" * 129},
+    {"role": "admin"},
+    {"active": False},
+    {"id": "user-aaaaaaaaaaaaaaa"},
+    {"password_hash": "$argon2id$fake"},
+])
+def test_registration_input_rejects_invalid_or_protected_fields(change):
+    with pytest.raises(ValidationError):
+        _registration(**change)
