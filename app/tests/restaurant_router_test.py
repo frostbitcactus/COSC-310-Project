@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 from app import main
 
 @pytest.fixture(autouse = True)
-def test_client_writing_updating(tmp_path, monkeypatch):
+def test_client_writing_updating(tmp_path, monkeypatch, restaurant_managers_path):
     restaurants_json = tmp_path / "restaurants.json"
     menu_item_json = tmp_path / "menu_items.json"
 
@@ -70,11 +70,29 @@ def test_client_writing_updating(tmp_path, monkeypatch):
     with open(menu_item_json, "w") as file:
             json.dump(menu_items, file, indent = 4)
 
+    with open(restaurant_managers_path, "r") as file:
+        managers = json.load(file)
+
+    managers[0]["restaurant_id"] = None
+
+    with open(restaurant_managers_path, "w") as file:
+        json.dump(managers, file, indent=4)
+
     monkeypatch.setenv("RESTAURANTS_DATA_PATH", str(restaurants_json))
 
     monkeypatch.setenv("MENU_ITEMS_DATA_PATH", str(menu_item_json))
+    monkeypatch.setenv("RESTAURANT_MANAGERS_DATA_PATH",str(restaurant_managers_path))
 
+def _assign_manager_to_restaurant(restaurant_managers_path, restaurant_id: str):
+    with open(restaurant_managers_path, "r") as file:
+        managers = json.load(file)
 
+    managers[0]["restaurant_id"] = restaurant_id
+
+    with open(restaurant_managers_path, "w") as file:
+        json.dump(managers, file, indent=4)
+
+MANAGER_HEADERS = {"Current-User-Email": "noah.lindqvist.yeg@gmail.com"}
 client = TestClient(main.app)
 
 def _create_restaurant_dict() -> dict:
@@ -137,7 +155,8 @@ def test_create_restaurants_router(tmp_path):
         "order_min_allowed_to_deliver" : 15,
         "address" : "901 Columbus Ave, San Francisco, CA 94133",
         "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
-        }
+        },
+        headers=MANAGER_HEADERS
     )
     restaurant = response.json()
 
@@ -158,7 +177,8 @@ def test_update_restaurant_router():
         "order_min_allowed_to_deliver" : 15,
         "address" : "901 Columbus Ave, San Francisco, CA 94133",
         "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
-        }
+        },
+        headers=MANAGER_HEADERS
     )
     restaurant = response.json()
 
@@ -178,7 +198,8 @@ def test_update_restaurant_router():
             "order_min_allowed_to_deliver" : 15,
             "address" : "123 China Town, San Francisco, CA 94133",
             "menu_categories" : ["Beef", "Pasta", "Dessert", "Starters"]
-            }
+            },
+            headers=MANAGER_HEADERS
         )
 
     restaurant = response.json()
@@ -201,7 +222,8 @@ def test_update_restaurant_name_only_router():
         "order_min_allowed_to_deliver" : 15,
         "address" : "901 Columbus Ave, San Francisco, CA 94133",
         "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
-        }
+        },
+        headers=MANAGER_HEADERS
     )
     restaurant = response.json()
 
@@ -212,7 +234,8 @@ def test_update_restaurant_name_only_router():
 
     response = client.patch("/restaurants/" + restaurant["id"], json = {
             "name" : "Wang's Takeout"
-            }
+            },
+            headers=MANAGER_HEADERS
         )
 
     restaurant = response.json()
@@ -236,7 +259,8 @@ def test_create_restaurants_invalid_review_count_router(tmp_path):
         "order_min_allowed_to_deliver" : 15,
         "address" : "901 Columbus Ave, San Francisco, CA 94133",
         "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
-        }
+        },
+        headers=MANAGER_HEADERS
     )
 
     restaurant = response.json()
@@ -268,7 +292,8 @@ def test_update_restaurants_invalid_review_count_router():
         "order_min_allowed_to_deliver" : 15,
         "address" : "901 Columbus Ave, San Francisco, CA 94133",
         "menu_categories" : ["Pizza", "Pasta", "Dessert", "Starters"]
-        }
+        },
+        headers=MANAGER_HEADERS
     )
     restaurant = response.json()
 
@@ -279,14 +304,15 @@ def test_update_restaurants_invalid_review_count_router():
 
     response = client.patch("/restaurants/" + restaurant["id"], json = {
             "review_count" : 123.2
-            }
+            },
+            headers=MANAGER_HEADERS
         )
 
     restaurant = response.json()
     assert response.status_code == 422
 
 def test_update_restaurant_invalid_name_router():
-    response = client.post("/restaurants", json = _create_restaurant_dict())
+    response = client.post("/restaurants", json = _create_restaurant_dict(), headers=MANAGER_HEADERS)
     restaurant = response.json()
 
     assert response.status_code == 201
@@ -297,8 +323,9 @@ def test_update_restaurant_invalid_name_router():
     restaurant_id : str = restaurant["id"]
 
     response = client.patch(f"/restaurants/{restaurant_id}" , json = {
-        "name" : None
-        })
+        "name" : None},
+        headers=MANAGER_HEADERS
+        )
 
     restaurant = response.json()
 
@@ -312,7 +339,7 @@ def test_update_restaurant_invalid_name_router():
     assert restaurant["name"] == "Nina E's Pizza"
 
 def test_update_restaurant_invalid_cuisine_router():
-    response = client.post("/restaurants", json = _create_restaurant_dict())
+    response = client.post("/restaurants", json = _create_restaurant_dict(), headers=MANAGER_HEADERS)
     restaurant = response.json()
 
     assert response.status_code == 201
@@ -322,7 +349,9 @@ def test_update_restaurant_invalid_cuisine_router():
 
     response = client.patch(f"/restaurants/{restaurant_id}" , json = {
         "cuisine" : None
-        })
+        },
+        headers=MANAGER_HEADERS
+        )
 
     restaurant = response.json()
 
@@ -336,7 +365,9 @@ def test_update_restaurant_invalid_cuisine_router():
     assert restaurant["cuisine"] == "Italian"
 
 
-def test_update_restaurant_cannot_remove_category_in_use_router():
+def test_update_restaurant_cannot_remove_category_in_use_router(restaurant_managers_path):
+    _assign_manager_to_restaurant(restaurant_managers_path, "rest-69dccb8159c94eb")
+
     response = client.get("/restaurants/rest-69dccb8159c94eb")
     restaurant = response.json()
 
@@ -346,9 +377,7 @@ def test_update_restaurant_cannot_remove_category_in_use_router():
 
     restaurant_id : str = restaurant["id"]
 
-    response = client.patch(f"/restaurants/{restaurant_id}" , json = {
-        "menu_categories" : []
-        })
+    response = client.patch(f"/restaurants/{restaurant_id}" , json = {"menu_categories" : [],}, headers=MANAGER_HEADERS)
 
     assert response.status_code == 400
 
