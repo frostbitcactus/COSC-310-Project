@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Order confirmation | PAKD Lunch</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <main class="menu-page">
+        <a href="./order-history.html">Order history</a>
+        <h1>Order confirmation</h1>
+        <p id="order-message" role="status">Loading order…</p>
+        <section id="order-details" hidden>
+            <dl>
+                <dt>Order ID</dt><dd id="order-id"></dd>
+                <dt>Placed at</dt><dd id="order-time"></dd>
+                <dt>Status</dt><dd id="order-status"></dd>
+                <dt>Total</dt><dd id="order-total"></dd>
+            </dl>
+            <h2>Items</h2>
+            <ul id="order-items"></ul>
+        </section>
+    </main>
+    <script type="module">
+        import {loadOrderConfirmation} from "./js/order-confirmation.js";
+        loadOrderConfirmation(document, window.location.search);
+    </script>
+</body>
+</html>
