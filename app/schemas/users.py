@@ -4,7 +4,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, mod
 
 from app.schemas.restaurant import RESTAURANT_ID_PATTERN
 
-USER_ID_PATTERN = r"^user-[0-9a-f]{15}$"
+USER_ID_PATTERN = "^user-[0-9a-f]{15}$"
 PHONE_NUMBER_PATTERN = r"^\d{3}-\d{3}-\d{4}$"
 
 UserRole = Literal["customer", "restaurant_manager", "admin"]
