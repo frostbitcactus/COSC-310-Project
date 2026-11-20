@@ -31,3 +31,10 @@ def get_auth_secret_key() -> str:
 
 def get_access_token_minutes() -> int:
     return int(os.getenv("AUTH_TOKEN_MINUTES", "60"))
+
+
+def get_orders_path() -> Path:
+    configured_path = os.getenv("ORDERS_DATA_PATH")
+    if configured_path:
+        return Path(configured_path).expanduser().resolve()
+    return PROJECT_ROOT / "data" / "orders.json"
