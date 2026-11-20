@@ -275,3 +275,12 @@
 - **Use:** AI helped explain how to separate cart add business rules from persistence and how to use test doubles for the unfinished customer and orderable-item interfaces. I reviewed the implementation and verified the repeated-add, quantity, restaurant, item, and active-customer behaviour through service tests.
 - **Checks:** 11 cart service tests passed. Full suite: [ADD ACTUAL RESULT].
 
+## M2 - Issue #126
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/services/cart_pricing.py`, `app/tests/test_cart_pricing.py`, `docs/p3-pricing-improvement.md`
+- **Label:** AI-Assisted
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** AI helped me understand how to separate cart pricing logic from persistence, how to use `Decimal` for monetary calculations, and how to structure the reusable pricing functions and tests. I reviewed the implementation, made sure it followed our agreed 12% tax and pricing rules, and verified the calculations and behaviour through testing.
+- **Checks:** 8 cart pricing tests passed. Full suite: 235 passed, 1 dependency warning.
+
