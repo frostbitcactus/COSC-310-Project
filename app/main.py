@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.routes import menu_item_router, menu_item_write_router, restaurant_router
+from app.routes import cart_router, menu_item_router, menu_item_write_router, restaurant_router
 from fastapi.staticfiles import StaticFiles
 
 app = FastAPI()
@@ -7,6 +7,7 @@ app = FastAPI()
 app.include_router(restaurant_router.router)
 app.include_router(menu_item_router.router)
 app.include_router(menu_item_write_router.router)
+app.include_router(cart_router.router)
 
 
 @app.get(
