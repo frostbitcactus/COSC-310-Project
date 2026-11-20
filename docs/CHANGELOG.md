@@ -23,7 +23,8 @@ Example entry:
 
 ### Changed
 - repository: Preserve stable cart IDs, atomic writes and one active cart per customer. (#125, #161, @xokado)
-- service: Validate cart additions and preserve closed-cart retrieval semantics. (#125, #162, @xokado)
+- service: Preserve active-cart retrieval and close-after-order operations. (#125, @xokado)
+- service: Validate customer, item, quantity and restaurant rules before cart additions. (#162, @xokado)
 - api: Use real customer authentication and shared menu orderability for cart requests. (#163, @xokado)
 - service: Implement cart add rules for active customers, quantities, orderable items, and repeated additions. (#162, @xokado)
 - repository: Add concurrency-safe, atomic persistent cart storage using customer email identities. (#161, @xokado)
