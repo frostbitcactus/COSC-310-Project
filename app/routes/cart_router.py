@@ -11,6 +11,9 @@ from app.schemas.users import UserReading
 from app.services.cart_service import CartRuleError, CartService
 from app.services.menu_item_read_service import (
     MenuItemNotFoundError,
+    MenuItemUnavailableError,
+    MenuItemUnavailableError,
+    MenuItemUnavailableError,
     MenuItemReadService,
     RestaurantNotFoundError,
 )
@@ -34,10 +37,16 @@ class MenuItemReader:
 
     def get_orderable_item(self, restaurant_id: str, menu_item_id: str):
         try:
-            item = self.service.get_menu_item(restaurant_id, menu_item_id)
-        except (MenuItemNotFoundError, RestaurantNotFoundError):
+            item = self.service.get_orderable_menu_item(restaurant_id, menu_item_id)
+        except (
+            MenuItemNotFoundError,
+            MenuItemUnavailableError,
+            MenuItemUnavailableError,
+            MenuItemUnavailableError,
+            RestaurantNotFoundError,
+        ):
             return None
-        return item if item.available else None
+        return item
 
 
 def _service() -> CartService:
