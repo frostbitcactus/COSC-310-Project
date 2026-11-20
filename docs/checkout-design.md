@@ -28,7 +28,7 @@ cart editing or multiple workers need a shared transaction or locking design.
 
 GET /checkout previews the latest total. The current implementation accepts a
 recalculated total at submission, as proposed in issue 120. The confirmation page
-shows the final saved total. Team confirmation of this policy is still pending.
+shows the final saved total. The team has confirmed this policy.
 
 GET /orders returns only the signed-in customer's orders. GET /orders/{order_id}
 returns 404 for a missing order and 403 for another customer's order.
