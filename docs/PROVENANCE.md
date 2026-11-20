@@ -311,3 +311,12 @@
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI Codex
 - **Use:** Codex drafted the tests and fixtures, helped identify cases, and ran the checks.
+
+
+## M2 - Issue #177 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** app/tests/order_repository_test.py, app/tests/checkout_endpoint_test.py
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Use:** Codex drafted the tests and fixtures, helped identify cases, and ran the checks.
