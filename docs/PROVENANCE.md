@@ -505,3 +505,11 @@
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
 - **Use:** AI wrote the pages and JavaScript.
+
+## M2 - Issue #182 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** frontend/tests/order-confirmation.test.mjs
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
