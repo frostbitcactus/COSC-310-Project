@@ -63,9 +63,29 @@ For menu item writes, names and categories cannot be blank. Prices cannot be neg
 
 The service calculates `discounted_price` and `is_discounted` for responses rather than storing them separately.
 
+### Authentication
+
+- `POST /auth/register` creates an active customer account and returns 201. A duplicate email returns 409; invalid input, or sending fields such as `id`, `role` or `active`, returns 422.
+- `POST /auth/login` takes `{"email": ..., "password": ...}` and returns 200 with an `access_token`, its lifetime in seconds and the signed-in user. A wrong email or password returns 401 without saying which was wrong; a deactivated account returns 403.
+- `GET /auth/me` returns the signed-in user, or 401.
+
+Protected endpoints expect the header `Authorization: Bearer <access_token>`. In `/docs`, sign in with `POST /auth/login`, copy the `access_token`, then use the **Authorize** button. Missing, invalid or expired tokens, and tokens for deactivated accounts, return 401. A signed-in user whose role is not allowed returns 403. Signing out discards the token in the browser. The full contract is in `scrum/api_contract.md`.
+
+Demo accounts in `data/users.json` (demonstration passwords only):
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Customer | liam.vance.kelowna@gmail.com | Cedar-Forest |
+| Customer | chloe.macleod.yyc@gmail.com | Prairie-Chinook |
+| Customer | marcus.chen.vic@gmail.com | Ocean-Ferry |
+| Restaurant manager | noah.lindqvist.yeg@gmail.com | Maple-Harbour |
+| Restaurant manager | maya.deschamps.bc@gmail.com | River-Canyon |
+| Admin | pakd.admin@example.com | Summit-Admin |
+
 ## Frontend pages
 
 - `/app/` lists restaurants and provides search/filter controls.
+- `/app/login.html` signs in, registers a customer account and signs out.
 - `/app/restaurant.html?restaurant_id=ID` shows a selected restaurant.
 - `/app/menu.html?restaurant_id=ID` shows its menu.
 - `/app/menu-item.html?restaurant_id=ID&item_id=ITEM_ID` shows one menu item.
@@ -80,9 +100,9 @@ Replace ID and ITEM_ID with real IDs from API responses or representative data. 
 
 ## Data and configuration
 
-Representative data is stored in `data/restaurants.json` and `data/menu_items.json`. Each menu item references an existing restaurant ID and a category from that restaurant.
+Representative data is stored in `data/restaurants.json`, `data/menu_items.json` and `data/users.json`. Each menu item references an existing restaurant ID and a category from that restaurant. Each restaurant manager in `data/users.json` references one existing restaurant ID.
 
-By default, `app/core/config.py` locates these files relative to the project root. To use separate data, set `RESTAURANTS_DATA_PATH` and `MENU_ITEMS_DATA_PATH` before starting the app. Use paths to JSON files containing lists of records. The menu file's parent directory must already exist, and the restaurant file must already exist.
+By default, `app/core/config.py` locates these files relative to the project root. To use separate data, set `RESTAURANTS_DATA_PATH`, `MENU_ITEMS_DATA_PATH` and `USERS_DATA_PATH` before starting the app. Use paths to JSON files containing lists of records. The menu file's parent directory must already exist, and the restaurant file must already exist.
 
 **Mac/Linux example:**
 
@@ -102,6 +122,8 @@ python -m uvicorn app.main:app --reload
 
 Stop the server with Ctrl+C. Saved changes remain in the selected files when the app restarts.
 
+Sign-in tokens are signed with `AUTH_SECRET_KEY`. If it is not set, a random key is generated when the app starts, so signed-in users must sign in again after a restart. Tokens last `AUTH_TOKEN_MINUTES` minutes (default 60). Never commit a real secret key.
+
 ## Run the tests
 
 From the repository root with the virtual environment active:
@@ -112,10 +134,10 @@ python -m pytest
 
 The tests are in `app/tests/` and use temporary data for isolated checks. The server does not need to run for these tests.
 
-Run the menu item form JavaScript tests with Node.js:
+Run the frontend JavaScript tests with Node.js:
 
 ```bash
-node --test frontend/tests/menu-item-logic.test.mjs frontend/tests/menu-item-form.test.mjs frontend/tests/menu-manager.test.mjs
+node --test frontend/tests/menu-item-logic.test.mjs frontend/tests/menu-item-form.test.mjs frontend/tests/menu-manager.test.mjs frontend/tests/auth-session.test.mjs
 ```
 
 GitHub Actions runs the Python suite on pull requests and pushes to main. The JavaScript tests are run separately.
@@ -151,3 +173,7 @@ Checkout uses the shared cart calculation, including 12% tax on food and the
 restaurant delivery fee. The saved order retains its purchased item details.
 
 The current checkout/cart-page integration limits are in docs/checkout-design.md.
+
+Order total_price, item unit_price and checkout preview amounts are returned as
+decimal strings (for example, "32.00"). The cart page links to checkout and order
+history after the team cart integration is included.

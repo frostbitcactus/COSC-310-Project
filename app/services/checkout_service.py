@@ -10,6 +10,7 @@ from app.schemas.order import Order
 from app.schemas.users import UserReading
 from app.services.menu_item_read_service import MenuItemReadService
 from app.services.order_snapshot import snapshot_order
+from app.services.cart_service import CartService
 
 
 class InvalidCheckout(ValueError):
@@ -38,6 +39,7 @@ class CheckoutService:
         menu_service: MenuItemReadService,
     ):
         self.cart_repository = cart_repository
+        self.cart_service = CartService(cart_repository)
         self.order_repository = order_repository
         self.restaurant_repository = restaurant_repository
         self.menu_service = menu_service
@@ -46,7 +48,7 @@ class CheckoutService:
         if not customer.active or customer.role != "customer":
             raise InvalidCheckout("An active customer is required")
         # The team uses the account email as the cart and order customer_id.
-        cart = self.cart_repository.get_active(str(customer.email).lower())
+        cart = self.cart_service.get_active_cart(str(customer.email).lower())
         if cart is None or cart.status != "active":
             raise InvalidCheckout("Active cart not found")
         if not cart.items:
@@ -81,7 +83,7 @@ class CheckoutService:
         }
 
     def create_order(self, customer: UserReading) -> Order:
-        with self._checkout_lock:
+        with self._checkout_lock, self.cart_repository.transaction():
             preview = self.preview(customer)
             order = Order(
                 order_id="order-" + uuid4().hex[:15],
@@ -103,11 +105,7 @@ class CheckoutService:
                 raise OrderSaveFailed("Order could not be saved. Your cart was kept.") from error
 
             try:
-                cart = self.cart_repository.get_active(preview["customer_id"])
-                if cart is None or cart.id != preview["cart_id"]:
-                    raise CartCloseFailed(order.order_id)
-                cart.status = "closed"
-                self.cart_repository.save(cart)
+                self.cart_service.close_cart(preview["cart_id"])
             except (OSError, ValueError) as error:
                 raise CartCloseFailed(order.order_id) from error
             return order

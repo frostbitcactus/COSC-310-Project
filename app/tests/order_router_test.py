@@ -32,7 +32,7 @@ def test_unknown_order_returns_404(order_flow):
 
 def test_deactivated_customer_is_rejected_with_existing_token(order_flow):
     f = order_flow
-    f["users"].deactivate_user(f["customer"].id)
+    f["users"].deactivate_user(f["customer"].email)
     assert f["client"].post("/checkout", headers=f["headers"]).status_code == 401
 
 
@@ -57,7 +57,7 @@ def test_close_failure_returns_saved_order_and_prevents_duplicate_retry(order_fl
     def fail(self, cart):
         raise OSError("Disk full")
 
-    monkeypatch.setattr(CartRepository, "save", fail)
+    monkeypatch.setattr(CartRepository, "close_active", fail)
     first = f["client"].post("/checkout", headers=f["headers"])
     assert first.status_code == 503
     saved_id = first.json()["detail"]["order_id"]

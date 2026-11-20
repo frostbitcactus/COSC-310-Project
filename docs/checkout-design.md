@@ -2,10 +2,9 @@
 
 Checkout uses the shared authentication dependency from app/routes/auth_router.py.
 The authenticated email is lowercased and used as customer_id on carts and orders,
-following the November 19 team discussion. The account's separate user ID stays in
-the authentication token.
+following the November 19 team discussion. The shared authentication token identifies the account by email.
 
-The checkout service reads CartRepository.get_active(email), retrieves each current
+The checkout service reads CartService.get_active_cart(email), retrieves each current
 menu item through MenuItemReadService.get_orderable_menu_item, and passes the menu
 prices and quantities to the shared cart_pricing functions. These round cents with
 ROUND_HALF_UP and add the 12% food tax and the restaurant delivery fee. The food
@@ -16,15 +15,16 @@ requests use saved snapshots rather than querying the current menu. Free menu
 items and 100% discounts are accepted by the order schemas.
 
 POST /checkout ignores client-supplied totals, rechecks the cart, generates the
-order ID and saves the record before setting the cart status to closed. A failed
+order ID and saves the record before calling CartService.close_cart(cart_id). A failed
 save returns 503 and preserves the cart. Order writes replace a temporary file
 under a process-local lock so failed serialization does not truncate prior orders.
 
 An order also stores its source cart_id internally. If saving succeeds but closing
 the cart fails, the API returns 503 with the saved order_id, and the frontend offers
 a receipt link. A second checkout against that same cart is rejected. The files
-do not form one transaction, and locks cover a single server process. Concurrent
-cart editing or multiple workers need a shared transaction or locking design.
+do not form one transaction, and locks cover a single server process. Multiple workers still need a shared transaction or locking design. Checkout holds
+the cart repository transaction lock through validation, order save and cart close
+to prevent cart edits during checkout in this process.
 
 GET /checkout previews the latest total. The current implementation accepts a
 recalculated total at submission, as proposed in issue 120. The confirmation page
@@ -34,25 +34,27 @@ GET /orders returns only the signed-in customer's orders. GET /orders/{order_id}
 returns 404 for a missing order and 403 for another customer's order.
 
 The frontend pages pass Ammaar's apiRequest helper into their handlers to attach
-the bearer token. checkout.html is a working standalone checkout page. Kamso's
-cart page is not present in the downloaded branches. Its owner needs to link to
-checkout.html or use checkout.js with the same controls before issue 178's final
-cart-page acceptance check can pass.
+the bearer token. The real cart page links to checkout and order history. Checkout
+is hidden for an empty cart or unavailable items. The backend still revalidates
+all inputs, prices and availability when the customer submits.
 
 The full-flow test registers and signs in through the real API, reads a menu,
-adds through the real CartService and CartRepository, checks out through the API,
-reopens order storage, and retrieves the saved order. A cart API and browser cart
-page are still needed to repeat every step through HTTP and the UI.
+adds through POST /cart/items, reads GET /cart, checks out through POST /checkout,
+reopens order storage, and retrieves the saved order. Page route tests verify the
+cart links and that all three order pages are served. JavaScript tests cover cart
+link visibility and checkout states. A manual browser walkthrough remains useful.
 
 Local dependencies used for integration come from the team branches
 feature/m2-auth-request-helper, feature/162-cart-add-rules,
 feature/126-cart-pricing-totals, and features/milestone-2/menu_availability.
-They require their own reviews before the integrated result can merge into main.
+The cart and email authentication integration also uses commit a84f51b from
+feature/171-real-cart-integration. These team changes require review and merge
+coordination before this integration can merge into main.
 
 ## Verification
 
-The integrated branch passed 389 Python tests with one existing TestClient
-dependency warning, plus 61 JavaScript tests. The Python run used the requirements
+The integrated branch passed 433 Python tests with one existing TestClient
+dependency warning, plus 85 JavaScript tests. The Python run used the requirements
 from Ammaar's authentication branch in an isolated environment. The tests include
 failed order serialization preserving an existing file, concurrent order saves,
 and two concurrent checkout calls creating one order.
@@ -65,9 +67,14 @@ node --test frontend/tests/*.test.mjs.
 - 175 has a real shared pricing implementation and a saved snapshot test.
 - 176 has customer, cart, menu and delivery-minimum validation with real dependencies.
 - 177 has a registered endpoint, saving before cart close, and failure tests.
-- 178 has its working handler and a standalone checkout page. Inserting the link
-  in P3's cart page and checking it there remains pending that page.
-- 179 has a real-service workflow test in app/tests/order_workflow_test.py. The
-  cart add runs through the real service because a cart API is not yet published.
+- 178 connects the real cart page to checkout and order history, with visibility tests.
+- 179 traces real authenticated cart HTTP requests through checkout and order reload.
 - 181 has registered protected history/detail routes, ownership tests and reload coverage.
 - 182 and 183 have confirmation/history pages connected to the real authenticated helper.
+
+## Money values
+
+Order total_price and item unit_price stay Decimal in Python. JSON storage and
+responses use decimal strings such as "32.00" so serialization keeps their exact
+value. CheckoutPreview uses the same format. The frontend formats these strings
+for display without calculating the amount charged.
