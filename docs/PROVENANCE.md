@@ -241,6 +241,36 @@
 - **Scope:** Documented our sprint planning, team progress, blockers, dependencies, PR reviews, and retrospective using the information I collected.
 - **Checks:** Reviewed the report against our Discord conversations to make sure the information was accurate and relevant. The report was prepared for teammate review.
 
+## M2 - Issue 161
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/schemas/cart.py`, `app/repositories/cart_repository.py`, `app/tests/test_cart_repository.py`
+- **Label:** AI-Assisted
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** AI helped me understand how to structure the persistent cart repository, how one active cart per customer should work, and how to test persistence using temporary files. I reviewed the repository behaviour and verified the implementation through repository tests and the full test suite.
+- **Checks:** 5 cart repository tests passed. Full suite: 232 passed.
+
+## M2 - Issue 162
+
+- **Student:** Kamso Dozie
+- **Files:** `app/services/cart_service.py`, `app/tests/test_cart_service.py`
+- **Label:** AI-Assisted
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** AI helped explain how to separate cart add business rules from persistence and how to use test doubles for the unfinished customer and orderable-item interfaces. I reviewed the implementation and verified the repeated-add, quantity, restaurant, item, and active-customer behaviour through service tests.
+- **Checks:** 18 targeted cart repository/service tests passed. Full suite: 245 passed, 1 existing dependency warning.
+## P3 follow-up â€” #161
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Kept close-after-order alongside atomic file replacement and strict stored quantities.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #162
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Serialized the full add operation across repository instances; retained email identity and checkout lifecycle.
+- **Checks:** See the current PR description for commands and measured results.
+
 ## M2 - Issue #163
 
 - **Student:** Kamso Dozie (@xokado)
