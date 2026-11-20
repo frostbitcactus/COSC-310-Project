@@ -48,3 +48,26 @@ Local dependencies used for integration come from the team branches
 feature/m2-auth-request-helper, feature/162-cart-add-rules,
 feature/126-cart-pricing-totals, and features/milestone-2/menu_availability.
 They require their own reviews before the integrated result can merge into main.
+
+## Verification
+
+The integrated branch passed 389 Python tests with one existing TestClient
+dependency warning, plus 61 JavaScript tests. The Python run used the requirements
+from Ammaar's authentication branch in an isolated environment. The tests include
+failed order serialization preserving an existing file, concurrent order saves,
+and two concurrent checkout calls creating one order.
+
+Run Python checks with python -m pytest. Run frontend checks with
+node --test frontend/tests/*.test.mjs.
+
+## Issue status
+
+- 175 has a real shared pricing implementation and a saved snapshot test.
+- 176 has customer, cart, menu and delivery-minimum validation with real dependencies.
+- 177 has a registered endpoint, saving before cart close, and failure tests.
+- 178 has its working handler and a standalone checkout page. Inserting the link
+  in P3's cart page and checking it there remains pending that page.
+- 179 has a real-service workflow test in app/tests/order_workflow_test.py. The
+  cart add runs through the real service because a cart API is not yet published.
+- 181 has registered protected history/detail routes, ownership tests and reload coverage.
+- 182 and 183 have confirmation/history pages connected to the real authenticated helper.
