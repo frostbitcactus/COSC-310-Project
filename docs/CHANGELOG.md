@@ -24,7 +24,8 @@ Example entry:
 ### Changed
 - repository: Preserve stable cart IDs, atomic writes and one active cart per customer. (#125, #161, @xokado)
 - service: Share discounted prices, currency rounding, food tax and delivery totals with checkout. (#126, @xokado)
-- service: Validate cart additions and preserve closed-cart retrieval semantics. (#125, #162, @xokado)
+- service: Preserve active-cart retrieval and close-after-order operations. (#125, @xokado)
+- service: Validate customer, item, quantity and restaurant rules before cart additions. (#162, @xokado)
 - api: Use real customer authentication and shared menu orderability for cart requests. (#163, @xokado)
 - service: Return current cart prices and authoritative totals. (#166, @xokado)
 - service: Build authoritative cart lines and totals from effective prices and restaurant delivery fees. (#166, @xokado)
