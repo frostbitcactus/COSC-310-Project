@@ -95,22 +95,21 @@ def restaurants_path(tmp_path, write_json):
 
 
 USER_PASSWORDS: dict[str, str] = {
-    "user-0c1a2b3c4d5e6f7": "Cedar-Forest",
-    "user-1d2e3f4a5b6c7d8": "Prairie-Chinook",
-    "user-2e3f4a5b6c7d8e9": "Maple-Harbour",
-    "user-3f4a5b6c7d8e9f0": "Summit-Admin",
+    "liam.vance.kelowna@gmail.com": "Cedar-Forest",
+    "chloe.macleod.yyc@gmail.com": "Prairie-Chinook",
+    "noah.lindqvist.yeg@gmail.com": "Maple-Harbour",
+    "pakd.admin@example.com": "Summit-Admin",
 }
 
 
-def _user_record(user_id: str, email: str, full_name: str, role: str,
+def _user_record(email: str, full_name: str, role: str,
                  restaurant_id: str | None = None, active: bool = True) -> dict:
     return {
-        "id": user_id,
         "email": email,
         "full_name": full_name,
         "phone_number": "250-555-0148",
         "address": "1420 Lakeshore Rd, Kelowna, BC V1W 3G4",
-        "password_hash": PasswordHash.recommended().hash(USER_PASSWORDS[user_id]),
+        "password_hash": PasswordHash.recommended().hash(USER_PASSWORDS[email]),
         "active": active,
         "role": role,
         "restaurant_id": restaurant_id,
@@ -118,11 +117,11 @@ def _user_record(user_id: str, email: str, full_name: str, role: str,
 
 
 USER_RECORDS: list[dict] = [
-    _user_record("user-0c1a2b3c4d5e6f7", "liam.vance.kelowna@gmail.com", "Liam Vance", "customer"),
-    _user_record("user-1d2e3f4a5b6c7d8", "chloe.macleod.yyc@gmail.com", "Chloe MacLeod", "customer", active=False),
-    _user_record("user-2e3f4a5b6c7d8e9", "noah.lindqvist.yeg@gmail.com", "Noah Lindqvist",
+    _user_record("liam.vance.kelowna@gmail.com", "Liam Vance", "customer"),
+    _user_record("chloe.macleod.yyc@gmail.com", "Chloe MacLeod", "customer", active=False),
+    _user_record("noah.lindqvist.yeg@gmail.com", "Noah Lindqvist",
                  "restaurant_manager", restaurant_id="rest-69dccb8159c94eb"),
-    _user_record("user-3f4a5b6c7d8e9f0", "pakd.admin@example.com", "PAKD Admin", "admin"),
+    _user_record("pakd.admin@example.com", "PAKD Admin", "admin"),
 ]
 
 
