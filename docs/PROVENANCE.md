@@ -3,7 +3,7 @@
 ## M1 - Issue #56
 
 - **Student:** David Ibie (@davidibie)
-- **Files:** `app/schemas/menu_item.py`, `app/tests/menu_item_schema_test.py`
+- **Files:** `app/schemas/menu_item.py`
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI Codex
 - **Use:** Helped me understand Python functions, Pydantic configuration, validators, rounding, assertions, fixtures, and parameterized tests.
@@ -87,7 +87,7 @@
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
 - **Files:** `frontend/tests/menu-item-logic.test.mjs`, `frontend/tests/menu-item-form.test.mjs`, `app/tests/menu_item_write_repository_test.py`, `app/tests/menu_item_update_schema_test.py`
-- **Use:** The initial versions of these tests were written by AI.
+- **Use:** AI wrote the tests and helped explain them.
 
 ## M1 - Issue #20
 
@@ -201,7 +201,7 @@
 - **Files:** `app/tests/menu_write_fixtures.py`, `app/tests/menu_item_create_endpoint_test.py`
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
-- **Use:** The initial versions of these tests were written by AI.
+- **Use:** AI wrote the tests and helped explain them.
 - **Checks:** Tests use temporary files and check valid requests, rejected inputs, missing resources, category rules, and preservation of stored records.
 
 
@@ -211,7 +211,7 @@
 - **Files:** `app/tests/menu_item_update_endpoint_test.py`
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
-- **Use:** The initial versions of these tests were written by AI.
+- **Use:** AI wrote the tests and helped explain them.
 - **Checks:** Tests use temporary files and check valid requests, rejected inputs, missing resources, category rules, and preservation of stored records.
 
 ## M1 - Issue #72
@@ -279,18 +279,18 @@
 
 - **Student:** David Ibie (@davidibie)
 - **Files:** `app/tests/order_schema_test.py`
-- **Label:** AI-ASSISTED
+- **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
-- **Use:** Helped explain gaps in what I was missing with the tests based on my `Order` and `OrderItem` models.
+- **Use:** AI wrote the tests and helped explain them.
 - **Checks:** All 10 tests passed locally. They cover a valid order, the default `placed` status, malformed IDs, invalid dates and statuses, an empty item list, zero quantity, and negative prices.
 
 ## M2 - Issue #174 (Order repository tests)
 
 - **Student:** David Ibie (@davidibie)
 - **Files:** `app/tests/order_repository_test.py`
-- **Label:** AI-ASSISTED
+- **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
-- **Use:** Helped me decide what cases to test and understand how `tmp_path` isolates test data and how `pytest.raises` checks for an expected error.
+- **Use:** AI wrote the tests and helped explain them.
 - **Checks:** All 6 repository tests passed locally. They cover a missing file, saving and reopening an order, keeping existing orders, looking up known and unknown IDs, and rejecting a duplicate ID without changing the saved file.
 
 
@@ -299,24 +299,48 @@
 
 - **Student:** David Ibie (@davidibie)
 - **Files:** app/tests/order_snapshot_test.py
-- **Label:** AI-ASSISTED
+- **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
-- **Use:** Codex drafted the tests and fixtures, helped identify cases, and ran the checks.
+- **Use:** AI wrote the tests and helped explain them.
 
 
 ## M2 - Issue #176 tests
 
 - **Student:** David Ibie (@davidibie)
 - **Files:** app/tests/checkout_service_test.py, app/tests/order_flow_fixtures.py
-- **Label:** AI-ASSISTED
+- **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
-- **Use:** Codex drafted the tests and fixtures, helped identify cases, and ran the checks.
+- **Use:** AI wrote the tests and helped explain them.
 
 
 ## M2 - Issue #177 tests
 
 - **Student:** David Ibie (@davidibie)
 - **Files:** app/tests/order_repository_test.py, app/tests/checkout_endpoint_test.py
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
+
+## M1 - Menu item schema tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/tests/menu_item_schema_test.py`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
+
+## M2 - Order backend assistance
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/schemas/order.py`, `app/schemas/order_item.py`, `app/repositories/order_repository.py`, `app/core/config.py`
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI Codex
-- **Use:** Codex drafted the tests and fixtures, helped identify cases, and ran the checks.
+- **Use:** Helped with models, saving orders, paths and code explanations.
+
+## M2 - Checkout backend implementation
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/services/order_snapshot.py`, `app/services/checkout_service.py`, `app/routes/order_router.py`, `app/main.py`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the checkout code and connected the routes.
