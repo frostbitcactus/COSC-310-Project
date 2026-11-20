@@ -22,8 +22,8 @@ Example entry:
 ## [M2] - 2026-11-20
 
 ### Added
-- api: Expose authenticated cart retrieval and add-item endpoints. (#163, @xokado)
-- tests: Cover cart authentication, retrieval, repeated additions, and unknown items. (#163, @xokado)
+- service: Build authoritative cart lines and totals from effective prices and restaurant delivery fees. (#166, @xokado)
+- tests: Cover cart rounding, tax, empty carts, unavailable items, and stale lines. (#166, @xokado)
 
 ## [M1] - 2026-10-16
 

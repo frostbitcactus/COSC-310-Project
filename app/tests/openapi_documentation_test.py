@@ -17,7 +17,7 @@ def test_api_documentation_describes_every_operation():
             assert operation.get("summary"), (method, path)
             for parameter in operation.get("parameters", []):
                 assert parameter.get("description"), (path, parameter["name"])
-            status = "201" if method == "post" else "200"
+            status = "201" if "201" in operation["responses"] else "200"
             assert operation["responses"][status]["content"]["application/json"]["schema"]
             if method in {"post", "patch", "put"}:
                 assert operation["requestBody"]["content"]["application/json"]["schema"]
