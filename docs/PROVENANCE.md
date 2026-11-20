@@ -10,7 +10,6 @@
 - **Checks:** 35 schema tests passed. Full suite: 56 passed, 1 existing restaurant-router test failed, and 1 dependency warning.
 - **PR:** #85 (merged); related to issue #56.
 
-
 ## M1 - Issue #58
 
 - **Student:** David Ibie (@davidibie)
@@ -19,7 +18,6 @@
 - **Tool:** OpenAI Codex
 - **Use:** Helped with Python functions, service rules, configurable file paths, API responses, and connecting the service to the repository.
 - **Checks:** Creation branch 125 passed, 1 existing dependency warning.
-
 
 ## M1 - Issue #57
 
@@ -30,7 +28,6 @@
 - **Use:** Helped explain validation, partial updates, file handling, tests, and frontend requests.
 - **Scope:** repository: Add menu-item creation, duplicate-ID checks, safe writes, and isolated creation tests.
 - **Checks:** Task-specific checks are recorded in `docs/task-57-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
-
 
 ## M1 - Issue #59
 
@@ -164,7 +161,6 @@
 - **Scope:** Restaurant details display, handling missing or unknown restaurant IDs, and preserving the selected restaurant ID in menu navigation.
 - **Checks:** Manually confirmed that a valid restaurant displayed its name, cuisine, and address. In a later branch test run, 2 frontend tests and 9 router tests passed; the full suite reported 101 passed with 1 unrelated menu-path failure. Final unknown-ID and menu navigation verification was still pending in the recorded work.
 - **PR:** Related to issues #29 and #42.
-## M1 - Issue #58
 
 ## M1 - Issue #51
 
@@ -184,7 +180,6 @@
 - **Use:** Explained reading IDs from the URL query string, handling loading, empty, not-found, and error states, using mock mode, and why `textContent` is used instead of inserting HTML.
 - **Checks:** 2 new frontend tests passed; page states verified manually against mock data and the live API. Full suite: 118 passed, 1 dependency warning.
 
-
 ## M1 - Issue #54
 
 - **Student:** Ammaar Mahmoud (@frostbitcactus)
@@ -193,7 +188,6 @@
 - **Tool:** Claude Code (Anthropic)
 - **Use:** Explained looking up an item by both item and restaurant ID, why an item from another restaurant returns 404, and documenting 404 responses for `/docs`.
 - **Checks:** 12 new item lookup tests passed. Full suite: 131 passed, 1 dependency warning.
-
 
 ## M1 - Creation endpoint test files
 
@@ -204,7 +198,6 @@
 - **Use:** AI wrote the tests and helped explain them.
 - **Checks:** Tests use temporary files and check valid requests, rejected inputs, missing resources, category rules, and preservation of stored records.
 
-
 ## M1 - Update endpoint test files
 
 - **Student:** David Ibie (@davidibie)
@@ -213,15 +206,6 @@
 - **Tool:** OpenAI Codex
 - **Use:** AI wrote the tests and helped explain them.
 - **Checks:** Tests use temporary files and check valid requests, rejected inputs, missing resources, category rules, and preservation of stored records.
-
-## M1 - Issue #72
-- **Student:** Patrik Dela Cruz (@JPatrikDC)
-- **Files:** `app/tests/restaurant_front_end_test.py`, `frontend/create_restaurant_form.html`, `frontend/update_restaurant_form.html`
-- **Label:** AI Assisted 
-- **Tool:** Microsoft Co-Pilot
-- **Use:** Helped explained how the frontend works for HTML, and Javascript, FastAPI.
-- **Checks:** 2 restaurant creation and updating passed,  1 failed (due to test_stored_item_survives_json_round_trip()), 100 passed, 1 warning
-- **PR:** #99 https://github.com/frostbitcactus/COSC-310-Project/pull/99
 
 ## M1 - Issue #72
 - **Student:** Patrik Dela Cruz (@JPatrikDC)
