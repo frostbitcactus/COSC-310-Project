@@ -10,10 +10,15 @@ from app.services.menu_item_write_service import (
     MenuItemWriteService,
 )
 
+from app.services.menu_item_read_service import MenuItemReadService, MenuItemReadRepository
+
 from app.repositories.restaurant_manager_repository import RestaurantManagerRepository
 from app.services.restaurant_manager_service import RestaurantManagerService, RestaurantManagerNotFound
 from app.services.restaurant_manager_permission_service import RestaurantManagerPermissionService, RestaurantAuthenticationRequired, RestaurantPermissionDenied
 from app.schemas.restaurant_manager import RestaurantManagerReading
+
+def _menu_item_read_service() -> MenuItemReadService:
+    return MenuItemReadService(MenuItemReadRepository(get_menu_items_path()), RestaurantRepository(get_restaurants_path()))
 
 def _restaurant_manager_service() -> RestaurantManagerService:
     return RestaurantManagerService(RestaurantManagerRepository(get_restaurant_managers_path()))
@@ -122,9 +127,13 @@ def update_menu_item(data: MenuItemUpdating,
 
     permission_service : RestaurantManagerPermissionService = _restaurant_manager_permission_service()
 
+
     try:
         if not service._get_restaurant(restaurant_id):
             raise HTTPException(status_code=404, detail="Restaurant not found")
+
+        if not _menu_item_read_service().get_menu(restaurant_id):
+            raise HTTPException(status_code=404, detail="Menu item not found")
 
         permission_service.authorize_update_restaurant(current_manager, restaurant_id)
         return service.update_menu_item(restaurant_id, item_id, data)
