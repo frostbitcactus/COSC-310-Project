@@ -11,7 +11,7 @@ globalThis.window = {location: {search: "", href: ""}};
 
 const api = await import("../js/api.js");
 
-const customer = {id: "user-0c1a2b3c4d5e6f7", email: "liam@example.com", role: "customer"};
+const customer = {email: "liam@example.com", role: "customer"};
 const tokenResponse = {access_token: "token-1", token_type: "bearer", expires_in: 3600, user: customer};
 const jsonResponse = (status, data) => ({ok: status < 400, status, json: async () => data});
 
