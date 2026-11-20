@@ -10,54 +10,51 @@ from app.services.cart_pricing import (
 
 
 class CartResponseService:
-    def __init__(self, menu_item_repository, restaurant_repository):
-        self.menu_item_repository = menu_item_repository
-        self.restaurant_repository = restaurant_repository
+
+    def __init__(self, menu_item_reader, restaurant_reader):
+        self.menu_item_reader = menu_item_reader
+        self.restaurant_reader = restaurant_reader
 
     def build(self, cart: CartStored) -> CartResponse:
-        lines = []
-        subtotal_lines = []
-
+        response_lines = []
+        total_lines = []
         for stored_line in cart.items:
-            item = self.menu_item_repository.get_by_id(
-                stored_line.menu_item_id,
-                cart.restaurant_id,
-            )
+            item = self.menu_item_reader.get_by_id(stored_line.menu_item_id, cart.restaurant_id)
             if item is None:
                 continue
-
             effective = effective_price(item.original_price, item.discount_fraction)
-            total = line_total(
-                item.original_price,
-                item.discount_fraction,
-                stored_line.quantity,
-            )
-            lines.append(
+            line = line_total(item.original_price, item.discount_fraction, stored_line.quantity)
+            response_lines.append(
                 CartResponseLine(
                     item_id=item.id,
                     name=item.name,
                     quantity=stored_line.quantity,
                     effective_price=str(effective),
-                    line_total=str(total),
+                    line_total=str(line),
                     available=item.available,
                 )
             )
-            subtotal_lines.append(total)
-
-        subtotal = calculate_subtotal(subtotal_lines)
+            total_lines.append(
+                {
+                    "original_price": item.original_price,
+                    "discount_fraction": item.discount_fraction,
+                    "quantity": stored_line.quantity,
+                }
+            )
+        subtotal = calculate_subtotal(total_lines)
         tax = calculate_tax(subtotal)
-        restaurant = (
-            self.restaurant_repository.get_by_id(cart.restaurant_id)
-            if cart.restaurant_id
-            else None
-        )
-        delivery_fee = money(restaurant.delivery_fee) if restaurant else money(0)
+        delivery_fee = money("0")
+        if cart.restaurant_id:
+            restaurant = self.restaurant_reader.get_by_id(cart.restaurant_id)
+            if restaurant is not None:
+                delivery_fee = money(restaurant.delivery_fee)
+        total = calculate_total(subtotal, delivery_fee)
         return CartResponse(
             cart_id=cart.id,
             restaurant_id=cart.restaurant_id,
-            items=lines,
+            items=response_lines,
             subtotal=str(subtotal),
             tax=str(tax),
             delivery_fee=str(delivery_fee),
-            total=str(calculate_total(subtotal, tax, delivery_fee)),
+            total=str(total),
         )

@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.schemas.restaurant import RESTAURANT_ID_PATTERN
 
-MENU_ITEM_ID_PATTERN = r"^menu-[0-9a-f]{15}$"
+MENU_ITEM_ID_PATTERN = "^menu-[0-9a-f]{15}$"
 
 
 class MenuItemWriting(BaseModel):
