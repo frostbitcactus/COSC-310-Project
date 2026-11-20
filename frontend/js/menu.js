@@ -2,7 +2,9 @@ import {
     getMenu,
     getRestaurantById,
     isMockMode,
-    NotFoundError
+    NotFoundError,
+    addCartItem,
+    getSignedInEmail
 } from "./api.js";
 
 
@@ -178,6 +180,29 @@ function createMenuItem(item, restaurantId) {
     );
 
     listItem.appendChild(link);
+
+    if (item.available) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "menu-add-button";
+        button.textContent = getSignedInEmail()
+            ? "Add to cart"
+            : "Sign in to add";
+        button.disabled = !getSignedInEmail();
+
+        button.addEventListener("click", async () => {
+            button.disabled = true;
+            try {
+                await addCartItem(restaurantId, item.id, 1);
+                button.textContent = "Added";
+            } catch (error) {
+                button.textContent = error.message;
+                button.disabled = false;
+            }
+        });
+
+        listItem.appendChild(button);
+    }
 
 
     return listItem;

@@ -2,7 +2,9 @@ import {
     getMenuItem,
     getRestaurantById,
     isMockMode,
-    NotFoundError
+    NotFoundError,
+    addCartItem,
+    getSignedInEmail
 } from "./api.js";
 
 
@@ -110,6 +112,48 @@ function displayItem(item) {
 
     document.getElementById("item-details").hidden =
         false;
+
+    setupItemCartControl(item);
+}
+
+
+function setupItemCartControl(item) {
+    const button = document.getElementById("add-to-cart");
+    const quantity = document.getElementById("item-quantity");
+    const status = document.getElementById("cart-status");
+    const restaurantId = new URLSearchParams(window.location.search).get("restaurant_id");
+
+    if (!item.available) {
+        button.disabled = true;
+        status.textContent = "This item is unavailable.";
+        return;
+    }
+
+    if (!getSignedInEmail()) {
+        button.disabled = true;
+        status.textContent = "Sign in to add items to your cart.";
+        return;
+    }
+
+    button.addEventListener("click", async () => {
+        const selectedQuantity = Number(quantity.value);
+        if (!Number.isInteger(selectedQuantity) || selectedQuantity < 1 || selectedQuantity > 50) {
+            status.textContent = "Choose a quantity from 1 to 50.";
+            return;
+        }
+
+        button.disabled = true;
+        status.textContent = "Adding item...";
+
+        try {
+            await addCartItem(restaurantId, item.id, selectedQuantity);
+            status.textContent = "Item added to your cart.";
+        } catch (error) {
+            status.textContent = error.message;
+        } finally {
+            button.disabled = false;
+        }
+    });
 }
 
 

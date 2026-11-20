@@ -240,3 +240,13 @@
 - **Use:** I gathered all the relevant information from our team's Discord messages and what I remembered from our weekly Saturday meetings. I used ChatGPT to help organize the information, draft the Scrum report, and improve its wording and formatting.
 - **Scope:** Documented our sprint planning, team progress, blockers, dependencies, PR reviews, and retrospective using the information I collected.
 - **Checks:** Reviewed the report against our Discord conversations to make sure the information was accurate and relevant. The report was prepared for teammate review.
+
+## M2 - Issue #164
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `frontend/menu.html`, `frontend/menu-item.html`, `frontend/js/api.js`, `frontend/js/menu.js`, `frontend/js/menu-item.js`, `frontend/styles.css`, `frontend/tests/cart-controls.test.mjs`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped add signed-in cart request controls, unavailable and signed-out states, quantity validation, error feedback, and frontend tests.
+- **Scope:** Add add-to-cart controls to existing menu and item detail pages.
+- **Checks:** 227 Python tests passed, 1 existing dependency warning. Node.js is not available in the current environment, so Node tests could not be executed.

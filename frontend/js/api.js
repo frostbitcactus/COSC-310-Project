@@ -119,6 +119,56 @@ export async function getMenuItem(restaurantId, itemId) {
 }
 
 
+export async function addCartItem(restaurantId, itemId, quantity = 1) {
+    if (USE_MOCKS) {
+        return {
+            id: "mock-cart",
+            customer_email: getSignedInEmail(),
+            restaurant_id: restaurantId,
+            items: [{ menu_item_id: itemId, quantity }],
+            status: "active"
+        };
+    }
+
+    const customerEmail = getSignedInEmail();
+    if (!customerEmail) {
+        throw new Error("Sign in to add items to your cart.");
+    }
+
+    const response = await fetch(`${API_BASE_URL}/cart/items`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-Customer-Email": customerEmail
+        },
+        body: JSON.stringify({
+            restaurant_id: restaurantId,
+            menu_item_id: itemId,
+            quantity
+        })
+    });
+
+    if (response.status === 401) {
+        throw new Error("Sign in to add items to your cart.");
+    }
+
+    if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.detail || "Could not add the item to the cart.");
+    }
+
+    return await response.json();
+}
+
+
+export function getSignedInEmail() {
+    if (typeof sessionStorage === "undefined") {
+        return "";
+    }
+    return sessionStorage.getItem("customerEmail") || "";
+}
+
+
 export function isMockMode() {
     return USE_MOCKS;
 }

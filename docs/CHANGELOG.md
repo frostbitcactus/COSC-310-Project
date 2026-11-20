@@ -19,6 +19,12 @@ Example entry:
 - repository: Add RestaurantRepository with JSON read support. (#3, @davidibie)
 ```
 
+## [M2] - 2026-11-20
+
+### Added
+- frontend: Add add-to-cart controls to menu and item detail pages with signed-out, unavailable, quantity, and error states. (#164, @xokado)
+- tests: Cover cart quantity bounds and the frontend add-to-cart request shape. (#164, @xokado)
+
 ## [M1] - 2026-10-16
 
 ### Changed
