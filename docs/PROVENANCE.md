@@ -513,3 +513,11 @@
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
 - **Use:** AI wrote the tests and helped explain them.
+
+## M2 - Issue #183 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** frontend/tests/order-history.test.mjs
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
