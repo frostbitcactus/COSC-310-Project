@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-RESTAURANT_ID_PATTERN = r"^rest-[0-9a-f]{15}$"
+RESTAURANT_ID_PATTERN = "^rest-[0-9a-f]{15}$"
 
 class Restaurant(BaseModel):
 
