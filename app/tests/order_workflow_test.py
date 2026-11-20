@@ -4,6 +4,17 @@ from app.tests.order_flow_fixtures import order_flow
 
 def test_real_registration_menu_cart_checkout_and_order_reload(order_flow):
     f = order_flow
+    # Start with an empty cart, then add through the real authenticated HTTP route.
+    f["client"].delete("/cart", headers=f["headers"])
+    added = f["client"].post("/cart/items", headers=f["headers"], json={
+        "restaurant_id": f["cart"].restaurant_id,
+        "menu_item_id": f["cart"].items[0].menu_item_id,
+        "quantity": 2,
+    })
+    assert added.status_code == 201, added.text
+    cart_response = f["client"].get("/cart", headers=f["headers"])
+    assert cart_response.status_code == 200, cart_response.text
+    assert cart_response.json()["total"] == "32.00"
     menu = f["client"].get(f"/restaurants/{f['cart'].restaurant_id}/menu")
     assert menu.status_code == 200
     assert f["cart"].items[0].menu_item_id == menu.json()[0]["id"]
@@ -11,7 +22,7 @@ def test_real_registration_menu_cart_checkout_and_order_reload(order_flow):
     assert response.status_code == 201, response.text
     order = response.json()
     assert order["customer_id"] == f["email"]
-    assert order["total_price"] == 32.0  # 25.90 food + 3.11 tax + 2.99 delivery.
+    assert order["total_price"] == "32.00"  # 25.90 food + 3.11 tax + 2.99 delivery.
     assert f["carts"].get_active(f["email"]) is None
     reopened = OrderRepository(f["paths"]["orders"])
     assert reopened.get_by_id(order["order_id"])["order_id"] == order["order_id"]
@@ -21,3 +32,14 @@ def test_real_registration_menu_cart_checkout_and_order_reload(order_flow):
     history = f["client"].get("/orders", headers=f["headers"]).json()
     assert history == [order]
 
+
+
+def test_cart_page_links_to_checkout_and_history(order_flow):
+    client = order_flow["client"]
+    page = client.get("/app/cart.html")
+    assert page.status_code == 200
+    assert 'href="./checkout.html"' in page.text
+    assert 'href="./order-history.html"' in page.text
+    assert client.get("/app/checkout.html").status_code == 200
+    assert client.get("/app/order-confirmation.html").status_code == 200
+    assert client.get("/app/order-history.html").status_code == 200
