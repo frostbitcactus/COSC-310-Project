@@ -14,7 +14,7 @@ class Order(BaseModel):
     customer_id: str
     restaurant_id: str = Field(pattern=RESTAURANT_ID_PATTERN)
     creation_time: datetime
-    total_price: float = Field(gt=0) # Not sure if we're accepting zero total price
+    total_price: float = Field(ge=0, allow_inf_nan=False)
     order_status: str = Field(default="placed", pattern="^(placed|confirmed|delivered|cancelled)$")
     items: list[OrderItem] = Field(min_length=1)
 

@@ -293,3 +293,12 @@
 - **Use:** Helped me decide what cases to test and understand how `tmp_path` isolates test data and how `pytest.raises` checks for an expected error.
 - **Checks:** All 6 repository tests passed locally. They cover a missing file, saving and reopening an order, keeping existing orders, looking up known and unknown IDs, and rejecting a duplicate ID without changing the saved file.
 
+
+
+## M2 - Issue #175 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** app/tests/order_snapshot_test.py
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Use:** Codex drafted the tests and fixtures, helped identify cases, and ran the checks.
