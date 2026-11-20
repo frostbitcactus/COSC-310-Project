@@ -1,6 +1,5 @@
 [
     {
-        "id": "user-a8d1af216aab48d",
         "email": "liam.vance.kelowna@gmail.com",
         "full_name": "Liam Vance",
         "phone_number": "250-555-0148",
@@ -11,7 +10,6 @@
         "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$bHW4aqTCwapOr7hXotKtHA$By9Qo5bRw21JUh+I9ho2O47ROM7F8esF+7mLSJ2m0GQ"
     },
     {
-        "id": "user-d98f110d6ac04bb",
         "email": "chloe.macleod.yyc@gmail.com",
         "full_name": "Chloe MacLeod",
         "phone_number": "403-555-0192",
@@ -22,7 +20,6 @@
         "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$01KF7oTNoP0RR6n4Cek8lQ$nrEX1iwD+Ktpzmd8u8YsQbR4Q+LKuhvouDBU+lbTa4s"
     },
     {
-        "id": "user-d3034bf45546465",
         "email": "marcus.chen.vic@gmail.com",
         "full_name": "Marcus Chen",
         "phone_number": "778-555-0174",
@@ -33,7 +30,6 @@
         "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$oI6njVQz47TS+KJjkWcqtA$eNvPDKeT3wd9rAtwjCDE+d8phTIZoa6TPZ4L4Rk3I+Q"
     },
     {
-        "id": "user-f6d45beec8a649a",
         "email": "noah.lindqvist.yeg@gmail.com",
         "full_name": "Noah Lindqvist",
         "phone_number": "780-555-0136",
@@ -44,7 +40,6 @@
         "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$Pzl4H/Ihjb6p1h6hCMA2dQ$FZqvhrCSHxd+Y6U/17D4pFp2BJY64iqCg6rU12YhiGQ"
     },
     {
-        "id": "user-f4947e0704ba4ac",
         "email": "maya.deschamps.bc@gmail.com",
         "full_name": "Maya Deschamps",
         "phone_number": "236-555-0181",
@@ -55,7 +50,6 @@
         "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$PoX2UgSEuakNsn4hr5mnSA$6hu6a0fRC/W8uREbKCF+kQXZpTDq7SQ+AQfTC8SA/kw"
     },
     {
-        "id": "user-1b374c5f532c49d",
         "email": "pakd.admin@example.com",
         "full_name": "PAKD Admin",
         "phone_number": "250-555-0100",

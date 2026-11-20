@@ -10,7 +10,6 @@
 - **Checks:** 35 schema tests passed. Full suite: 56 passed, 1 existing restaurant-router test failed, and 1 dependency warning.
 - **PR:** #85 (merged); related to issue #56.
 
-
 ## M1 - Issue #58
 
 - **Student:** David Ibie (@davidibie)
@@ -19,7 +18,6 @@
 - **Tool:** OpenAI Codex
 - **Use:** Helped with Python functions, service rules, configurable file paths, API responses, and connecting the service to the repository.
 - **Checks:** Creation branch 125 passed, 1 existing dependency warning.
-
 
 ## M1 - Issue #57
 
@@ -30,7 +28,6 @@
 - **Use:** Helped explain validation, partial updates, file handling, tests, and frontend requests.
 - **Scope:** repository: Add menu-item creation, duplicate-ID checks, safe writes, and isolated creation tests.
 - **Checks:** Task-specific checks are recorded in `docs/task-57-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
-
 
 ## M1 - Issue #59
 
@@ -164,7 +161,6 @@
 - **Scope:** Restaurant details display, handling missing or unknown restaurant IDs, and preserving the selected restaurant ID in menu navigation.
 - **Checks:** Manually confirmed that a valid restaurant displayed its name, cuisine, and address. In a later branch test run, 2 frontend tests and 9 router tests passed; the full suite reported 101 passed with 1 unrelated menu-path failure. Final unknown-ID and menu navigation verification was still pending in the recorded work.
 - **PR:** Related to issues #29 and #42.
-## M1 - Issue #58
 
 ## M1 - Issue #51
 
@@ -184,7 +180,6 @@
 - **Use:** Explained reading IDs from the URL query string, handling loading, empty, not-found, and error states, using mock mode, and why `textContent` is used instead of inserting HTML.
 - **Checks:** 2 new frontend tests passed; page states verified manually against mock data and the live API. Full suite: 118 passed, 1 dependency warning.
 
-
 ## M1 - Issue #54
 
 - **Student:** Ammaar Mahmoud (@frostbitcactus)
@@ -193,7 +188,6 @@
 - **Tool:** Claude Code (Anthropic)
 - **Use:** Explained looking up an item by both item and restaurant ID, why an item from another restaurant returns 404, and documenting 404 responses for `/docs`.
 - **Checks:** 12 new item lookup tests passed. Full suite: 131 passed, 1 dependency warning.
-
 
 ## M1 - Creation endpoint test files
 
@@ -204,7 +198,6 @@
 - **Use:** AI wrote the tests and helped explain them.
 - **Checks:** Tests use temporary files and check valid requests, rejected inputs, missing resources, category rules, and preservation of stored records.
 
-
 ## M1 - Update endpoint test files
 
 - **Student:** David Ibie (@davidibie)
@@ -213,15 +206,6 @@
 - **Tool:** OpenAI Codex
 - **Use:** AI wrote the tests and helped explain them.
 - **Checks:** Tests use temporary files and check valid requests, rejected inputs, missing resources, category rules, and preservation of stored records.
-
-## M1 - Issue #72
-- **Student:** Patrik Dela Cruz (@JPatrikDC)
-- **Files:** `app/tests/restaurant_front_end_test.py`, `frontend/create_restaurant_form.html`, `frontend/update_restaurant_form.html`
-- **Label:** AI Assisted 
-- **Tool:** Microsoft Co-Pilot
-- **Use:** Helped explained how the frontend works for HTML, and Javascript, FastAPI.
-- **Checks:** 2 restaurant creation and updating passed,  1 failed (due to test_stored_item_survives_json_round_trip()), 100 passed, 1 warning
-- **PR:** #99 https://github.com/frostbitcactus/COSC-310-Project/pull/99
 
 ## M1 - Issue #72
 - **Student:** Patrik Dela Cruz (@JPatrikDC)
@@ -256,7 +240,8 @@
 - **Label:** AI-Assisted
 - **Tool:** ChatGPT (OpenAI)
 - **Use:** AI helped explain how to separate cart add business rules from persistence and how to use test doubles for the unfinished customer and orderable-item interfaces. I reviewed the implementation and verified the repeated-add, quantity, restaurant, item, and active-customer behaviour through service tests.
-- **Checks:** 11 cart service tests passed. Full suite: [ADD ACTUAL RESULT].
+- **Checks:** 18 targeted cart repository/service tests passed. Full suite: 245 passed, 1 existing dependency warning.
+
 ## M2 - Issue #126
 
 - **Student:** Kamso Dozie (@xokado)
@@ -293,8 +278,6 @@
 - **Use:** AI wrote the tests and helped explain them.
 - **Checks:** All 6 repository tests passed locally. They cover a missing file, saving and reopening an order, keeping existing orders, looking up known and unknown IDs, and rejecting a duplicate ID without changing the saved file.
 
-
-
 ## M2 - Issue #175 tests
 
 - **Student:** David Ibie (@davidibie)
@@ -302,7 +285,6 @@
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
 - **Use:** AI wrote the tests and helped explain them.
-
 
 ## M2 - Issue #176 tests
 
@@ -312,7 +294,6 @@
 - **Tool:** OpenAI Codex
 - **Use:** AI wrote the tests and helped explain them.
 
-
 ## M2 - Issue #177 tests
 
 - **Student:** David Ibie (@davidibie)
@@ -321,7 +302,6 @@
 - **Tool:** OpenAI Codex
 - **Use:** AI wrote the tests and helped explain them.
 
-
 ## M2 - Issue #181 tests
 
 - **Student:** David Ibie (@davidibie)
@@ -329,7 +309,6 @@
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
 - **Use:** AI wrote the tests and helped explain them.
-
 
 ## M2 - Issue #182 tests
 
@@ -370,3 +349,143 @@
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
 - **Use:** AI wrote the pages and JavaScript.
+
+## M2 - Issue #163
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/routes/cart_router.py`, `app/main.py`, `app/core/config.py`, `app/schemas/cart.py`, `app/repositories/cart_repository.py`, `app/services/cart_service.py`, `app/tests/test_cart_router.py`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped explain FastAPI router structure, authenticated request headers, repository integration, response models, and endpoint test setup.
+- **Scope:** Add cart retrieval and add-item endpoints with anonymous request rejection and orderable-item validation.
+- **Checks:** 4 focused cart endpoint tests passed. Full suite: 231 passed, 1 existing dependency warning.
+
+## M2 - Issue #169
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/repositories/cart_repository.py`, `app/services/cart_service.py`, `app/routes/cart_router.py`, `app/schemas/cart.py`, `app/tests/test_cart_operations.py`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped implement customer-scoped quantity changes, zero-quantity removal, explicit removal, cart clearing, and persistence/error tests.
+- **Scope:** Add cart quantity, remove, and clear operations.
+- **Checks:** 4 focused operation tests and the OpenAPI documentation test passed. Full suite: 235 passed, 1 existing dependency warning.
+
+## M2 - Issue #167
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/js/api.js`, `frontend/styles.css`, `frontend/tests/cart-page.test.mjs`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped add a cart page that renders backend quantities and totals and handles loading, empty, unavailable-item, signed-out, and error states.
+- **Scope:** Build the customer cart page.
+- **Checks:** Full suite: 227 passed, 1 existing dependency warning. Node.js is not available in the current environment, so Node tests could not be executed.
+
+## M2 - Issue #170
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/js/api.js`, `frontend/styles.css`, `frontend/tests/cart-page.test.mjs`, `app/routes/cart_router.py`, `app/schemas/cart.py`, `app/services/cart_response_service.py`, `app/services/cart_pricing.py`, `app/tests/test_cart_router.py`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped connect cart editing controls to backend quantity, remove, and clear endpoints, refresh the authoritative response, and cover error/empty states.
+- **Scope:** Add cart editing controls that update from backend responses and report rejected changes.
+- **Checks:** 10 focused Python endpoint/documentation tests passed. Full suite: 235 passed, 1 existing dependency warning. Node.js is not available in the current environment, so frontend tests could not be executed.
+
+## M2 - Issue #171
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/routes/cart_router.py`, `app/tests/test_cart_router.py`, `app/tests/test_cart_operations.py`, `frontend/js/api.js`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped replace the client-supplied customer email with bearer-token authentication and add a real sign-in, cart-edit, and persistence integration test.
+- **Scope:** Verify that an authenticated customer's cart can be built from real menu data, edited, persisted, and reopened with backend-calculated totals.
+- **Checks:** `python -m pytest app/tests/test_cart_router.py app/tests/test_cart_operations.py app/tests/openapi_documentation_test.py -q` — 11 passed. `python -m pytest -q` — 304 passed, 1 dependency warning. Node.js is not available in the current environment, so frontend tests could not be executed.
+
+## M2 - Issue #164
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `frontend/menu.html`, `frontend/menu-item.html`, `frontend/js/api.js`, `frontend/js/menu.js`, `frontend/js/menu-item.js`, `frontend/styles.css`, `frontend/tests/cart-controls.test.mjs`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped add signed-in cart request controls, unavailable and signed-out states, quantity validation, error feedback, and frontend tests.
+- **Scope:** Add add-to-cart controls to existing menu and item detail pages.
+- **Checks:** 227 Python tests passed, 1 existing dependency warning. Node.js is not available in the current environment, so Node tests could not be executed.
+
+## M2 - Issue #166
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/schemas/cart.py`, `app/services/cart_pricing.py`, `app/services/cart_response_service.py`, `app/tests/test_cart_pricing.py`, `app/tests/test_cart_response_service.py`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped separate pricing arithmetic from persistence, build authoritative cart response lines, and test rounding, tax, delivery, empty, unavailable, and missing items.
+- **Scope:** Return cart lines and totals from the backend using effective prices and restaurant delivery fees.
+- **Checks:** 6 focused pricing and cart response tests passed. Full suite: 233 passed, 1 existing dependency warning.
+
+## P3 follow-up â€” #161
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Kept close-after-order alongside atomic file replacement and strict stored quantities.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #162
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Serialized the full add operation across repository instances; retained email identity and checkout lifecycle.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #163
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Uses P1 email-based bearer authentication; rejects spoofed headers and coerced quantities before storage changes.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #126
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Kept calculate_subtotal(item dictionaries) and calculate_total(subtotal, delivery_fee), as used by P4.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #166
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Reused P4-compatible pricing interfaces and added a real endpoint test for changed prices, rounding and availability.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #169
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Connected strict quantity edits, remove and clear to real authentication and authoritative totals; tested a second active customer.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #164
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Uses P1 session helpers and bearer requests instead of a client email header. Repeated menu adds remain enabled.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #167
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Connected the cart page to real bearer requests and P1 sign-in screens; exported page loading for behavior tests.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #170
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Retained authenticated cart dependencies and added real event-handler tests with a DOM fixture that clears replaced children.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #171
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Uses real P1 email login, real menu reads, cart edits and reopening file storage; retains earlier backend and frontend fixes.
+- **Checks:** See the current PR description for commands and measured results.
