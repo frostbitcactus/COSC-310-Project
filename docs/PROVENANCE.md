@@ -348,3 +348,10 @@
 - **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
 - **Use:** Assisted with auditing, implementation fixes and test coverage. Connected P2 orderability through get_orderable_menu_item rather than duplicating its availability rule.
 - **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #163
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Added the existing P4 get_carts_path/CARTS_DATA_PATH spelling as an alias so both subsystems use the same file.
+- **Checks:** See the current PR description for commands and measured results.
