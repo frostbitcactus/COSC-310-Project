@@ -21,7 +21,15 @@ Example entry:
 
 ## [M2] - 2026-11-20
 
-### Added
+### Changed
+- repository: Preserve stable cart IDs, atomic writes and one active cart per customer. (#125, #161, @xokado)
+- service: Share discounted prices, currency rounding, food tax and delivery totals with checkout. (#126, @xokado)
+- service: Validate cart additions and preserve closed-cart retrieval semantics. (#125, #162, @xokado)
+- api: Use real customer authentication and shared menu orderability for cart requests. (#163, @xokado)
+- service: Return current cart prices and authoritative totals. (#166, @xokado)
+- api: Update quantities, remove items and clear carts with persistence and ownership checks. (#169, @xokado)
+- frontend: Connect menu cart controls to authenticated requests and test real handlers. (#164, @xokado)
+- frontend: Load the cart page and display backend totals and status messages. (#167, @xokado)
 - frontend: Add the cart page with empty, unavailable, loading, error, and backend-total states. (#167, @xokado)
 - tests: Cover cart total rendering and unavailable/empty states. (#167, @xokado)
 
