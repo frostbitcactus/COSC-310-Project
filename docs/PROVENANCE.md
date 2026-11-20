@@ -291,15 +291,17 @@
 - **Scope:** Verify that an authenticated customer's cart can be built from real menu data, edited, persisted, and reopened with backend-calculated totals.
 - **Checks:** `python -m pytest app/tests/test_cart_router.py app/tests/test_cart_operations.py app/tests/openapi_documentation_test.py -q` — 11 passed. `python -m pytest -q` — 304 passed, 1 dependency warning. Node.js is not available in the current environment, so frontend tests could not be executed.
 
+
 ## M2 - Issue #158
 
 - **Student:** Kamso Dozie (@xokado)
 - **Files:** `app/tests/test_cart_orderability_integration.py`
 - **Label:** AI-ASSISTED
-- **Tool:** GitHub Copilot
-- **Use:** AI helped create real endpoint integration tests for cart orderability using authenticated users, menu data, and file-backed persistence.
-- **Scope:** Confirm unavailable menu items, items submitted under another restaurant, and deactivated customers cannot add items to a cart.
-- **Checks:** `python -m pytest app/tests/test_cart_orderability_integration.py -q` — 3 passed.
+- **Tool:** GitHub Copilot, ChatGPT (OpenAI)
+- **Use:** GitHub Copilot assisted with creating integration tests for cart orderability using authenticated customers, menu data, and persistent cart storage. ChatGPT helped review the tests and verify their coverage. I reviewed the implementation and ran the automated tests locally.
+- **Scope:** Verify that unavailable menu items, items belonging to another restaurant, and deactivated customers cannot be added to a cart. Verify that rejected additions preserve existing cart data and newly unavailable items are marked unavailable.
+- **Checks:** 4 cart orderability integration tests passed. Full Python test suite: 393 passed, 1 existing dependency warning.
+
 ## M2 - Issue #164
 
 - **Student:** Kamso Dozie (@xokado)
