@@ -13,6 +13,12 @@ All notable changes to this project are documented here, most recent first.
 Example entry:
 
 ```
+
+## [M2] - 2026-11-20
+
+### Added
+- service: Implement cart add rules for active customers, quantities, orderable items, and repeated additions. (#162, @xokado)
+- repository: Add concurrency-safe, atomic persistent cart storage using customer email identities. (#161, @xokado)
 ## [M0] - 2026-09-27
 
 ### Added

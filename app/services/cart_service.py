@@ -19,16 +19,16 @@ class CartService:
 
     def add_item(
         self,
-        customer_id: str,
+        customer_email: str,
         restaurant_id: str,
         menu_item_id: str,
         quantity: int
     ) -> CartStored:
-        self._validate_customer(customer_id)
+        self._validate_customer(customer_email)
         self._validate_quantity(quantity)
         self._validate_item(restaurant_id, menu_item_id)
 
-        cart = self.repository.get_active(customer_id)
+        cart = self.repository.get_active(customer_email)
 
         if cart is not None:
             if (
@@ -39,7 +39,7 @@ class CartService:
                     "Cannot add items from another restaurant"
                 )
         else:
-            cart = self.repository.get_or_create_active(customer_id)
+            cart = self.repository.get_or_create_active(customer_email)
 
         for line in cart.items:
             if line.menu_item_id == menu_item_id:
@@ -62,8 +62,8 @@ class CartService:
         self.repository.save(cart)
         return cart
 
-    def _validate_customer(self, customer_id: str) -> None:
-        if not self.customer_reader.is_active(customer_id):
+    def _validate_customer(self, customer_email: str) -> None:
+        if not self.customer_reader.is_active(customer_email):
             raise CartRuleError("Customer is inactive")
 
     def _validate_quantity(self, quantity: int) -> None:

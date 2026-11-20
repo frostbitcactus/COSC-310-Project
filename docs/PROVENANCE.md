@@ -256,4 +256,4 @@
 - **Label:** AI-Assisted
 - **Tool:** ChatGPT (OpenAI)
 - **Use:** AI helped explain how to separate cart add business rules from persistence and how to use test doubles for the unfinished customer and orderable-item interfaces. I reviewed the implementation and verified the repeated-add, quantity, restaurant, item, and active-customer behaviour through service tests.
-- **Checks:** 11 cart service tests passed. Full suite: [ADD ACTUAL RESULT].
+- **Checks:** 18 targeted cart repository/service tests passed. Full suite: 245 passed, 1 existing dependency warning.

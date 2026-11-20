@@ -8,7 +8,7 @@ class FakeCustomerReader:
     def __init__(self, active=True):
         self.active = active
 
-    def is_active(self, customer_id):
+    def is_active(self, customer_email):
         return self.active
 
 
@@ -42,7 +42,7 @@ def test_add_item_to_cart(tmp_path):
     service, _ = make_service(tmp_path)
 
     cart = service.add_item(
-        "customer-1",
+        "customer-1@example.com",
         "rest-001",
         "menu-001",
         2
@@ -58,14 +58,14 @@ def test_duplicate_add_increases_quantity(tmp_path):
     service, _ = make_service(tmp_path)
 
     service.add_item(
-        "customer-1",
+        "customer-1@example.com",
         "rest-001",
         "menu-001",
         2
     )
 
     cart = service.add_item(
-        "customer-1",
+        "customer-1@example.com",
         "rest-001",
         "menu-001",
         3
@@ -79,7 +79,7 @@ def test_mixed_restaurants_are_rejected(tmp_path):
     service, repo = make_service(tmp_path)
 
     service.add_item(
-        "customer-1",
+        "customer-1@example.com",
         "rest-001",
         "menu-001",
         1
@@ -87,13 +87,13 @@ def test_mixed_restaurants_are_rejected(tmp_path):
 
     with pytest.raises(CartRuleError):
         service.add_item(
-            "customer-1",
+            "customer-1@example.com",
             "rest-002",
             "menu-002",
             1
         )
 
-    cart = repo.get_active("customer-1")
+    cart = repo.get_active("customer-1@example.com")
 
     assert cart.restaurant_id == "rest-001"
     assert len(cart.items) == 1
@@ -109,20 +109,20 @@ def test_invalid_quantities_are_rejected(tmp_path, quantity):
 
     with pytest.raises(CartRuleError):
         service.add_item(
-            "customer-1",
+            "customer-1@example.com",
             "rest-001",
             "menu-001",
             quantity
         )
 
-    assert repo.get_active("customer-1") is None
+    assert repo.get_active("customer-1@example.com") is None
 
 
 def test_duplicate_add_over_max_is_rejected(tmp_path):
     service, repo = make_service(tmp_path)
 
     service.add_item(
-        "customer-1",
+        "customer-1@example.com",
         "rest-001",
         "menu-001",
         50
@@ -130,13 +130,13 @@ def test_duplicate_add_over_max_is_rejected(tmp_path):
 
     with pytest.raises(CartRuleError):
         service.add_item(
-            "customer-1",
+            "customer-1@example.com",
             "rest-001",
             "menu-001",
             1
         )
 
-    cart = repo.get_active("customer-1")
+    cart = repo.get_active("customer-1@example.com")
 
     assert cart.items[0].quantity == 50
 
@@ -149,13 +149,13 @@ def test_invalid_item_is_rejected(tmp_path):
 
     with pytest.raises(CartRuleError):
         service.add_item(
-            "customer-1",
+            "customer-1@example.com",
             "rest-001",
             "menu-001",
             1
         )
 
-    assert repo.get_active("customer-1") is None
+    assert repo.get_active("customer-1@example.com") is None
 
 
 def test_inactive_customer_is_rejected(tmp_path):
@@ -166,10 +166,10 @@ def test_inactive_customer_is_rejected(tmp_path):
 
     with pytest.raises(CartRuleError):
         service.add_item(
-            "customer-1",
+            "customer-1@example.com",
             "rest-001",
             "menu-001",
             1
         )
 
-    assert repo.get_active("customer-1") is None
+    assert repo.get_active("customer-1@example.com") is None
