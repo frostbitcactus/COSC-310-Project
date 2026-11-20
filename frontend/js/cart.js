@@ -1,4 +1,9 @@
-import { getCart } from "./api.js";
+import {
+    clearCart,
+    getCart,
+    removeCartItem,
+    updateCartItem
+} from "./api.js";
 
 
 export function formatCartMoney(value) {
@@ -6,7 +11,11 @@ export function formatCartMoney(value) {
 }
 
 
-export function renderCart(document, cart) {
+export function renderCart(
+    document,
+    cart,
+    actions = { updateCartItem, removeCartItem, clearCart }
+) {
     const status = document.getElementById("cart-status");
     const content = document.getElementById("cart-content");
     const list = document.getElementById("cart-items");
@@ -25,13 +34,46 @@ export function renderCart(document, cart) {
             const name = document.createElement("span");
             name.textContent = item.name;
 
-            const quantity = document.createElement("span");
-            quantity.textContent = `Qty ${item.quantity}`;
+            const quantityInput = document.createElement("input");
+            quantityInput.type = "number";
+            quantityInput.min = "0";
+            quantityInput.max = "50";
+            quantityInput.value = String(item.quantity);
+            quantityInput.setAttribute("aria-label", `Quantity for ${item.name}`);
+
+            const updateButton = document.createElement("button");
+            updateButton.type = "button";
+            updateButton.textContent = "Update";
+            updateButton.addEventListener("click", async () => {
+                const quantity = Number(quantityInput.value);
+                if (!Number.isInteger(quantity) || quantity < 0 || quantity > 50) {
+                    status.textContent = "Choose a quantity from 0 to 50.";
+                    return;
+                }
+                await runCartAction(
+                    document,
+                    status,
+                    () => actions.updateCartItem(item.item_id, quantity),
+                    actions
+                );
+            });
+
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.textContent = "Remove";
+            removeButton.addEventListener("click", async () => {
+                await runCartAction(
+                    document,
+                    status,
+                    () => actions.removeCartItem(item.item_id),
+                    actions
+                );
+            });
 
             const price = document.createElement("strong");
             price.textContent = formatCartMoney(item.line_total);
 
-            line.append(name, quantity, price);
+            line.append(name, quantityInput, updateButton, removeButton, price);
 
             if (!item.available) {
                 const unavailable = document.createElement("p");
@@ -47,6 +89,26 @@ export function renderCart(document, cart) {
     document.getElementById("cart-tax").textContent = formatCartMoney(cart.tax);
     document.getElementById("cart-delivery").textContent = formatCartMoney(cart.delivery_fee);
     document.getElementById("cart-total").textContent = formatCartMoney(cart.total);
+    const clearButton = document.getElementById("clear-cart");
+    clearButton.hidden = cart.items.length === 0;
+    clearButton.onclick = async () => {
+        await runCartAction(
+            document,
+            status,
+            () => actions.clearCart(),
+            actions
+        );
+    };
+}
+
+
+async function runCartAction(document, status, action, actions) {
+    try {
+        status.textContent = "Updating cart...";
+        renderCart(document, await action(), actions);
+    } catch (error) {
+        status.textContent = error.message;
+    }
 }
 
 

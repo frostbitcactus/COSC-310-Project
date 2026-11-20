@@ -28,3 +28,22 @@ class CartQuantityRequest(BaseModel):
         le=50,
         description="New quantity; zero removes the item from the cart.",
     )
+
+
+class CartResponseLine(BaseModel):
+    item_id: str
+    name: str
+    quantity: int
+    effective_price: str
+    line_total: str
+    available: bool
+
+
+class CartResponse(BaseModel):
+    cart_id: str
+    restaurant_id: str | None = None
+    items: list[CartResponseLine] = Field(default_factory=list)
+    subtotal: str
+    tax: str
+    delivery_fee: str
+    total: str

@@ -4,8 +4,9 @@ from app.core.config import get_cart_path, get_menu_items_path, get_restaurants_
 from app.repositories.cart_repository import CartRepository
 from app.repositories.menu_item_read_repository import MenuItemReadRepository
 from app.repositories.restaurant_repository import RestaurantRepository
-from app.schemas.cart import CartAddRequest, CartQuantityRequest, CartStored
+from app.schemas.cart import CartAddRequest, CartQuantityRequest, CartResponse, CartStored
 from app.services.cart_service import CartRuleError, CartService
+from app.services.cart_response_service import CartResponseService
 from app.services.menu_item_read_service import (
     MenuItemNotFoundError,
     MenuItemReadService,
@@ -44,6 +45,17 @@ def _service() -> CartService:
     )
 
 
+def _response_service() -> CartResponseService:
+    return CartResponseService(
+        MenuItemReadRepository(get_menu_items_path()),
+        RestaurantRepository(get_restaurants_path()),
+    )
+
+
+def _cart_response(cart: CartStored) -> CartResponse:
+    return _response_service().build(cart)
+
+
 def _customer_email(x_customer_email: str | None) -> str:
     if not x_customer_email:
         raise HTTPException(status_code=401, detail="Authentication required")
@@ -54,7 +66,7 @@ def _customer_email(x_customer_email: str | None) -> str:
 
 @router.get(
     "",
-    response_model=CartStored,
+    response_model=CartResponse,
     summary="Get the signed-in customer's active cart",
     description="Return the active cart for the authenticated customer.",
     responses={
@@ -72,12 +84,12 @@ def get_cart(
     cart = _service().get_cart(customer_email)
     if cart is None:
         raise HTTPException(status_code=404, detail="Active cart not found")
-    return cart
+    return _cart_response(cart)
 
 
 @router.post(
     "/items",
-    response_model=CartStored,
+    response_model=CartResponse,
     status_code=201,
     summary="Add a menu item to the active cart",
     description="Add an orderable menu item or increase its quantity for the authenticated customer.",
@@ -95,19 +107,20 @@ def add_cart_item(
 ):
     customer_email = _customer_email(x_customer_email)
     try:
-        return _service().add_item(
+        cart = _service().add_item(
             customer_email,
             request.restaurant_id,
             request.menu_item_id,
             request.quantity,
         )
+        return _cart_response(cart)
     except CartRuleError as error:
         raise HTTPException(status_code=422, detail=str(error))
 
 
 @router.patch(
     "/items/{menu_item_id}",
-    response_model=CartStored,
+    response_model=CartResponse,
     summary="Change a cart item quantity",
     description="Set an item's quantity in the signed-in customer's cart; zero removes it.",
     responses={
@@ -126,11 +139,12 @@ def update_cart_item(
 ):
     customer_email = _customer_email(x_customer_email)
     try:
-        return _service().update_quantity(
+        cart = _service().update_quantity(
             customer_email,
             menu_item_id,
             request.quantity,
         )
+        return _cart_response(cart)
     except CartRuleError as error:
         status_code = 422 if str(error).startswith("Quantity") else 404
         raise HTTPException(status_code=status_code, detail=str(error))
@@ -138,7 +152,7 @@ def update_cart_item(
 
 @router.delete(
     "/items/{menu_item_id}",
-    response_model=CartStored,
+    response_model=CartResponse,
     summary="Remove a cart item",
     description="Remove an item from the signed-in customer's active cart.",
     responses={
@@ -155,14 +169,15 @@ def remove_cart_item(
 ):
     customer_email = _customer_email(x_customer_email)
     try:
-        return _service().remove_item(customer_email, menu_item_id)
+        cart = _service().remove_item(customer_email, menu_item_id)
+        return _cart_response(cart)
     except CartRuleError as error:
         raise HTTPException(status_code=404, detail=str(error))
 
 
 @router.delete(
     "",
-    response_model=CartStored,
+    response_model=CartResponse,
     summary="Clear the active cart",
     description="Remove all items from the signed-in customer's active cart.",
     responses={
@@ -178,6 +193,7 @@ def clear_cart(
 ):
     customer_email = _customer_email(x_customer_email)
     try:
-        return _service().clear_cart(customer_email)
+        cart = _service().clear_cart(customer_email)
+        return _cart_response(cart)
     except CartRuleError as error:
         raise HTTPException(status_code=404, detail=str(error))
