@@ -1,6 +1,12 @@
 import json
 
 import pytest
+from fastapi.testclient import TestClient
+from pwdlib import PasswordHash
+
+from app.main import app
+from app.routes.auth_router import get_current_user
+from app.schemas.users import UserReading
 
 
 MENU_ITEM_RECORDS: list[dict] = [
@@ -91,3 +97,84 @@ def restaurants_path(tmp_path, write_json):
     path = tmp_path / "restaurants.json"
     write_json(path, [dict(record) for record in RESTAURANT_RECORDS])
     return path
+
+
+USER_PASSWORDS: dict[str, str] = {
+    "liam.vance.kelowna@gmail.com": "Cedar-Forest",
+    "chloe.macleod.yyc@gmail.com": "Prairie-Chinook",
+    "noah.lindqvist.yeg@gmail.com": "Maple-Harbour",
+    "pakd.admin@example.com": "Summit-Admin",
+}
+
+
+def _user_record(email: str, full_name: str, role: str,
+                 restaurant_id: str | None = None, active: bool = True) -> dict:
+    return {
+        "email": email,
+        "full_name": full_name,
+        "phone_number": "250-555-0148",
+        "address": "1420 Lakeshore Rd, Kelowna, BC V1W 3G4",
+        "password_hash": PasswordHash.recommended().hash(USER_PASSWORDS[email]),
+        "active": active,
+        "role": role,
+        "restaurant_id": restaurant_id,
+    }
+
+
+USER_RECORDS: list[dict] = [
+    _user_record("liam.vance.kelowna@gmail.com", "Liam Vance", "customer"),
+    _user_record("chloe.macleod.yyc@gmail.com", "Chloe MacLeod", "customer", active=False),
+    _user_record("noah.lindqvist.yeg@gmail.com", "Noah Lindqvist",
+                 "restaurant_manager", restaurant_id="rest-69dccb8159c94eb"),
+    _user_record("pakd.admin@example.com", "PAKD Admin", "admin"),
+]
+
+
+@pytest.fixture
+def user_records() -> list[dict]:
+    return [dict(record) for record in USER_RECORDS]
+
+
+@pytest.fixture
+def users_path(tmp_path, user_records, write_json, monkeypatch):
+    path = tmp_path / "users.json"
+    write_json(path, user_records)
+    monkeypatch.setenv("USERS_DATA_PATH", str(path))
+    return path
+
+
+@pytest.fixture
+def fake_user():
+    def build(role: str = "customer", **overrides) -> UserReading:
+        fields = {
+            "email": f"fake.{role}@example.com",
+            "full_name": f"Fake {role}",
+            "phone_number": "250-555-0101",
+            "address": "1 Test St, Kelowna, BC",
+            "active": True,
+            "role": role,
+            "restaurant_id": "rest-69dccb8159c94eb" if role == "restaurant_manager" else None,
+        }
+        return UserReading(**{**fields, **overrides})
+
+    return build
+
+
+@pytest.fixture
+def sign_in_as():
+    def sign_in(user: UserReading) -> UserReading:
+        app.dependency_overrides[get_current_user] = lambda: user
+        return user
+
+    yield sign_in
+    app.dependency_overrides.pop(get_current_user, None)
+
+
+@pytest.fixture
+def auth_headers(users_path):
+    def headers_for(email: str) -> dict[str, str]:
+        response = TestClient(app).post("/auth/login", json={"email": email, "password": USER_PASSWORDS[email]})
+        assert response.status_code == 200, response.text
+        return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+    return headers_for
