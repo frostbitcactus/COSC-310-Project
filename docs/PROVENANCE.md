@@ -260,3 +260,13 @@
 - **Use:** AI helped implement customer-scoped quantity changes, zero-quantity removal, explicit removal, cart clearing, and persistence/error tests.
 - **Scope:** Add cart quantity, remove, and clear operations.
 - **Checks:** 4 focused operation tests and the OpenAPI documentation test passed. Full suite: 235 passed, 1 existing dependency warning.
+
+## M2 - Issue #167
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/js/api.js`, `frontend/styles.css`, `frontend/tests/cart-page.test.mjs`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped add a cart page that renders backend quantities and totals and handles loading, empty, unavailable-item, signed-out, and error states.
+- **Scope:** Build the customer cart page.
+- **Checks:** Full suite: 227 passed, 1 existing dependency warning. Node.js is not available in the current environment, so Node tests could not be executed.
