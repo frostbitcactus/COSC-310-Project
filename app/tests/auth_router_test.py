@@ -12,7 +12,6 @@ from app.schemas.users import UserReading
 from app.services.auth_service import AuthService
 
 CUSTOMER_EMAIL = "liam.vance.kelowna@gmail.com"
-CUSTOMER_ID = "user-0c1a2b3c4d5e6f7"
 MANAGER_EMAIL = "noah.lindqvist.yeg@gmail.com"
 ADMIN_EMAIL = "pakd.admin@example.com"
 
@@ -25,11 +24,11 @@ def protected_client(users_path):
 
     @test_app.get("/any")
     def any_user(user: UserReading = Depends(get_current_user)):
-        return {"id": user.id}
+        return {"email": user.email}
 
     @test_app.get("/customer")
     def customer_only(user: UserReading = Depends(get_active_customer)):
-        return {"id": user.id}
+        return {"email": user.email}
 
     @test_app.get("/manager")
     def manager_only(user: UserReading = Depends(get_current_restaurant_manager)):
@@ -37,7 +36,7 @@ def protected_client(users_path):
 
     @test_app.get("/admin")
     def admin_only(user: UserReading = Depends(get_current_admin)):
-        return {"id": user.id}
+        return {"email": user.email}
 
     return TestClient(test_app)
 
@@ -53,7 +52,7 @@ def test_login_returns_bearer_token_and_safe_user(users_path):
     assert response.status_code == 200
     assert body["token_type"] == "bearer"
     assert body["expires_in"] == 3600
-    assert body["user"]["id"] == CUSTOMER_ID
+    assert body["user"]["email"] == CUSTOMER_EMAIL
     assert body["user"]["role"] == "customer"
     assert "password" not in response.text
 
@@ -111,7 +110,7 @@ def test_missing_or_invalid_credentials_return_401(users_path, headers):
 
 def test_expired_token_returns_401(users_path):
     repository = UserRepository(get_users_path())
-    token = AuthService(repository, get_auth_secret_key(), -1).create_access_token(repository.get_by_id(CUSTOMER_ID))
+    token = AuthService(repository, get_auth_secret_key(), -1).create_access_token(repository.get_by_email(CUSTOMER_EMAIL))
 
     response = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
 
@@ -123,7 +122,7 @@ def test_account_deactivated_after_login_is_rejected_on_the_next_request(auth_he
     headers = auth_headers(CUSTOMER_EMAIL)
     assert client.get("/auth/me", headers=headers).status_code == 200
 
-    UserRepository(users_path).deactivate_user(CUSTOMER_ID)
+    UserRepository(users_path).deactivate_user(CUSTOMER_EMAIL)
 
     response = client.get("/auth/me", headers=headers)
     assert response.status_code == 401
@@ -180,8 +179,8 @@ def test_register_creates_a_customer_that_is_saved_and_can_sign_in(users_path):
     assert response.status_code == 201
     assert (body["role"], body["active"], body["email"]) == ("customer", True, "ava.singh@example.com")
     assert "password" not in response.text
-    assert UserRepository(users_path).get_by_id(body["id"]).email == "ava.singh@example.com"
-    assert _login(NEW_CUSTOMER["email"], NEW_CUSTOMER["password"]).json()["user"]["id"] == body["id"]
+    assert UserRepository(users_path).get_by_email("ava.singh@example.com").full_name == "Ava Singh"
+    assert _login(NEW_CUSTOMER["email"], NEW_CUSTOMER["password"]).json()["user"] == body
 
 
 def test_register_rejects_duplicate_email_with_409_and_no_new_record(users_path, user_records):
@@ -210,10 +209,10 @@ def test_register_rejects_invalid_input_with_422_and_no_new_record(users_path, u
 def test_deactivation_blocks_a_protected_operation_for_a_registered_customer(users_path):
     registered = client.post("/auth/register", json=NEW_CUSTOMER).json()
     headers = {"Authorization": f"Bearer {_login(NEW_CUSTOMER['email'], NEW_CUSTOMER['password']).json()['access_token']}"}
-    assert client.get("/auth/me", headers=headers).json()["id"] == registered["id"]
+    assert client.get("/auth/me", headers=headers).json() == registered
 
-    UserRepository(get_users_path()).deactivate_user(registered["id"])
+    UserRepository(get_users_path()).deactivate_user(registered["email"])
 
     assert client.get("/auth/me", headers=headers).status_code == 401
     assert _login(NEW_CUSTOMER["email"], NEW_CUSTOMER["password"]).status_code == 403
-    assert UserRepository(users_path).get_by_id(registered["id"]).active is False
+    assert UserRepository(users_path).get_by_email(registered["email"]).active is False
