@@ -89,3 +89,28 @@ def checkout(data: CheckoutRequest | None = None, customer: UserReading = Depend
         }) from error
 
 
+@router.get(
+    "/orders", response_model=list[Order], summary="List your saved orders",
+    description="Return only the signed-in customer's saved orders, newest saved record first.",
+    responses={401: {"description": "Sign-in required"}},
+)
+def list_orders(customer: UserReading = Depends(get_active_customer)):
+    return [
+        Order.model_validate(record)
+        for record in reversed(get_order_repository().load_orders())
+        if record["customer_id"] == str(customer.email).lower()
+    ]
+
+
+@router.get(
+    "/orders/{order_id}", response_model=Order, summary="View one of your saved orders",
+    description="Return the saved purchase snapshot, checking that it belongs to the signed-in customer.",
+    responses={403: {"description": "Order belongs to another customer"}, 404: {"description": "Order not found"}},
+)
+def get_order(order_id: str = Path(description="ID of the saved order"), customer: UserReading = Depends(get_active_customer)):
+    record = get_order_repository().get_by_id(order_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Order not found")
+    if record["customer_id"] != str(customer.email).lower():
+        raise HTTPException(status_code=403, detail="You can only view your own orders")
+    return Order.model_validate(record)
