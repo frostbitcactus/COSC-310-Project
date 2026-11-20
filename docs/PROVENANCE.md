@@ -241,15 +241,19 @@
 - **Scope:** Documented our sprint planning, team progress, blockers, dependencies, PR reviews, and retrospective using the information I collected.
 - **Checks:** Reviewed the report against our Discord conversations to make sure the information was accurate and relevant. The report was prepared for teammate review.
 
+
 ## M2 - Issue #166
 
 - **Student:** Kamso Dozie (@xokado)
-- **Files:** `app/schemas/cart.py`, `app/services/cart_pricing.py`, `app/services/cart_response_service.py`, `app/tests/test_cart_pricing.py`, `app/tests/test_cart_response_service.py`
+- **Files:** `app/schemas/cart.py`, `app/services/cart_pricing.py`, `app/services/cart_response_service.py`, `app/services/menu_item_response.py`, `app/routes/cart_router.py`, `app/tests/test_cart_pricing.py`, `app/tests/test_cart_response_service.py`, `app/tests/test_cart_current_prices.py`
 - **Label:** AI-ASSISTED
-- **Tool:** GitHub Copilot
-- **Use:** AI helped separate pricing arithmetic from persistence, build authoritative cart response lines, and test rounding, tax, delivery, empty, unavailable, and missing items.
-- **Scope:** Return cart lines and totals from the backend using effective prices and restaurant delivery fees.
-- **Checks:** 6 focused pricing and cart response tests passed. Full suite: 233 passed, 1 existing dependency warning.
+- **Tool:** GitHub Copilot, Codex (OpenAI), ChatGPT (OpenAI)
+- **Use:** AI assisted with implementing the cart pricing calculations, generating authoritative cart responses, and creating test coverage. ChatGPT helped me review the implementation and verify the pricing and rounding behaviour. I inspected the code and ran the automated tests locally.
+- **Scope:** Current menu prices, discounts, quantities, line totals, food subtotal, 12% tax, delivery fees, unavailable items, and backend-calculated totals.
+- **Checks:** 3 cart response tests passed, 2 current-price integration tests passed, and 8 pricing tests passed. Full suite: 351 passed, 1 existing dependency warning.
+- **PR:** #224; related to issue #166.
+
+
 ## M2 - Issue 161
 - **Student:** Kamso Dozie (@xokado)
 - **Files:** `app/schemas/cart.py`, `app/repositories/cart_repository.py`, `app/tests/test_cart_repository.py`
@@ -266,19 +270,7 @@
 - **Tool:** ChatGPT (OpenAI)
 - **Use:** AI helped explain how to separate cart add business rules from persistence and how to use test doubles for the unfinished customer and orderable-item interfaces. I reviewed the implementation and verified the repeated-add, quantity, restaurant, item, and active-customer behaviour through service tests.
 - **Checks:** 18 targeted cart repository/service tests passed. Full suite: 245 passed, 1 existing dependency warning.
-## P3 follow-up â€” #161
 
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Kept close-after-order alongside atomic file replacement and strict stored quantities.
-- **Checks:** See the current PR description for commands and measured results.
-
-## P3 follow-up — #162
-
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Serialized the full add operation across repository instances; retained email identity and checkout lifecycle.
-- **Checks:** See the current PR description for commands and measured results.
 
 ## M2 - Issue #163
 
@@ -290,12 +282,6 @@
 - **Scope:** Add cart retrieval and add-item endpoints with anonymous request rejection and orderable-item validation.
 - **Checks:** 4 focused cart endpoint tests passed. Full suite: 231 passed, 1 existing dependency warning.
 
-## P3 follow-up — #163
-
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Uses P1 email-based bearer authentication; rejects spoofed headers and coerced quantities before storage changes.
-- **Checks:** See the current PR description for commands and measured results.
 ## M2 - Issue #126
 
 - **Student:** Kamso Dozie (@xokado)
@@ -304,33 +290,7 @@
 - **Tool:** ChatGPT (OpenAI)
 - **Use:** AI helped me understand how to separate cart pricing logic from persistence, how to use `Decimal` for monetary calculations, and how to structure the reusable pricing functions and tests. I reviewed the implementation, made sure it followed our agreed 12% tax and pricing rules, and verified the calculations and behaviour through testing.
 - **Checks:** 8 cart pricing tests passed. Full suite: 235 passed, 1 dependency warning.
-## P3 follow-up — #126
 
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Kept calculate_subtotal(item dictionaries) and calculate_total(subtotal, delivery_fee), as used by P4.
-- **Checks:** See the current PR description for commands and measured results.
-
-## P3 follow-up — #166
-
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Reused P4-compatible pricing interfaces and added a real endpoint test for changed prices, rounding and availability.
-- **Checks:** See the current PR description for commands and measured results.
-
-## P3 follow-up — #166
-
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Fixed incompatible subtotal inputs and reused the existing shared menu response module for Decimal currency rounding.
-- **Checks:** See the current PR description for commands and measured results.
-
-## P3 follow-up — #166
-
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Adjusted API tests to the authoritative cart response model.
-- **Checks:** See the current PR description for commands and measured results.
 ## M2 - Issue #124
 - **Student:** Patrik Dela Cruz (@JPatrikDC)
 - **Files:** `app\services\menu_item_read_service.py`, `app\tests\conftest.py`
