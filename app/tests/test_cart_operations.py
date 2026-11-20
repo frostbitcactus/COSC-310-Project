@@ -44,7 +44,7 @@ def setup_cart_files(monkeypatch, tmp_path):
     return cart_path
 
 
-def add_item(email="customer@example.com", quantity=2):
+def add_item(headers, quantity=2):
     return client.post(
         "/cart/items",
         json={
@@ -52,14 +52,14 @@ def add_item(email="customer@example.com", quantity=2):
             "menu_item_id": ITEM_ID,
             "quantity": quantity,
         },
-        headers={"X-Customer-Email": email},
+        headers=headers,
     )
 
 
-def test_quantity_update_and_zero_removal(monkeypatch, tmp_path):
+def test_quantity_update_and_zero_removal(monkeypatch, tmp_path, users_path, auth_headers):
     setup_cart_files(monkeypatch, tmp_path)
-    assert add_item().status_code == 201
-    headers = {"X-Customer-Email": "customer@example.com"}
+    headers = auth_headers("liam.vance.kelowna@gmail.com")
+    assert add_item(headers).status_code == 201
 
     updated = client.patch(
         f"/cart/items/{ITEM_ID}",
@@ -79,40 +79,42 @@ def test_quantity_update_and_zero_removal(monkeypatch, tmp_path):
     assert removed.json()["restaurant_id"] is None
 
 
-def test_invalid_quantity_is_rejected(monkeypatch, tmp_path):
+def test_invalid_quantity_is_rejected(monkeypatch, tmp_path, users_path, auth_headers):
     setup_cart_files(monkeypatch, tmp_path)
-    add_item()
+    headers = auth_headers("liam.vance.kelowna@gmail.com")
+    add_item(headers)
 
     response = client.patch(
         f"/cart/items/{ITEM_ID}",
         json={"quantity": 51},
-        headers={"X-Customer-Email": "customer@example.com"},
+        headers=headers,
     )
 
     assert response.status_code == 422
 
 
-def test_customer_cannot_update_another_customers_cart(monkeypatch, tmp_path):
+def test_customer_cannot_update_another_customers_cart(monkeypatch, tmp_path, users_path, auth_headers):
     cart_path = setup_cart_files(monkeypatch, tmp_path)
-    added = add_item("owner@example.com")
+    owner_headers = auth_headers("liam.vance.kelowna@gmail.com")
+    added = add_item(owner_headers)
 
     response = client.patch(
         f"/cart/items/{ITEM_ID}",
         json={"quantity": 4},
-        headers={"X-Customer-Email": "other@example.com"},
+        headers=auth_headers("noah.lindqvist.yeg@gmail.com"),
     )
 
-    assert response.status_code == 404
+    assert response.status_code == 403
     stored = json.loads(cart_path.read_text(encoding="utf-8"))
-    assert stored[0]["customer_email"] == "owner@example.com"
+    assert stored[0]["customer_email"] == "liam.vance.kelowna@gmail.com"
     assert stored[0]["items"][0]["quantity"] == 2
     assert added.status_code == 201
 
 
-def test_remove_clear_unknown_and_persistence(monkeypatch, tmp_path):
+def test_remove_clear_unknown_and_persistence(monkeypatch, tmp_path, users_path, auth_headers):
     setup_cart_files(monkeypatch, tmp_path)
-    add_item()
-    headers = {"X-Customer-Email": "customer@example.com"}
+    headers = auth_headers("liam.vance.kelowna@gmail.com")
+    add_item(headers)
 
     missing = client.delete("/cart/items/menu-000000000000000", headers=headers)
     assert missing.status_code == 404
@@ -121,7 +123,7 @@ def test_remove_clear_unknown_and_persistence(monkeypatch, tmp_path):
     assert removed.status_code == 200
     assert removed.json()["items"] == []
 
-    added = add_item()
+    added = add_item(headers)
     assert added.status_code == 201
     cleared = client.delete("/cart", headers=headers)
     assert cleared.status_code == 200

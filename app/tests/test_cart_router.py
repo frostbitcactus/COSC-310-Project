@@ -3,6 +3,7 @@ import json
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.repositories.cart_repository import CartRepository
 
 
 client = TestClient(app)
@@ -48,9 +49,9 @@ def test_cart_retrieval_requires_authentication():
     assert response.status_code == 401
 
 
-def test_add_and_retrieve_cart(monkeypatch, tmp_path):
+def test_add_and_retrieve_cart(monkeypatch, tmp_path, users_path, auth_headers):
     configure_cart_data(monkeypatch, tmp_path)
-    headers = {"X-Customer-Email": "customer@example.com"}
+    headers = auth_headers("liam.vance.kelowna@gmail.com")
 
     added = client.post(
         "/cart/items",
@@ -72,9 +73,61 @@ def test_add_and_retrieve_cart(monkeypatch, tmp_path):
     assert retrieved.json()["total"] == "44.44"
 
 
-def test_repeated_add_updates_quantity(monkeypatch, tmp_path):
+def test_authenticated_cart_changes_survive_reopening_storage(
+    monkeypatch,
+    tmp_path,
+    users_path,
+    auth_headers,
+    menu_path,
+    restaurants_path,
+):
+    restaurant_id = "rest-69dccb8159c94eb"
+    item_id = "menu-8bad2fa32f89415"
+    cart_path = tmp_path / "carts.json"
+    monkeypatch.setenv("CART_DATA_PATH", str(cart_path))
+    monkeypatch.setenv("MENU_ITEMS_DATA_PATH", str(menu_path))
+    monkeypatch.setenv("RESTAURANTS_DATA_PATH", str(restaurants_path))
+    headers = auth_headers("liam.vance.kelowna@gmail.com")
+
+    menu_item = client.get(
+        f"/restaurants/{restaurant_id}/menu/{item_id}"
+    )
+    assert menu_item.status_code == 200
+
+    added = client.post(
+        "/cart/items",
+        json={
+            "restaurant_id": restaurant_id,
+            "menu_item_id": item_id,
+            "quantity": 2,
+        },
+        headers=headers,
+    )
+    assert added.status_code == 201
+
+    changed = client.patch(
+        f"/cart/items/{item_id}",
+        json={"quantity": 3},
+        headers=headers,
+    )
+    assert changed.status_code == 200
+
+    reopened_cart = CartRepository(cart_path).get_active(
+        "liam.vance.kelowna@gmail.com"
+    )
+    assert reopened_cart is not None
+    assert reopened_cart.items[0].quantity == 3
+
+    reopened_response = client.get("/cart", headers=headers)
+    assert reopened_response.status_code == 200
+    assert reopened_response.json()["subtotal"] == "38.85"
+    assert reopened_response.json()["total"] == "46.50"
+    assert reopened_response.json() == changed.json()
+
+
+def test_repeated_add_updates_quantity(monkeypatch, tmp_path, users_path, auth_headers):
     configure_cart_data(monkeypatch, tmp_path)
-    headers = {"X-Customer-Email": "customer@example.com"}
+    headers = auth_headers("liam.vance.kelowna@gmail.com")
     item = {
         "restaurant_id": "rest-69dccb8159c94eb",
         "menu_item_id": "menu-8bad2fa32f89415",
@@ -91,7 +144,7 @@ def test_repeated_add_updates_quantity(monkeypatch, tmp_path):
     assert repeated.json()["items"][0]["quantity"] == 5
 
 
-def test_unknown_item_is_rejected(monkeypatch, tmp_path):
+def test_unknown_item_is_rejected(monkeypatch, tmp_path, users_path, auth_headers):
     configure_cart_data(monkeypatch, tmp_path)
 
     response = client.post(
@@ -101,7 +154,7 @@ def test_unknown_item_is_rejected(monkeypatch, tmp_path):
             "menu_item_id": "menu-missing",
             "quantity": 1,
         },
-        headers={"X-Customer-Email": "customer@example.com"},
+        headers=auth_headers("liam.vance.kelowna@gmail.com"),
     )
 
     assert response.status_code == 422

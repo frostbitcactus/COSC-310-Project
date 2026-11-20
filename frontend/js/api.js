@@ -1,6 +1,8 @@
 const API_BASE_URL = "";
 
-const params = new URLSearchParams(window.location.search);
+const params = new URLSearchParams(
+    typeof window === "undefined" ? "" : window.location.search
+);
 const USE_MOCKS = params.get("mock") === "true";
 
 
@@ -123,18 +125,72 @@ export function isMockMode() {
     return USE_MOCKS;
 }
 
+const SESSION_KEY = "pakd.session";
 
-export function getSignedInEmail() {
-    if (typeof sessionStorage === "undefined") {
-        return "";
+let signedOutHandler = () => {
+    if (typeof window !== "undefined") {
+        window.location.href = "./login.html";
     }
-    return sessionStorage.getItem("customerEmail") || "";
+};
+
+export function getSession(now = Date.now()) {
+    if (typeof localStorage === "undefined") {
+        return null;
+    }
+
+    let session;
+    try {
+        session = JSON.parse(localStorage.getItem(SESSION_KEY));
+    } catch {
+        session = null;
+    }
+
+    if (!session || !session.access_token || !(session.expires_at > now)) {
+        localStorage.removeItem(SESSION_KEY);
+        return null;
+    }
+
+    return session;
+}
+
+
+export function getSignedInUser() {
+    return getSession()?.user ?? null;
+}
+
+
+export function onSignedOut(handler) {
+    signedOutHandler = handler;
+}
+
+
+export async function apiRequest(path, options = {}) {
+    const session = getSession();
+    const headers = {...(options.headers ?? {})};
+    let body = options.body;
+
+    if (body !== undefined && typeof body !== "string") {
+        body = JSON.stringify(body);
+        headers["Content-Type"] = "application/json";
+    }
+
+    if (session) {
+        headers.Authorization = `Bearer ${session.access_token}`;
+    }
+
+    const response = await fetch(`${API_BASE_URL}${path}`, {...options, headers, body});
+
+    if (response.status === 401 && session) {
+        localStorage.removeItem(SESSION_KEY);
+        signedOutHandler();
+    }
+
+    return response;
 }
 
 
 export async function getCart() {
-    const customerEmail = getSignedInEmail();
-    if (!customerEmail) {
+    if (!getSignedInUser()) {
         throw new Error("Sign in to view your cart.");
     }
 
@@ -150,9 +206,7 @@ export async function getCart() {
         };
     }
 
-    const response = await fetch(`${API_BASE_URL}/cart`, {
-        headers: { "X-Customer-Email": customerEmail }
-    });
+    const response = await apiRequest("/cart");
 
     if (response.status === 401) {
         throw new Error("Sign in to view your cart.");
@@ -176,21 +230,11 @@ export async function getCart() {
 
 
 async function updateCart(path, method, body) {
-    const customerEmail = getSignedInEmail();
-    if (!customerEmail) {
+    if (!getSignedInUser()) {
         throw new Error("Sign in to change your cart.");
     }
 
-    const options = {
-        method,
-        headers: { "X-Customer-Email": customerEmail }
-    };
-    if (body !== undefined) {
-        options.headers["Content-Type"] = "application/json";
-        options.body = JSON.stringify(body);
-    }
-
-    const response = await fetch(`${API_BASE_URL}${path}`, options);
+    const response = await apiRequest(path, {method, body});
     if (!response.ok) {
         const detail = await response.json().catch(() => ({}));
         throw new Error(detail.detail || "Could not update your cart.");
