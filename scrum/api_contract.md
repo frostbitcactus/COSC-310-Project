@@ -143,14 +143,16 @@ Issue #118 : [M2][T01] Agree the identity, role, and permission contract. Owner:
 
 ## Identity
 - All users (customers, restaurant managers, admins) are stored in **one** file, `data/users.json`, through **one** repository, `app/repositories/user_repository.py`. The path is configurable with the `USERS_DATA_PATH` environment variable. There is no second user store.
-- User IDs follow the same stable format as restaurants and menu items: `user-` followed by 15 lowercase hex characters (`USER_ID_PATTERN = ^user-[0-9a-f]{15}$`). The service generates the ID; clients never send or change it.
-- Email is unique (case-insensitive, stored in lowercase) and is what a user signs in with. The user ID, not the email, is what other records (carts, orders) store to refer to a user.
+- A user's email is their unique identifier, as agreed in the "Milestone 2 - API Contracts" document. Users have no separate generated ID.
+- Emails are unique without regard to case and are stored in lowercase. The repository rejects a second account with the same email, including the email of a deactivated account.
+- An email can never be changed once the account exists. Profile updates may change other fields but never `email`.
+- Other records (carts, orders) refer to a user by this email, for example in a `customer_id` field that holds the customer's email.
+- The email is never placed in a URL. Signed-in users reach their own records through routes such as `/auth/me` and `/customers/me`.
 
 ## Stored User Fields
-The fields agreed in the "Milestone 2 - API Contracts" document, plus `id`:
+The fields agreed in the "Milestone 2 - API Contracts" document:
 
-    id : str (USER_ID_PATTERN)
-    email : str (valid email)
+    email : str (valid email; unique, lowercase, permanent)
     full_name : str
     phone_number : str (###-###-####)
     address : str
@@ -165,7 +167,7 @@ The fields agreed in the "Milestone 2 - API Contracts" document, plus `id`:
 ## Credentials and Token Transport
 - `POST /auth/login` takes JSON `{email, password}` and returns a signed access token (JWT, HS256) with its expiry and the signed-in user.
 - Clients send the token on protected requests as `Authorization: Bearer <token>`. The `/docs` page has an **Authorize** button that accepts the token.
-- The token holds only the user ID and its expiry. On **every** protected request the backend reloads the user from the repository and checks that the account still exists and is active, so old tokens cannot bypass deactivation, and the current role is always used.
+- The token holds only the user's email and its expiry. On **every** protected request the backend reloads the user from the repository and checks that the account still exists and is active, so old tokens cannot bypass deactivation, and the current role is always used.
 - Tokens expire after `AUTH_TOKEN_MINUTES` (default 60). The signing secret is read from `AUTH_SECRET_KEY`; when it is not set, a random secret is generated at startup (tokens stop working after a restart). No secret is committed to the repository.
 - Logging out is done by the client discarding its token. There is no server-side session store.
 
@@ -173,7 +175,7 @@ The fields agreed in the "Milestone 2 - API Contracts" document, plus `id`:
 - POST /auth/register
     - 201 Created (returns `UserReading`; creates an active `customer`)
     - 409 Conflict (email already registered; no record is created)
-    - 422 Unprocessable Content (invalid input, or a client tries to send fields such as `id`, `role` or `active`)
+    - 422 Unprocessable Content (invalid input, or a client tries to send fields such as `role`, `active` or `password_hash`)
 - POST /auth/login
     - 200 OK (returns the token, its type, its lifetime in seconds and the `UserReading`)
     - 401 Unauthorized ("Incorrect email or password", without saying which one was wrong)
