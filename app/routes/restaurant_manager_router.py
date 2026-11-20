@@ -6,7 +6,7 @@ from app.core.config import get_restaurant_managers_path
 router = APIRouter(tags=["RestaurantManager"])
 
 def _restaurant_manager_service() -> RestaurantManagerService:
-    return RestaurantManagerService(RestaurantManagerRepository(get_restaurant_managers_path))
+    return RestaurantManagerService(RestaurantManagerRepository(get_restaurant_managers_path()))
 
 def _verify_current_restaurant_manager_user_email(email : str, current_user_email : str) -> None:
     if current_user_email.lower() != email.lower():
