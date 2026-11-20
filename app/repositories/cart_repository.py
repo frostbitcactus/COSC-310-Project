@@ -77,3 +77,15 @@ class CartRepository:
                     self._write_all(carts)
                     return updated_cart
             raise ValueError("Cart not found")
+
+    def clear_active(self, customer_email: str) -> CartStored | None:
+        with self._lock:
+            carts = self._read_all()
+            for index, cart in enumerate(carts):
+                if cart.customer_email == customer_email and cart.status == "active":
+                    cart.items.clear()
+                    cart.restaurant_id = None
+                    carts[index] = cart
+                    self._write_all(carts)
+                    return cart
+            return None

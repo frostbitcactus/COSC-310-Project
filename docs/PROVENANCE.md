@@ -250,3 +250,13 @@
 - **Use:** AI helped explain FastAPI router structure, authenticated request headers, repository integration, response models, and endpoint test setup.
 - **Scope:** Add cart retrieval and add-item endpoints with anonymous request rejection and orderable-item validation.
 - **Checks:** 4 focused cart endpoint tests passed. Full suite: 231 passed, 1 existing dependency warning.
+
+## M2 - Issue #169
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/repositories/cart_repository.py`, `app/services/cart_service.py`, `app/routes/cart_router.py`, `app/schemas/cart.py`, `app/tests/test_cart_operations.py`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped implement customer-scoped quantity changes, zero-quantity removal, explicit removal, cart clearing, and persistence/error tests.
+- **Scope:** Add cart quantity, remove, and clear operations.
+- **Checks:** 4 focused operation tests and the OpenAPI documentation test passed. Full suite: 235 passed, 1 existing dependency warning.
