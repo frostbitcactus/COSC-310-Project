@@ -19,6 +19,12 @@ Example entry:
 - repository: Add RestaurantRepository with JSON read support. (#3, @davidibie)
 ```
 
+## [M2] - 2026-11-20
+
+### Added
+- api: Expose authenticated cart retrieval and add-item endpoints. (#163, @xokado)
+- tests: Cover cart authentication, retrieval, repeated additions, and unknown items. (#163, @xokado)
+
 ## [M1] - 2026-10-16
 
 ### Changed
