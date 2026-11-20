@@ -41,3 +41,17 @@ def test_inactive_customer_token_cannot_change_cart(monkeypatch, tmp_path, users
     response = client.post("/cart/items", json=ITEM, headers=headers)
     assert response.status_code == 401
     assert CartRepository(tmp_path / "carts.json").get_active(EMAIL) is None
+
+
+def test_cart_and_checkout_resolve_the_same_storage(monkeypatch, tmp_path):
+    from app.core.config import get_cart_path, get_carts_path
+
+    path = tmp_path / "shared-carts.json"
+    monkeypatch.delenv("CART_DATA_PATH", raising=False)
+    monkeypatch.setenv("CARTS_DATA_PATH", str(path))
+    assert get_cart_path() == path.resolve()
+    assert get_carts_path() == get_cart_path()
+    other = tmp_path / "singular-carts.json"
+    monkeypatch.setenv("CART_DATA_PATH", str(other))
+    assert get_cart_path() == other.resolve()
+    assert get_carts_path() == get_cart_path()
