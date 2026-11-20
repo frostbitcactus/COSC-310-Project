@@ -179,8 +179,8 @@ def test_register_creates_a_customer_that_is_saved_and_can_sign_in(users_path):
     assert response.status_code == 201
     assert (body["role"], body["active"], body["email"]) == ("customer", True, "ava.singh@example.com")
     assert "password" not in response.text
-    assert UserRepository(users_path).get_by_id(body["id"]).email == "ava.singh@example.com"
-    assert _login(NEW_CUSTOMER["email"], NEW_CUSTOMER["password"]).json()["user"]["id"] == body["id"]
+    assert UserRepository(users_path).get_by_email("ava.singh@example.com").full_name == "Ava Singh"
+    assert _login(NEW_CUSTOMER["email"], NEW_CUSTOMER["password"]).json()["user"] == body
 
 
 def test_register_rejects_duplicate_email_with_409_and_no_new_record(users_path, user_records):

@@ -1,4 +1,3 @@
-import uuid
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -31,7 +30,6 @@ class AuthService:
 
     def register_customer(self, registration: UserRegistration) -> UserReading:
         customer = StoredUser(
-            id="user-" + uuid.uuid4().hex[:15],
             password_hash=password_hasher.hash(registration.password),
             active=True,
             role="customer",
