@@ -13,12 +13,6 @@ All notable changes to this project are documented here, most recent first.
 Example entry:
 
 ```
-
-## [M2] - 2026-11-20
-
-### Added
-- service: Implement cart add rules for active customers, quantities, orderable items, and repeated additions. (#162, @xokado)
-- repository: Add concurrency-safe, atomic persistent cart storage using customer email identities. (#161, @xokado)
 ## [M0] - 2026-09-27
 
 ### Added
@@ -27,7 +21,12 @@ Example entry:
 
 ## [M2] - 2026-11-20
 
-### Added
+### Changed
+- repository: Preserve stable cart IDs, atomic writes and one active cart per customer. (#125, #161, @xokado)
+- service: Validate cart additions and preserve closed-cart retrieval semantics. (#125, #162, @xokado)
+- api: Use real customer authentication and shared menu orderability for cart requests. (#163, @xokado)
+- service: Implement cart add rules for active customers, quantities, orderable items, and repeated additions. (#162, @xokado)
+- repository: Add concurrency-safe, atomic persistent cart storage using customer email identities. (#161, @xokado)
 - api: Expose authenticated cart retrieval and add-item endpoints. (#163, @xokado)
 - tests: Cover cart authentication, retrieval, repeated additions, and unknown items. (#163, @xokado)
 
