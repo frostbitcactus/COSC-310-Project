@@ -241,15 +241,18 @@
 - **Scope:** Documented our sprint planning, team progress, blockers, dependencies, PR reviews, and retrospective using the information I collected.
 - **Checks:** Reviewed the report against our Discord conversations to make sure the information was accurate and relevant. The report was prepared for teammate review.
 
+
 ## M2 - Issue #167
 
 - **Student:** Kamso Dozie (@xokado)
-- **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/js/api.js`, `frontend/styles.css`, `frontend/tests/cart-page.test.mjs`
+- **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/js/api.js`, `frontend/tests/cart-page.test.mjs`, `frontend/tests/cart-fixtures.mjs`
 - **Label:** AI-ASSISTED
-- **Tool:** GitHub Copilot
-- **Use:** AI helped add a cart page that renders backend quantities and totals and handles loading, empty, unavailable-item, signed-out, and error states.
-- **Scope:** Build the customer cart page.
-- **Checks:** Full suite: 227 passed, 1 existing dependency warning. Node.js is not available in the current environment, so Node tests could not be executed.
+- **Tool:** OpenAI Codex, ChatGPT (OpenAI)
+- **Use:** AI assisted with implementing and reviewing the cart page and frontend tests. I reviewed the code, ran the Python tests, and manually tested the cart page in my browser.
+- **Scope:** Cart item display, quantities, unavailable items, backend-provided prices and totals, loading states, and empty/error handling.
+- **Checks:** 388 Python tests passed, 1 existing warning. Manually confirmed the cart page loads, displays the signed-out message, and the Back to restaurants link works. JavaScript tests not run because Node.js is unavailable. Authenticated cart display still requires testing.
+- **PR:** #225; related to issue #167.
+
 ## M2 - Issue #164
 
 - **Student:** Kamso Dozie (@xokado)
