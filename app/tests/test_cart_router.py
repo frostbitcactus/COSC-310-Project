@@ -90,3 +90,62 @@ def test_unknown_item_is_rejected(monkeypatch, tmp_path, users_path, auth_header
         headers=auth_headers("liam.vance.kelowna@gmail.com"),
     )
     assert response.status_code == 422
+
+
+def test_get_cart_returns_404_when_empty(monkeypatch, tmp_path, users_path, auth_headers):
+    configure_cart_data(monkeypatch, tmp_path)
+    headers = auth_headers("liam.vance.kelowna@gmail.com")
+    response = client.get("/cart", headers=headers)
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Active cart not found"
+
+
+def test_unavailable_item_is_rejected(monkeypatch, tmp_path, users_path, auth_headers):
+    configure_cart_data(monkeypatch, tmp_path)
+    path = tmp_path / "menu_items.json"
+    items = json.loads(path.read_text(encoding="utf-8"))
+    items[0]["available"] = False
+    path.write_text(json.dumps(items), encoding="utf-8")
+    headers = auth_headers("liam.vance.kelowna@gmail.com")
+    response = client.post(
+        "/cart/items",
+        json={"restaurant_id": items[0]["restaurant_id"], "menu_item_id": items[0]["id"], "quantity": 1},
+        headers=headers,
+    )
+    assert response.status_code == 422
+    assert not (tmp_path / "carts.json").exists()
+
+
+def test_mixed_restaurants_leave_cart_unchanged(monkeypatch, tmp_path, users_path, auth_headers):
+    configure_cart_data(monkeypatch, tmp_path)
+    headers = auth_headers("liam.vance.kelowna@gmail.com")
+    first_item = {"restaurant_id": "rest-69dccb8159c94eb", "menu_item_id": "menu-8bad2fa32f89415"}
+    first = client.post("/cart/items", json={**first_item, "quantity": 2}, headers=headers)
+    assert first.status_code == 201
+
+    menu_path = tmp_path / "menu_items.json"
+    restaurant_path = tmp_path / "restaurants.json"
+    menus = json.loads(menu_path.read_text(encoding="utf-8"))
+    restaurants = json.loads(restaurant_path.read_text(encoding="utf-8"))
+
+    second_restaurant = {**restaurants[0], "id": "rest-222222222222222", "name": "Another Restaurant"}
+    second_item = {**menus[0], "id": "menu-222222222222222", "restaurant_id": second_restaurant["id"]}
+    restaurants.append(second_restaurant)
+    menus.append(second_item)
+    restaurant_path.write_text(json.dumps(restaurants), encoding="utf-8")
+    menu_path.write_text(json.dumps(menus), encoding="utf-8")
+
+    cart_path = tmp_path / "carts.json"
+    original = cart_path.read_bytes()
+    response = client.post(
+        "/cart/items",
+        json={"restaurant_id": second_restaurant["id"], "menu_item_id": second_item["id"], "quantity": 1},
+        headers=headers,
+    )
+
+    assert response.status_code == 422
+    assert cart_path.read_bytes() == original
+    saved = client.get("/cart", headers=headers)
+    assert saved.status_code == 200
+    assert saved.json()["restaurant_id"] == first_item["restaurant_id"]
+    assert saved.json()["items"][0]["quantity"] == 2

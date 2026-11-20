@@ -271,29 +271,20 @@
 - **Use:** Assisted with auditing, implementation fixes and test coverage. Serialized the full add operation across repository instances; retained email identity and checkout lifecycle.
 - **Checks:** See the current PR description for commands and measured results.
 
+
 ## M2 - Issue #163
 
 - **Student:** Kamso Dozie (@xokado)
-- **Files:** `app/routes/cart_router.py`, `app/main.py`, `app/core/config.py`, `app/schemas/cart.py`, `app/repositories/cart_repository.py`, `app/services/cart_service.py`, `app/tests/test_cart_router.py`
-- **Label:** AI-ASSISTED
-- **Tool:** GitHub Copilot
-- **Use:** AI helped explain FastAPI router structure, authenticated request headers, repository integration, response models, and endpoint test setup.
-- **Scope:** Add cart retrieval and add-item endpoints with anonymous request rejection and orderable-item validation.
-- **Checks:** 4 focused cart endpoint tests passed. Full suite: 231 passed, 1 existing dependency warning.
+- **Files:** `app/routes/cart_router.py`, `app/main.py`, `app/tests/test_cart_router.py`, `app/tests/test_cart_api_validation.py`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex, ChatGPT (OpenAI)
+- **Use:** AI was used to help generate and review the cart endpoint implementation and tests. ChatGPT also generated additional tests for empty cart retrieval, unavailable items, and rejecting mixed restaurants. I added the tests, reviewed the behavior, and ran the automated test suite.
+- **Scope:** Authenticated cart retrieval and item additions, quantity validation, menu-item availability, mixed-restaurant rejection, HTTP error responses, and preserving cart data after rejected requests.
+- **Checks:** 7 cart router tests passed, 12 API validation tests passed. Full suite: 341 passed, 1 existing Starlette dependency warning.
+- **PR:** #223; related to issue #163.
 
-## P3 follow-up — #163
 
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Uses P1 email-based bearer authentication; rejects spoofed headers and coerced quantities before storage changes.
-- **Checks:** See the current PR description for commands and measured results.
 
-## P3 follow-up — #163
-
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Validated helper fixtures against real P1 login. Full suite: 332 passed.
-- **Checks:** See the current PR description for commands and measured results.
 ## M2 - Issue #124
 - **Student:** Patrik Dela Cruz (@JPatrikDC)
 - **Files:** `app\services\menu_item_read_service.py`, `app\tests\conftest.py`
@@ -302,17 +293,3 @@
 - **Use:** I asked Google Gemini to explain my team member's code for menu item reading and to make sure I'm not duplicating any code or logic mandated by Milestone 2. I also asked the AI why my team member organized their test suite in that particular manner, which I found interesting because there's less code duplication compared to my restaurant tests. Props to them.
 - **Checks:** 232 passed, 1 warning in 1.67s
 - **PR:** #204 https://github.com/frostbitcactus/COSC-310-Project/pull/204
-
-## P3 follow-up — #163
-
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Connected P2 orderability through get_orderable_menu_item rather than duplicating its availability rule.
-- **Checks:** See the current PR description for commands and measured results.
-
-## P3 follow-up — #163
-
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Added the existing P4 get_carts_path/CARTS_DATA_PATH spelling as an alias so both subsystems use the same file.
-- **Checks:** See the current PR description for commands and measured results.
