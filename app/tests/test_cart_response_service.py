@@ -73,14 +73,16 @@ def test_unavailable_item_is_flagged_and_missing_item_is_omitted():
     )
 
     unavailable_reader = SimpleNamespace(
-        get_by_id=lambda item_id, restaurant_id: None
-        if item_id == "menu-missing"
-        else SimpleNamespace(
-            id=item_id,
-            name="Unavailable Pizza",
-            original_price=10,
-            discount_fraction=0,
-            available=False,
+        get_by_id=lambda item_id, restaurant_id: (
+            None
+            if item_id == "menu-missing"
+            else SimpleNamespace(
+                id=item_id,
+                name="Unavailable Pizza",
+                original_price=10,
+                discount_fraction=0,
+                available=False,
+            )
         )
     )
 

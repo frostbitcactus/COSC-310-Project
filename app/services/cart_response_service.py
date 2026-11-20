@@ -56,7 +56,7 @@ class CartResponseService:
             if restaurant is not None:
                 delivery_fee = money(restaurant.delivery_fee)
 
-        total = calculate_total(subtotal, tax, delivery_fee)
+        total = calculate_total(subtotal, delivery_fee)
         return CartResponse(
             cart_id=cart.id,
             restaurant_id=cart.restaurant_id,

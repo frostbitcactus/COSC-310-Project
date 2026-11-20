@@ -1,3 +1,4 @@
+from app.services.cart_response_service import CartResponseService
 from fastapi import APIRouter, Depends, HTTPException, Path
 from app.core.config import get_cart_path, get_menu_items_path, get_restaurants_path, get_users_path
 from app.repositories.cart_repository import CartRepository
@@ -5,7 +6,7 @@ from app.repositories.menu_item_read_repository import MenuItemReadRepository
 from app.repositories.restaurant_repository import RestaurantRepository
 from app.repositories.user_repository import UserRepository
 from app.routes.auth_router import get_active_customer
-from app.schemas.cart import CartAddRequest, CartStored
+from app.schemas.cart import CartAddRequest, CartResponse, CartStored
 from app.schemas.users import UserReading
 from app.services.cart_service import CartRuleError, CartService
 from app.services.menu_item_read_service import (
@@ -45,7 +46,7 @@ def _service() -> CartService:
 
 @router.get(
     "",
-    response_model=CartStored,
+    response_model=CartResponse,
     summary="Get the signed-in customer's active cart",
     description="Return the active cart for the authenticated customer.",
     responses={
@@ -57,12 +58,12 @@ def get_cart(current_user: UserReading = Depends(get_active_customer)):
     cart = _service().get_cart(current_user.email)
     if cart is None:
         raise HTTPException(status_code=404, detail="Active cart not found")
-    return cart
+    return _cart_response(cart)
 
 
 @router.post(
     "/items",
-    response_model=CartStored,
+    response_model=CartResponse,
     status_code=201,
     summary="Add a menu item to the active cart",
     description="Add an orderable menu item or increase its quantity for the authenticated customer.",
@@ -76,6 +77,12 @@ def add_cart_item(request: CartAddRequest, current_user: UserReading = Depends(g
         cart = _service().add_item(
             current_user.email, request.restaurant_id, request.menu_item_id, request.quantity
         )
-        return cart
+        return _cart_response(cart)
     except CartRuleError as error:
         raise HTTPException(status_code=422, detail=str(error))
+
+
+def _cart_response(cart: CartStored) -> CartResponse:
+    return CartResponseService(
+        MenuItemReadRepository(get_menu_items_path()), RestaurantRepository(get_restaurants_path())
+    ).build(cart)
