@@ -302,3 +302,12 @@
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI Codex
 - **Use:** Codex drafted the tests and fixtures, helped identify cases, and ran the checks.
+
+
+## M2 - Issue #176 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** app/tests/checkout_service_test.py, app/tests/order_flow_fixtures.py
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Use:** Codex drafted the tests and fixtures, helped identify cases, and ran the checks.
