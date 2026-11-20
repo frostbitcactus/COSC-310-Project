@@ -67,4 +67,4 @@ def get_restaurant_manager(email : str = Path(description="Email address of the 
     try:
         return _restaurant_manager_service().get_restaurant_manager(email)
     except RestaurantManagerNotFound:
-        raise HTTPException(status_code=404, detail="Customer Not Found")
+        raise HTTPException(status_code=404, detail="Restaurant Manager Not Found")
