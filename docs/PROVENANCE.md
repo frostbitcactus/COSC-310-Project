@@ -280,3 +280,10 @@
 - **Use:** AI helped explain FastAPI router structure, authenticated request headers, repository integration, response models, and endpoint test setup.
 - **Scope:** Add cart retrieval and add-item endpoints with anonymous request rejection and orderable-item validation.
 - **Checks:** 4 focused cart endpoint tests passed. Full suite: 231 passed, 1 existing dependency warning.
+
+## P3 follow-up — #163
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Uses P1 email-based bearer authentication; rejects spoofed headers and coerced quantities before storage changes.
+- **Checks:** See the current PR description for commands and measured results.

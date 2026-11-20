@@ -12,8 +12,7 @@ class CartStored(BaseModel):
     items: list[CartStoredLine] = Field(default_factory=list)
     status: Literal['active', 'closed'] = 'active'
 
-
 class CartAddRequest(BaseModel):
-    restaurant_id: str = Field(description="ID of the restaurant that owns the menu item.")
-    menu_item_id: str = Field(description="ID of the menu item to add.")
-    quantity: int = Field(default=1, ge=1, le=50, description="Number of units to add.")
+    restaurant_id: str = Field(description='ID of the restaurant that owns the menu item.')
+    menu_item_id: str = Field(description='ID of the menu item to add.')
+    quantity: int = Field(default=1, strict=True, ge=1, le=50, description='Number of units to add.')
