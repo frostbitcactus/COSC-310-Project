@@ -10,7 +10,7 @@ class CartStoredLine(BaseModel):
 
 class CartStored(BaseModel):
     id: str
-    customer_id: str
+    customer_email: str
     restaurant_id: str | None = None
     items: list[CartStoredLine] = Field(default_factory=list)
     status: Literal["active", "closed"] = "active"

@@ -1,3 +1,8 @@
+from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import patch
+
+import pytest
+
 from app.repositories.cart_repository import CartRepository
 from app.schemas.cart import CartStoredLine
 
@@ -5,18 +10,18 @@ from app.schemas.cart import CartStoredLine
 def test_create_and_read_cart(tmp_path):
     repo = CartRepository(tmp_path / "carts.json")
 
-    created = repo.get_or_create_active("customer-1")
-    loaded = repo.get_active("customer-1")
+    created = repo.get_or_create_active("customer-1@example.com")
+    loaded = repo.get_active("customer-1@example.com")
 
     assert loaded is not None
     assert loaded.id == created.id
-    assert loaded.customer_id == "customer-1"
+    assert loaded.customer_email == "customer-1@example.com"
 
 
 def test_update_cart(tmp_path):
     repo = CartRepository(tmp_path / "carts.json")
 
-    cart = repo.get_or_create_active("customer-1")
+    cart = repo.get_or_create_active("customer-1@example.com")
     cart.restaurant_id = "rest-001"
 
     cart.items.append(
@@ -28,7 +33,7 @@ def test_update_cart(tmp_path):
 
     repo.save(cart)
 
-    loaded = repo.get_active("customer-1")
+    loaded = repo.get_active("customer-1@example.com")
 
     assert loaded is not None
     assert loaded.restaurant_id == "rest-001"
@@ -39,8 +44,8 @@ def test_update_cart(tmp_path):
 def test_customer_only_has_one_active_cart(tmp_path):
     repo = CartRepository(tmp_path / "carts.json")
 
-    first = repo.get_or_create_active("customer-1")
-    second = repo.get_or_create_active("customer-1")
+    first = repo.get_or_create_active("customer-1@example.com")
+    second = repo.get_or_create_active("customer-1@example.com")
 
     assert first.id == second.id
 
@@ -48,8 +53,8 @@ def test_customer_only_has_one_active_cart(tmp_path):
 def test_different_customers_get_different_carts(tmp_path):
     repo = CartRepository(tmp_path / "carts.json")
 
-    first = repo.get_or_create_active("customer-1")
-    second = repo.get_or_create_active("customer-2")
+    first = repo.get_or_create_active("customer-1@example.com")
+    second = repo.get_or_create_active("customer-2@example.com")
 
     assert first.id != second.id
 
@@ -58,7 +63,7 @@ def test_cart_survives_repository_reopen(tmp_path):
     path = tmp_path / "carts.json"
 
     first_repo = CartRepository(path)
-    cart = first_repo.get_or_create_active("customer-1")
+    cart = first_repo.get_or_create_active("customer-1@example.com")
 
     cart.restaurant_id = "rest-001"
     cart.items.append(
@@ -71,11 +76,43 @@ def test_cart_survives_repository_reopen(tmp_path):
     first_repo.save(cart)
 
     second_repo = CartRepository(path)
-    reopened = second_repo.get_active("customer-1")
+    reopened = second_repo.get_active("customer-1@example.com")
 
     assert reopened is not None
     assert reopened.id == cart.id
-    assert reopened.customer_id == "customer-1"
+    assert reopened.customer_email == "customer-1@example.com"
     assert reopened.restaurant_id == "rest-001"
     assert reopened.items[0].menu_item_id == "menu-001"
     assert reopened.items[0].quantity == 3
+
+
+def test_concurrent_get_or_create_returns_one_cart(tmp_path):
+    path = tmp_path / "carts.json"
+
+    def get_cart():
+        return CartRepository(path).get_or_create_active(
+            "customer-1@example.com"
+        )
+
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        carts = list(executor.map(lambda _: get_cart(), range(8)))
+
+    assert len({cart.id for cart in carts}) == 1
+    assert CartRepository(path).get_active(
+        "customer-1@example.com"
+    ).id == carts[0].id
+
+
+def test_failed_write_preserves_existing_file(tmp_path):
+    path = tmp_path / "carts.json"
+    repo = CartRepository(path)
+    cart = repo.get_or_create_active("customer-1@example.com")
+    original = path.read_text(encoding="utf-8")
+    cart.restaurant_id = "rest-001"
+
+    with patch("app.repositories.cart_repository.os.replace") as replace:
+        replace.side_effect = OSError("write failed")
+        with pytest.raises(OSError, match="write failed"):
+            repo.save(cart)
+
+    assert path.read_text(encoding="utf-8") == original

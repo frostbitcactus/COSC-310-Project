@@ -247,4 +247,4 @@
 - **Label:** AI-Assisted
 - **Tool:** ChatGPT (OpenAI)
 - **Use:** AI helped me understand how to structure the persistent cart repository, how one active cart per customer should work, and how to test persistence using temporary files. I reviewed the repository behaviour and verified the implementation through repository tests and the full test suite.
-- **Checks:** 5 cart repository tests passed. Full suite: 232 passed.
+- **Checks:** 7 cart repository tests passed. Full suite: 245 passed, 1 existing dependency warning.
