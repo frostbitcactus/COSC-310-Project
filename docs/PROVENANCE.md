@@ -300,3 +300,120 @@
 - **Use:** AI helped create real endpoint integration tests for cart orderability using authenticated users, menu data, and file-backed persistence.
 - **Scope:** Confirm unavailable menu items, items submitted under another restaurant, and deactivated customers cannot add items to a cart.
 - **Checks:** `python -m pytest app/tests/test_cart_orderability_integration.py -q` — 3 passed.
+## M2 - Issue #164
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `frontend/menu.html`, `frontend/menu-item.html`, `frontend/js/api.js`, `frontend/js/menu.js`, `frontend/js/menu-item.js`, `frontend/styles.css`, `frontend/tests/cart-controls.test.mjs`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped add signed-in cart request controls, unavailable and signed-out states, quantity validation, error feedback, and frontend tests.
+- **Scope:** Add add-to-cart controls to existing menu and item detail pages.
+- **Checks:** 227 Python tests passed, 1 existing dependency warning. Node.js is not available in the current environment, so Node tests could not be executed.
+## M2 - Issue #166
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/schemas/cart.py`, `app/services/cart_pricing.py`, `app/services/cart_response_service.py`, `app/tests/test_cart_pricing.py`, `app/tests/test_cart_response_service.py`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped separate pricing arithmetic from persistence, build authoritative cart response lines, and test rounding, tax, delivery, empty, unavailable, and missing items.
+- **Scope:** Return cart lines and totals from the backend using effective prices and restaurant delivery fees.
+- **Checks:** 6 focused pricing and cart response tests passed. Full suite: 233 passed, 1 existing dependency warning.
+## M2 - Issue 161
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/schemas/cart.py`, `app/repositories/cart_repository.py`, `app/tests/test_cart_repository.py`
+- **Label:** AI-Assisted
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** AI helped me understand how to structure the persistent cart repository, how one active cart per customer should work, and how to test persistence using temporary files. I reviewed the repository behaviour and verified the implementation through repository tests and the full test suite.
+- **Checks:** 5 cart repository tests passed. Full suite: 232 passed.
+
+## M2 - Issue 162
+
+- **Student:** Kamso Dozie
+- **Files:** `app/services/cart_service.py`, `app/tests/test_cart_service.py`
+- **Label:** AI-Assisted
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** AI helped explain how to separate cart add business rules from persistence and how to use test doubles for the unfinished customer and orderable-item interfaces. I reviewed the implementation and verified the repeated-add, quantity, restaurant, item, and active-customer behaviour through service tests.
+- **Checks:** 18 targeted cart repository/service tests passed. Full suite: 245 passed, 1 existing dependency warning.
+## P3 follow-up â€” #161
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Kept close-after-order alongside atomic file replacement and strict stored quantities.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #162
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Serialized the full add operation across repository instances; retained email identity and checkout lifecycle.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #163
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Uses P1 email-based bearer authentication; rejects spoofed headers and coerced quantities before storage changes.
+- **Checks:** See the current PR description for commands and measured results.
+## M2 - Issue #126
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/services/cart_pricing.py`, `app/tests/test_cart_pricing.py`, `docs/p3-pricing-improvement.md`
+- **Label:** AI-Assisted
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** AI helped me understand how to separate cart pricing logic from persistence, how to use `Decimal` for monetary calculations, and how to structure the reusable pricing functions and tests. I reviewed the implementation, made sure it followed our agreed 12% tax and pricing rules, and verified the calculations and behaviour through testing.
+- **Checks:** 8 cart pricing tests passed. Full suite: 235 passed, 1 dependency warning.
+## P3 follow-up — #126
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Kept calculate_subtotal(item dictionaries) and calculate_total(subtotal, delivery_fee), as used by P4.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #166
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Reused P4-compatible pricing interfaces and added a real endpoint test for changed prices, rounding and availability.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #169
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Connected strict quantity edits, remove and clear to real authentication and authoritative totals; tested a second active customer.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #164
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Uses P1 session helpers and bearer requests instead of a client email header. Repeated menu adds remain enabled.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #167
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Connected the cart page to real bearer requests and P1 sign-in screens; exported page loading for behavior tests.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #170
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Retained authenticated cart dependencies and added real event-handler tests with a DOM fixture that clears replaced children.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #171
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Uses real P1 email login, real menu reads, cart edits and reopening file storage; retains earlier backend and frontend fixes.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #158
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Updated deactivation to the permanent email identifier and checked rejected mixed-restaurant/unavailable adds leave an existing cart byte-for-byte unchanged.
+- **Checks:** See the current PR description for commands and measured results.

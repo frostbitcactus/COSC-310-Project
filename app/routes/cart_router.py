@@ -1,11 +1,6 @@
+from app.services.cart_response_service import CartResponseService
 from fastapi import APIRouter, Depends, HTTPException, Path
-
-from app.core.config import (
-    get_cart_path,
-    get_menu_items_path,
-    get_restaurants_path,
-    get_users_path,
-)
+from app.core.config import get_cart_path, get_menu_items_path, get_restaurants_path, get_users_path
 from app.repositories.cart_repository import CartRepository
 from app.repositories.menu_item_read_repository import MenuItemReadRepository
 from app.repositories.restaurant_repository import RestaurantRepository
@@ -14,28 +9,27 @@ from app.routes.auth_router import get_active_customer
 from app.schemas.cart import CartAddRequest, CartQuantityRequest, CartResponse, CartStored
 from app.schemas.users import UserReading
 from app.services.cart_service import CartRuleError, CartService
-from app.services.cart_response_service import CartResponseService
 from app.services.menu_item_read_service import (
     MenuItemNotFoundError,
     MenuItemReadService,
     RestaurantNotFoundError,
 )
 
-
 router = APIRouter(prefix="/cart", tags=["Cart"])
 
 
 class CustomerReader:
+
     def is_active(self, customer_email: str) -> bool:
         user = UserRepository(get_users_path()).get_by_email(customer_email)
-        return user is not None and user.active and user.role == "customer"
+        return user is not None and user.active and (user.role == "customer")
 
 
 class MenuItemReader:
+
     def __init__(self):
         self.service = MenuItemReadService(
-            MenuItemReadRepository(get_menu_items_path()),
-            RestaurantRepository(get_restaurants_path()),
+            MenuItemReadRepository(get_menu_items_path()), RestaurantRepository(get_restaurants_path())
         )
 
     def get_orderable_item(self, restaurant_id: str, menu_item_id: str):
@@ -47,22 +41,7 @@ class MenuItemReader:
 
 
 def _service() -> CartService:
-    return CartService(
-        CartRepository(get_cart_path()),
-        CustomerReader(),
-        MenuItemReader(),
-    )
-
-
-def _response_service() -> CartResponseService:
-    return CartResponseService(
-        MenuItemReadRepository(get_menu_items_path()),
-        RestaurantRepository(get_restaurants_path()),
-    )
-
-
-def _cart_response(cart: CartStored) -> CartResponse:
-    return _response_service().build(cart)
+    return CartService(CartRepository(get_cart_path()), CustomerReader(), MenuItemReader())
 
 
 @router.get(
@@ -75,9 +54,7 @@ def _cart_response(cart: CartStored) -> CartResponse:
         404: {"description": "The customer has no active cart."},
     },
 )
-def get_cart(
-    current_user: UserReading = Depends(get_active_customer),
-):
+def get_cart(current_user: UserReading = Depends(get_active_customer)):
     cart = _service().get_cart(current_user.email)
     if cart is None:
         raise HTTPException(status_code=404, detail="Active cart not found")
@@ -95,20 +72,20 @@ def get_cart(
         422: {"description": "The quantity or menu item is invalid."},
     },
 )
-def add_cart_item(
-    request: CartAddRequest,
-    current_user: UserReading = Depends(get_active_customer),
-):
+def add_cart_item(request: CartAddRequest, current_user: UserReading = Depends(get_active_customer)):
     try:
         cart = _service().add_item(
-            current_user.email,
-            request.restaurant_id,
-            request.menu_item_id,
-            request.quantity,
+            current_user.email, request.restaurant_id, request.menu_item_id, request.quantity
         )
         return _cart_response(cart)
     except CartRuleError as error:
         raise HTTPException(status_code=422, detail=str(error))
+
+
+def _cart_response(cart: CartStored) -> CartResponse:
+    return CartResponseService(
+        MenuItemReadRepository(get_menu_items_path()), RestaurantRepository(get_restaurants_path())
+    ).build(cart)
 
 
 @router.patch(
@@ -128,11 +105,7 @@ def update_cart_item(
     current_user: UserReading = Depends(get_active_customer),
 ):
     try:
-        cart = _service().update_quantity(
-            current_user.email,
-            menu_item_id,
-            request.quantity,
-        )
+        cart = _service().update_quantity(current_user.email, menu_item_id, request.quantity)
         return _cart_response(cart)
     except CartRuleError as error:
         status_code = 422 if str(error).startswith("Quantity") else 404
@@ -170,9 +143,7 @@ def remove_cart_item(
         404: {"description": "The customer has no active cart."},
     },
 )
-def clear_cart(
-    current_user: UserReading = Depends(get_active_customer),
-):
+def clear_cart(current_user: UserReading = Depends(get_active_customer)):
     try:
         cart = _service().clear_cart(current_user.email)
         return _cart_response(cart)
