@@ -271,15 +271,18 @@
 - **Scope:** Build the customer cart page.
 - **Checks:** Full suite: 227 passed, 1 existing dependency warning. Node.js is not available in the current environment, so Node tests could not be executed.
 
+
 ## M2 - Issue #170
 
 - **Student:** Kamso Dozie (@xokado)
-- **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/js/api.js`, `frontend/styles.css`, `frontend/tests/cart-page.test.mjs`, `app/routes/cart_router.py`, `app/schemas/cart.py`, `app/services/cart_response_service.py`, `app/services/cart_pricing.py`, `app/tests/test_cart_router.py`
+- **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/js/api.js`, `frontend/tests/cart-edit.test.mjs`
 - **Label:** AI-ASSISTED
-- **Tool:** GitHub Copilot
-- **Use:** AI helped connect cart editing controls to backend quantity, remove, and clear endpoints, refresh the authoritative response, and cover error/empty states.
-- **Scope:** Add cart editing controls that update from backend responses and report rejected changes.
-- **Checks:** 10 focused Python endpoint/documentation tests passed. Full suite: 235 passed, 1 existing dependency warning. Node.js is not available in the current environment, so frontend tests could not be executed.
+- **Tool:** OpenAI Codex, ChatGPT (OpenAI)
+- **Use:** AI assisted with implementing and reviewing the cart editing controls and generating frontend tests. ChatGPT helped strengthen the tests for updated totals and invalid quantities. I reviewed the code and ran the Python test suite locally.
+- **Scope:** Updating quantities, removing individual items, clearing the cart, displaying recalculated totals, input validation, and error handling.
+- **Checks:** Full Python suite: 388 passed, 1 existing dependency warning. JavaScript tests written but not executed because Node.js is unavailable. Authenticated browser testing remains outstanding.
+- **PR:** #228; related to issue #170.
+
 ## M2 - Issue #164
 
 - **Student:** Kamso Dozie (@xokado)
