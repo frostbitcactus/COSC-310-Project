@@ -290,3 +290,13 @@
 - **Use:** AI helped replace the client-supplied customer email with bearer-token authentication and add a real sign-in, cart-edit, and persistence integration test.
 - **Scope:** Verify that an authenticated customer's cart can be built from real menu data, edited, persisted, and reopened with backend-calculated totals.
 - **Checks:** `python -m pytest app/tests/test_cart_router.py app/tests/test_cart_operations.py app/tests/openapi_documentation_test.py -q` — 11 passed. `python -m pytest -q` — 304 passed, 1 dependency warning. Node.js is not available in the current environment, so frontend tests could not be executed.
+
+## M2 - Issue #158
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/tests/test_cart_orderability_integration.py`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped create real endpoint integration tests for cart orderability using authenticated users, menu data, and file-backed persistence.
+- **Scope:** Confirm unavailable menu items, items submitted under another restaurant, and deactivated customers cannot add items to a cart.
+- **Checks:** `python -m pytest app/tests/test_cart_orderability_integration.py -q` — 3 passed.
