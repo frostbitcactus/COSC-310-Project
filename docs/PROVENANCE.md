@@ -3,7 +3,7 @@
 ## M1 - Issue #56
 
 - **Student:** David Ibie (@davidibie)
-- **Files:** `app/schemas/menu_item.py`, `app/tests/menu_item_schema_test.py`
+- **Files:** `app/schemas/menu_item.py`
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI Codex
 - **Use:** Helped me understand Python functions, Pydantic configuration, validators, rounding, assertions, fixtures, and parameterized tests.
@@ -245,18 +245,18 @@
 
 - **Student:** David Ibie (@davidibie)
 - **Files:** `app/tests/order_schema_test.py`
-- **Label:** AI-ASSISTED
+- **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
-- **Use:** Helped explain gaps in what I was missing with the tests based on my `Order` and `OrderItem` models.
+- **Use:** AI wrote the tests and helped explain them.
 - **Checks:** All 10 tests passed locally. They cover a valid order, the default `placed` status, malformed IDs, invalid dates and statuses, an empty item list, zero quantity, and negative prices.
 
 ## M2 - Issue #174 (Order repository tests)
 
 - **Student:** David Ibie (@davidibie)
 - **Files:** `app/tests/order_repository_test.py`
-- **Label:** AI-ASSISTED
+- **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
-- **Use:** Helped me decide what cases to test and understand how `tmp_path` isolates test data and how `pytest.raises` checks for an expected error.
+- **Use:** AI wrote the tests and helped explain them.
 - **Checks:** All 6 repository tests passed locally. They cover a missing file, saving and reopening an order, keeping existing orders, looking up known and unknown IDs, and rejecting a duplicate ID without changing the saved file.
 ## M2 - Issue 161
 - **Student:** Kamso Dozie (@xokado)
@@ -298,7 +298,39 @@
 
 - **Student:** David Ibie (@davidibie)
 - **Files:** `app/tests/order_repository_test.py`, `app/tests/order_snapshot_test.py`, `app/tests/order_flow_fixtures.py`, `app/tests/checkout_service_test.py`, `app/tests/order_router_test.py`, `app/tests/order_workflow_test.py`, `frontend/tests/checkout.test.mjs`, `frontend/tests/order-confirmation.test.mjs`, `frontend/tests/order-history.test.mjs`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
+- **Checks:** The integrated suite passed 389 Python tests with one dependency warning and 61 JavaScript tests. Integration limits are recorded in docs/checkout-design.md.
+
+## M1 - Menu item schema tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/tests/menu_item_schema_test.py`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
+
+## M2 - Order backend assistance
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/schemas/order.py`, `app/schemas/order_item.py`, `app/repositories/order_repository.py`, `app/core/config.py`
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI Codex
-- **Use:** Codex drafted the test code and fixtures, helped identify test cases, and ran the automated checks. The tests cover snapshots, checkout validation, order persistence, ownership, failed saves, concurrent requests, and frontend behaviour.
-- **Checks:** The integrated suite passed 389 Python tests with one dependency warning and 61 JavaScript tests. Integration limits are recorded in docs/checkout-design.md.
+- **Use:** Helped with models, saving orders, paths and code explanations.
+
+## M2 - Checkout backend implementation
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/services/order_snapshot.py`, `app/services/checkout_service.py`, `app/routes/order_router.py`, `app/main.py`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the checkout code and connected the routes.
+
+## M2 - Order frontend
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `frontend/checkout.html`, `frontend/js/checkout.js`, `frontend/order-confirmation.html`, `frontend/js/order-confirmation.js`, `frontend/order-history.html`, `frontend/js/order-history.js`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the pages and JavaScript.
