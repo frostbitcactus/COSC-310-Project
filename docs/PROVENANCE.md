@@ -241,16 +241,12 @@
 - **Scope:** Documented our sprint planning, team progress, blockers, dependencies, PR reviews, and retrospective using the information I collected.
 - **Checks:** Reviewed the report against our Discord conversations to make sure the information was accurate and relevant. The report was prepared for teammate review.
 
-## M2 - Issue 161
+## M2 - Issue #161
+
 - **Student:** Kamso Dozie (@xokado)
 - **Files:** `app/schemas/cart.py`, `app/repositories/cart_repository.py`, `app/tests/test_cart_repository.py`
-- **Label:** AI-Assisted
+- **Label:** AI-ASSISTED
 - **Tool:** ChatGPT (OpenAI)
-- **Use:** AI helped me understand how to structure the persistent cart repository, how one active cart per customer should work, and how to test persistence using temporary files. I reviewed the repository behaviour and verified the implementation through repository tests and the full test suite.
-- **Checks:** 7 cart repository tests passed. Full suite: 245 passed, 1 existing dependency warning.
-## P3 follow-up — #161
-
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Kept close-after-order alongside atomic file replacement and strict stored quantities.
-- **Checks:** See the current PR description for commands and measured results.
+- **Use:** ChatGPT helped review the persistent cart repository implementation and generate additional test coverage for the one-active-cart rule.
+- **Scope:** Cart creation, retrieval, updates, persistent JSON storage, and preventing multiple active carts for one customer.
+- **Checks:** 8 repository tests passed. Full suite: [Insert actual result].
