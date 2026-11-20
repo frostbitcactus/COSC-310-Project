@@ -173,3 +173,49 @@ export async function getCart() {
     }
     return await response.json();
 }
+
+
+async function updateCart(path, method, body) {
+    const customerEmail = getSignedInEmail();
+    if (!customerEmail) {
+        throw new Error("Sign in to change your cart.");
+    }
+
+    const options = {
+        method,
+        headers: { "X-Customer-Email": customerEmail }
+    };
+    if (body !== undefined) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(`${API_BASE_URL}${path}`, options);
+    if (!response.ok) {
+        const detail = await response.json().catch(() => ({}));
+        throw new Error(detail.detail || "Could not update your cart.");
+    }
+    return await response.json();
+}
+
+
+export async function updateCartItem(itemId, quantity) {
+    return updateCart(
+        `/cart/items/${encodeURIComponent(itemId)}`,
+        "PATCH",
+        { quantity }
+    );
+}
+
+
+export async function removeCartItem(itemId) {
+    return updateCart(
+        `/cart/items/${encodeURIComponent(itemId)}`,
+        "DELETE"
+    );
+}
+
+
+export async function clearCart() {
+    return updateCart("/cart", "DELETE");
+}

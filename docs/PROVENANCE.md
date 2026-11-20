@@ -270,3 +270,13 @@
 - **Use:** AI helped add a cart page that renders backend quantities and totals and handles loading, empty, unavailable-item, signed-out, and error states.
 - **Scope:** Build the customer cart page.
 - **Checks:** Full suite: 227 passed, 1 existing dependency warning. Node.js is not available in the current environment, so Node tests could not be executed.
+
+## M2 - Issue #170
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/js/api.js`, `frontend/styles.css`, `frontend/tests/cart-page.test.mjs`, `app/routes/cart_router.py`, `app/schemas/cart.py`, `app/services/cart_response_service.py`, `app/services/cart_pricing.py`, `app/tests/test_cart_router.py`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped connect cart editing controls to backend quantity, remove, and clear endpoints, refresh the authoritative response, and cover error/empty states.
+- **Scope:** Add cart editing controls that update from backend responses and report rejected changes.
+- **Checks:** 10 focused Python endpoint/documentation tests passed. Full suite: 235 passed, 1 existing dependency warning. Node.js is not available in the current environment, so frontend tests could not be executed.

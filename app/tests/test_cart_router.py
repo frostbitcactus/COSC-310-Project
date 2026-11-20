@@ -62,11 +62,14 @@ def test_add_and_retrieve_cart(monkeypatch, tmp_path):
         headers=headers,
     )
     assert added.status_code == 201
-    assert added.json()["customer_email"] == "customer@example.com"
+    assert added.json()["cart_id"]
+    assert added.json()["items"][0]["item_id"] == "menu-8bad2fa32f89415"
 
     retrieved = client.get("/cart", headers=headers)
     assert retrieved.status_code == 200
     assert retrieved.json()["items"][0]["quantity"] == 2
+    assert retrieved.json()["subtotal"] == "37.00"
+    assert retrieved.json()["total"] == "44.44"
 
 
 def test_repeated_add_updates_quantity(monkeypatch, tmp_path):
