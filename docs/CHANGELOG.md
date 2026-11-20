@@ -13,6 +13,7 @@ All notable changes to this project are documented here, most recent first.
 Example entry:
 
 ```
+
 ## [M0] - 2026-09-27
 
 ### Added
@@ -89,3 +90,22 @@ Example entry:
 - docs: Update the menu-item endpoint's status codes and the read repository's get_by_id return type in the API and storage contracts. (#54, @frostbitcactus)
 
 ### Fixed
+
+## [M2] - 2026-11-20
+
+### Changed
+- repository: Preserve stable cart IDs, atomic writes and one active cart per customer. (#125, #161, @xokado)
+- service: Share discounted prices, currency rounding, food tax and delivery totals with checkout. (#126, @xokado)
+- service: Preserve active-cart retrieval and close-after-order operations. (#125, @xokado)
+- service: Validate customer, item, quantity and restaurant rules before cart additions. (#162, @xokado)
+- api: Use real customer authentication and shared menu orderability for cart requests. (#163, @xokado)
+- service: Return current cart prices and authoritative totals. (#166, @xokado)
+- api: Update quantities, remove items and clear carts with persistence and ownership checks. (#169, @xokado)
+- frontend: Connect menu cart controls to authenticated requests and test real handlers. (#164, @xokado)
+- frontend: Load the cart page and display backend totals and status messages. (#167, @xokado)
+- frontend: Refresh cart edits from server responses and test errors and empty transitions. (#170, @xokado)
+- tests: Verify real sign-in, menu, cart edits and reopened storage totals. (#171, @xokado)
+- api: Expose authenticated cart retrieval and add-item endpoints. (#163, @xokado)
+- tests: Cover cart authentication, retrieval, repeated additions, and unknown items. (#163, @xokado)
+- frontend: Add the cart page with empty, unavailable, loading, error, and backend-total states. (#167, @xokado)
+- tests: Cover cart total rendering and unavailable/empty states. (#167, @xokado)
