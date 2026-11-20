@@ -1,0 +1,175 @@
+import pytest
+
+from app.repositories.cart_repository import CartRepository
+from app.services.cart_service import CartRuleError, CartService
+
+
+class FakeCustomerReader:
+    def __init__(self, active=True):
+        self.active = active
+
+    def is_active(self, customer_id):
+        return self.active
+
+
+class FakeItemReader:
+    def __init__(self, orderable=True):
+        self.orderable = orderable
+
+    def get_orderable_item(self, restaurant_id, menu_item_id):
+        if not self.orderable:
+            return None
+
+        return {
+            "restaurant_id": restaurant_id,
+            "menu_item_id": menu_item_id
+        }
+
+
+def make_service(tmp_path, active_customer=True, orderable_item=True):
+    repo = CartRepository(tmp_path / "carts.json")
+
+    service = CartService(
+        repo,
+        FakeCustomerReader(active_customer),
+        FakeItemReader(orderable_item)
+    )
+
+    return service, repo
+
+
+def test_add_item_to_cart(tmp_path):
+    service, _ = make_service(tmp_path)
+
+    cart = service.add_item(
+        "customer-1",
+        "rest-001",
+        "menu-001",
+        2
+    )
+
+    assert cart.restaurant_id == "rest-001"
+    assert len(cart.items) == 1
+    assert cart.items[0].menu_item_id == "menu-001"
+    assert cart.items[0].quantity == 2
+
+
+def test_duplicate_add_increases_quantity(tmp_path):
+    service, _ = make_service(tmp_path)
+
+    service.add_item(
+        "customer-1",
+        "rest-001",
+        "menu-001",
+        2
+    )
+
+    cart = service.add_item(
+        "customer-1",
+        "rest-001",
+        "menu-001",
+        3
+    )
+
+    assert len(cart.items) == 1
+    assert cart.items[0].quantity == 5
+
+
+def test_mixed_restaurants_are_rejected(tmp_path):
+    service, repo = make_service(tmp_path)
+
+    service.add_item(
+        "customer-1",
+        "rest-001",
+        "menu-001",
+        1
+    )
+
+    with pytest.raises(CartRuleError):
+        service.add_item(
+            "customer-1",
+            "rest-002",
+            "menu-002",
+            1
+        )
+
+    cart = repo.get_active("customer-1")
+
+    assert cart.restaurant_id == "rest-001"
+    assert len(cart.items) == 1
+    assert cart.items[0].menu_item_id == "menu-001"
+
+
+@pytest.mark.parametrize(
+    "quantity",
+    [0, -1, 51, 1.5, True]
+)
+def test_invalid_quantities_are_rejected(tmp_path, quantity):
+    service, repo = make_service(tmp_path)
+
+    with pytest.raises(CartRuleError):
+        service.add_item(
+            "customer-1",
+            "rest-001",
+            "menu-001",
+            quantity
+        )
+
+    assert repo.get_active("customer-1") is None
+
+
+def test_duplicate_add_over_max_is_rejected(tmp_path):
+    service, repo = make_service(tmp_path)
+
+    service.add_item(
+        "customer-1",
+        "rest-001",
+        "menu-001",
+        50
+    )
+
+    with pytest.raises(CartRuleError):
+        service.add_item(
+            "customer-1",
+            "rest-001",
+            "menu-001",
+            1
+        )
+
+    cart = repo.get_active("customer-1")
+
+    assert cart.items[0].quantity == 50
+
+
+def test_invalid_item_is_rejected(tmp_path):
+    service, repo = make_service(
+        tmp_path,
+        orderable_item=False
+    )
+
+    with pytest.raises(CartRuleError):
+        service.add_item(
+            "customer-1",
+            "rest-001",
+            "menu-001",
+            1
+        )
+
+    assert repo.get_active("customer-1") is None
+
+
+def test_inactive_customer_is_rejected(tmp_path):
+    service, repo = make_service(
+        tmp_path,
+        active_customer=False
+    )
+
+    with pytest.raises(CartRuleError):
+        service.add_item(
+            "customer-1",
+            "rest-001",
+            "menu-001",
+            1
+        )
+
+    assert repo.get_active("customer-1") is None
