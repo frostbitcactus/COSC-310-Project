@@ -10,8 +10,8 @@ from app.services.auth_service import (
 )
 
 SECRET = "test-secret-key-that-is-at-least-32-bytes"
-CUSTOMER_ID = "user-0c1a2b3c4d5e6f7"
-INACTIVE_ID = "user-1d2e3f4a5b6c7d8"
+CUSTOMER_EMAIL = "liam.vance.kelowna@gmail.com"
+INACTIVE_EMAIL = "chloe.macleod.yyc@gmail.com"
 
 
 @pytest.fixture
@@ -29,7 +29,7 @@ def _login(service, email="liam.vance.kelowna@gmail.com", password="Cedar-Forest
 
 
 def test_stored_passwords_are_argon2_hashes_of_the_password(repository):
-    stored = repository.get_by_id(CUSTOMER_ID).password_hash
+    stored = repository.get_by_email(CUSTOMER_EMAIL).password_hash
 
     assert stored.startswith("$argon2id$")
     assert stored != "Cedar-Forest"
@@ -40,7 +40,7 @@ def test_login_returns_a_token_for_the_user_that_expires_after_the_configured_mi
     result = _login(service)
 
     claims = jwt.decode(result.access_token, SECRET, algorithms=[TOKEN_ALGORITHM])
-    assert result.user.id == CUSTOMER_ID == claims["sub"]
+    assert result.user.email == CUSTOMER_EMAIL == claims["sub"]
     assert result.token_type == "bearer"
     assert result.expires_in == 30 * 60
     assert claims["exp"] - claims["iat"] == 30 * 60
@@ -72,20 +72,20 @@ def test_inactive_account_with_correct_password_cannot_log_in(service):
 def test_current_user_is_loaded_from_storage_without_the_password_hash(service):
     user = service.get_current_user(_login(service).access_token)
 
-    assert user.id == CUSTOMER_ID
+    assert user.email == CUSTOMER_EMAIL
     assert "password_hash" not in user.model_dump()
 
 
 def test_current_user_reflects_the_stored_account_not_the_token(service, repository):
     token = _login(service).access_token
-    repository.update_user(CUSTOMER_ID, {"address": "2 New Rd, Kelowna, BC"})
+    repository.update_user(CUSTOMER_EMAIL, {"address": "2 New Rd, Kelowna, BC"})
 
     assert service.get_current_user(token).address == "2 New Rd, Kelowna, BC"
 
 
 def test_token_is_rejected_after_the_account_is_deactivated(service, repository):
     token = _login(service).access_token
-    repository.deactivate_user(CUSTOMER_ID)
+    repository.deactivate_user(CUSTOMER_EMAIL)
 
     with pytest.raises(AuthenticationFailed, match="deactivated"):
         service.get_current_user(token)
@@ -93,7 +93,7 @@ def test_token_is_rejected_after_the_account_is_deactivated(service, repository)
 
 def test_expired_token_is_rejected(repository):
     expired_service = AuthService(repository, SECRET, token_minutes=-1)
-    token = expired_service.create_access_token(repository.get_by_id(CUSTOMER_ID))
+    token = expired_service.create_access_token(repository.get_by_email(CUSTOMER_EMAIL))
 
     with pytest.raises(AuthenticationFailed, match="expired"):
         expired_service.get_current_user(token)
@@ -101,9 +101,9 @@ def test_expired_token_is_rejected(repository):
 
 @pytest.mark.parametrize("token", [
     "not-a-token",
-    jwt.encode({"sub": CUSTOMER_ID, "exp": datetime(2999, 1, 1, tzinfo=timezone.utc)},
+    jwt.encode({"sub": CUSTOMER_EMAIL, "exp": datetime(2999, 1, 1, tzinfo=timezone.utc)},
                "another-secret-key-that-is-at-least-32-bytes", algorithm=TOKEN_ALGORITHM),
-    jwt.encode({"sub": CUSTOMER_ID}, SECRET, algorithm=TOKEN_ALGORITHM),
+    jwt.encode({"sub": CUSTOMER_EMAIL}, SECRET, algorithm=TOKEN_ALGORITHM),
     jwt.encode({"exp": datetime(2999, 1, 1, tzinfo=timezone.utc)}, SECRET, algorithm=TOKEN_ALGORITHM),
 ])
 def test_tampered_or_incomplete_tokens_are_rejected(service, token):

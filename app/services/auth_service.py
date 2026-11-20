@@ -40,7 +40,7 @@ class AuthService:
     def create_access_token(self, user: StoredUser) -> str:
         issued_at = datetime.now(timezone.utc)
         claims = {
-            "sub": user.id,
+            "sub": user.email,
             "iat": issued_at,
             "exp": issued_at + timedelta(minutes=self.token_minutes),
         }
@@ -55,7 +55,7 @@ class AuthService:
         except jwt.InvalidTokenError:
             raise AuthenticationFailed("Invalid token")
 
-        user = self.repository.get_by_id(claims["sub"])
+        user = self.repository.get_by_email(claims["sub"])
         if user is None:
             raise AuthenticationFailed("User no longer exists")
         if not user.active:

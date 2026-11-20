@@ -147,7 +147,6 @@ def users_path(tmp_path, user_records, write_json, monkeypatch):
 def fake_user():
     def build(role: str = "customer", **overrides) -> UserReading:
         fields = {
-            "id": "user-fa4e00000000001",
             "email": f"fake.{role}@example.com",
             "full_name": f"Fake {role}",
             "phone_number": "250-555-0101",
@@ -172,11 +171,9 @@ def sign_in_as():
 
 
 @pytest.fixture
-def auth_headers(users_path, user_records):
-    passwords = {record["email"]: USER_PASSWORDS[record["id"]] for record in user_records}
-
+def auth_headers(users_path):
     def headers_for(email: str) -> dict[str, str]:
-        response = TestClient(app).post("/auth/login", json={"email": email, "password": passwords[email]})
+        response = TestClient(app).post("/auth/login", json={"email": email, "password": USER_PASSWORDS[email]})
         assert response.status_code == 200, response.text
         return {"Authorization": f"Bearer {response.json()['access_token']}"}
 
