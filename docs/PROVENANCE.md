@@ -294,11 +294,11 @@
 - **PR:** #204 https://github.com/frostbitcactus/COSC-310-Project/pull/204
 
 
-## M2 - David's checkout and order integration, issues 175–179 and 181–183
+## M2 - Order and checkout tests, issues #174–#179 and #181–#183
 
 - **Student:** David Ibie (@davidibie)
-- **Files:** Order snapshot and checkout services, order routes, order persistence fixes, checkout/confirmation/history pages and their tests.
-- **Label:** AI-GENERATED
+- **Files:** `app/tests/order_repository_test.py`, `app/tests/order_snapshot_test.py`, `app/tests/order_flow_fixtures.py`, `app/tests/checkout_service_test.py`, `app/tests/order_router_test.py`, `app/tests/order_workflow_test.py`, `frontend/tests/checkout.test.mjs`, `frontend/tests/order-confirmation.test.mjs`, `frontend/tests/order-history.test.mjs`
+- **Label:** AI-ASSISTED
 - **Tool:** OpenAI Codex
-- **Use:** Codex wrote the initial implementation, adapted it to the available team interfaces, and wrote and ran the automated tests. The work includes local integration of teammate branches.
-- **Checks:** Tests cover real registration/login, current menu validation, shared totals, snapshot persistence, ownership, deactivated accounts, save failures, cart-close failures and frontend rendering and requests. Final results and current integration limits are recorded in docs/checkout-design.md.
+- **Use:** Codex drafted the test code and fixtures, helped identify test cases, and ran the automated checks. The tests cover snapshots, checkout validation, order persistence, ownership, failed saves, concurrent requests, and frontend behaviour.
+- **Checks:** The integrated suite passed 389 Python tests with one dependency warning and 61 JavaScript tests. Integration limits are recorded in docs/checkout-design.md.
