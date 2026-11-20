@@ -1,86 +1,116 @@
+import json
 from decimal import Decimal
-from types import SimpleNamespace
 
 import pytest
 
-from app.services.checkout_service import CheckoutCart, CheckoutCustomer, CheckoutService, InvalidCheckout
-
-RESTAURANT_ID = "rest-0123456789abcde"
-ITEM_ID = "menu-0123456789abcde"
-EMAIL = "customer@example.test"
-
-
-@pytest.fixture
-def dependencies():
-    return {
-        "customer": CheckoutCustomer("customer-1", True),
-        "cart": CheckoutCart("cart-1", "customer-1", RESTAURANT_ID, {ITEM_ID: 2}),
-        "restaurant": SimpleNamespace(id=RESTAURANT_ID, delivery_fee=2.50, order_min_allowed_to_deliver=15),
-        "item": SimpleNamespace(
-            id=ITEM_ID, restaurant_id=RESTAURANT_ID, discounted_price=10.00, available=True, name="Cheese Pizza",
-        ),
-    }
+from app.schemas.cart import CartStoredLine
+from app.services.checkout_service import InvalidCheckout, OrderSaveFailed
+from app.services.menu_item_read_service import MenuItemNotFoundError, MenuItemUnavailableError, RestaurantNotFoundError
+from app.tests.order_flow_fixtures import order_flow
 
 
-@pytest.fixture
-def service(dependencies):
-    def calculate_totals(items, fee):
-        subtotal = sum((price * quantity for price, quantity in items), Decimal("0"))
-        return subtotal, subtotal + fee
-
-    return CheckoutService(
-        get_customer=lambda email: dependencies["customer"],
-        get_cart=lambda email: dependencies["cart"],
-        get_restaurant=lambda restaurant_id: dependencies["restaurant"],
-        get_orderable_item=lambda restaurant_id, item_id: dependencies["item"],
-        calculate_totals=calculate_totals,
-    )
-
-
-def test_checkout_uses_current_price_and_shared_totals(service, dependencies):
-    first = service.validate_checkout(EMAIL, "cart-1")
-    dependencies["item"].discounted_price = 12.75
-    second = service.validate_checkout(EMAIL, "cart-1")
-
-    assert first.items[0].unit_price == 10.00
-    assert first.total == Decimal("22.50")
-    assert second.items[0].unit_price == 12.75
-    assert second.items[0].quantity == 2
-    assert second.total == Decimal("28.00")
+def test_checkout_recalculates_current_price_and_keeps_the_snapshot(order_flow):
+    flow = order_flow
+    records = flow["menu_records"]
+    records[0]["original_price"] = 20
+    records[0]["discount_fraction"] = 0
+    flow["paths"]["menu_items"].write_text(json.dumps(records))
+    preview = flow["service"].preview(flow["customer"])
+    assert preview["total_price"] == Decimal("47.79")  # 40 + 12% tax + 2.99 delivery.
+    order = flow["service"].create_order(flow["customer"])
+    records[0]["name"] = "Changed menu name"
+    records[0]["original_price"] = 90
+    flow["paths"]["menu_items"].write_text(json.dumps(records))
+    stored = flow["orders"].get_by_id(order.order_id)
+    assert stored["items"][0]["unit_price"] == 20
+    assert stored["items"][0]["name"] == "Margherita Pizza"
 
 
-@pytest.mark.parametrize(("key", "replacement", "message"), [
-    ("customer", None, "active customer"),
-    ("customer", CheckoutCustomer("customer-1", False), "active customer"),
-    ("cart", None, "Active cart"),
-    ("cart", CheckoutCart("cart-1", "another-customer", RESTAURANT_ID, {ITEM_ID: 2}), "Active cart"),
-    ("cart", CheckoutCart("cart-1", "customer-1", RESTAURANT_ID, {}), "empty"),
-    ("cart", CheckoutCart("cart-1", "customer-1", RESTAURANT_ID, {ITEM_ID: 0}), "positive integers"),
-    ("cart", CheckoutCart("cart-1", "customer-1", RESTAURANT_ID, {ITEM_ID: True}), "positive integers"),
-    ("restaurant", None, "restaurant not found"),
-    ("item", None, "item not found"),
+@pytest.mark.parametrize(("case", "exception"), [
+    ("inactive", InvalidCheckout), ("empty", InvalidCheckout), ("missing_cart", InvalidCheckout),
+    ("missing_restaurant", InvalidCheckout), ("missing_item", MenuItemNotFoundError),
+    ("wrong_restaurant", MenuItemNotFoundError), ("unavailable", MenuItemUnavailableError),
+    ("quantity", InvalidCheckout), ("minimum", InvalidCheckout),
 ])
-def test_checkout_rejects_invalid_dependencies(service, dependencies, key, replacement, message):
-    dependencies[key] = replacement
+def test_invalid_checkout_keeps_the_cart_and_saves_no_order(order_flow, case, exception):
+    f = order_flow
+    cart = f["cart"]
+    if case == "inactive":
+        f["customer"].active = False
+    elif case == "empty":
+        cart.items = []
+        f["carts"].save(cart)
+    elif case == "missing_cart":
+        cart.status = "closed"
+        f["carts"].save(cart)
+    elif case == "missing_restaurant":
+        f["paths"]["restaurants"].write_text("[]")
+    elif case == "missing_item":
+        f["paths"]["menu_items"].write_text("[]")
+    elif case == "wrong_restaurant":
+        records = f["menu_records"]
+        records[0]["restaurant_id"] = records[1]["restaurant_id"]
+        f["paths"]["menu_items"].write_text(json.dumps(records))
+    elif case == "unavailable":
+        records = f["menu_records"]
+        records[0]["available"] = False
+        f["paths"]["menu_items"].write_text(json.dumps(records))
+    elif case == "quantity":
+        cart.items[0].quantity = 0
+        # Deliberately corrupt the in-memory cart to test service validation.
+        f["service"].cart_repository.get_active = lambda email: cart
+    elif case == "minimum":
+        records = json.loads(f["paths"]["restaurants"].read_text())
+        records[0]["order_min_allowed_to_deliver"] = 100
+        f["paths"]["restaurants"].write_text(json.dumps(records))
+    before = f["paths"]["carts"].read_bytes()
+    with pytest.raises(exception):
+        f["service"].create_order(f["customer"])
+    assert f["paths"]["carts"].read_bytes() == before
+    assert f["orders"].load_orders() == []
 
-    with pytest.raises(InvalidCheckout, match=message):
-        service.validate_checkout(EMAIL, "cart-1")
+
+def test_failed_order_write_preserves_cart_and_existing_order_file(order_flow, monkeypatch):
+    f = order_flow
+    before = f["paths"]["carts"].read_bytes()
+
+    def fail(records):
+        raise OSError("Disk full")
+
+    monkeypatch.setattr(f["service"].order_repository, "save_orders", fail)
+    with pytest.raises(OrderSaveFailed):
+        f["service"].create_order(f["customer"])
+    assert f["paths"]["carts"].read_bytes() == before
+    assert f["orders"].load_orders() == []
 
 
-def test_checkout_rejects_item_from_another_restaurant(service, dependencies):
-    dependencies["item"].restaurant_id = "rest-fffffffffffffff"
-    with pytest.raises(InvalidCheckout, match="item not found"):
-        service.validate_checkout(EMAIL, "cart-1")
+def test_concurrent_checkout_saves_one_order_for_the_cart(order_flow):
+    from concurrent.futures import ThreadPoolExecutor
+
+    f = order_flow
+
+    def checkout():
+        try:
+            return f["service"].create_order(f["customer"])
+        except InvalidCheckout:
+            return None
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        orders = list(pool.map(lambda _: checkout(), range(2)))
+
+    assert sum(order is not None for order in orders) == 1
+    assert len(f["orders"].load_orders()) == 1
 
 
-def test_checkout_rechecks_availability(service, dependencies):
-    service.validate_checkout(EMAIL, "cart-1")
-    dependencies["item"].available = False
-    with pytest.raises(InvalidCheckout, match="unavailable"):
-        service.validate_checkout(EMAIL, "cart-1")
-
-
-def test_delivery_minimum_excludes_the_fee(service, dependencies):
-    dependencies["restaurant"].order_min_allowed_to_deliver = 22
-    with pytest.raises(InvalidCheckout, match="delivery minimum"):
-        service.validate_checkout(EMAIL, "cart-1")
+def test_checkout_uses_the_shared_half_up_rounding(order_flow):
+    f = order_flow
+    records = f["menu_records"]
+    records[0]["original_price"] = 2.25
+    records[0]["discount_fraction"] = 0.5
+    f["paths"]["menu_items"].write_text(json.dumps(records))
+    restaurants = json.loads(f["paths"]["restaurants"].read_text())
+    restaurants[0]["order_min_allowed_to_deliver"] = 0
+    f["paths"]["restaurants"].write_text(json.dumps(restaurants))
+    preview = f["service"].preview(f["customer"])
+    assert preview["items"][0].unit_price == 1.13
+    assert preview["total_price"] == Decimal("5.52")

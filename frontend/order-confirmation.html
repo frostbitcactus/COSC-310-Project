@@ -23,8 +23,9 @@
         </section>
     </main>
     <script type="module">
+        import {apiRequest} from "./js/api.js";
         import {loadOrderConfirmation} from "./js/order-confirmation.js";
-        loadOrderConfirmation(document, window.location.search);
+        loadOrderConfirmation(document, window.location.search, apiRequest);
     </script>
 </body>
 </html>

@@ -293,3 +293,12 @@
 - **Checks:** 232 passed, 1 warning in 1.67s
 - **PR:** #204 https://github.com/frostbitcactus/COSC-310-Project/pull/204
 
+
+## M2 - David's checkout and order integration, issues 175–179 and 181–183
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** Order snapshot and checkout services, order routes, order persistence fixes, checkout/confirmation/history pages and their tests.
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** Codex wrote the initial implementation, adapted it to the available team interfaces, and wrote and ran the automated tests. The work includes local integration of teammate branches.
+- **Checks:** Tests cover real registration/login, current menu validation, shared totals, snapshot persistence, ownership, deactivated accounts, save failures, cart-close failures and frontend rendering and requests. Final results and current integration limits are recorded in docs/checkout-design.md.

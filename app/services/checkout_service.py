@@ -1,87 +1,113 @@
-from collections.abc import Callable
-from dataclasses import dataclass
+from datetime import datetime, timezone
 from decimal import Decimal
+from threading import Lock
+from uuid import uuid4
 
-from app.schemas.menu_item import MenuItemReading
-from app.schemas.order_item import OrderItem
-from app.schemas.restaurant import RestaurantReading
-from app.services.order_snapshot import CalculateTotals, snapshot_order
+from app.repositories.cart_repository import CartRepository
+from app.repositories.order_repository import OrderRepository
+from app.repositories.restaurant_repository import RestaurantRepository
+from app.schemas.order import Order
+from app.schemas.users import UserReading
+from app.services.menu_item_read_service import MenuItemReadService
+from app.services.order_snapshot import snapshot_order
 
 
 class InvalidCheckout(ValueError):
     pass
 
 
-@dataclass(frozen=True)
-class CheckoutCustomer:
-    customer_id: str
-    active: bool
+class OrderSaveFailed(Exception):
+    pass
 
 
-@dataclass(frozen=True)
-class CheckoutCart:
-    cart_id: str
-    customer_id: str
-    restaurant_id: str
-    quantities: dict[str, int]
-
-
-@dataclass(frozen=True)
-class ValidatedCheckout:
-    cart_id: str
-    customer_id: str
-    restaurant_id: str
-    items: list[OrderItem]
-    total: Decimal
+class CartCloseFailed(Exception):
+    def __init__(self, order_id: str):
+        self.order_id = order_id
+        super().__init__("The order was saved, but the cart could not be closed")
 
 
 class CheckoutService:
+    # Serializes checkout requests handled by this server process.
+    _checkout_lock = Lock()
+
     def __init__(
         self,
-        get_customer: Callable[[str], CheckoutCustomer | None],
-        get_cart: Callable[[str], CheckoutCart | None],
-        get_restaurant: Callable[[str], RestaurantReading | None],
-        get_orderable_item: Callable[[str, str], MenuItemReading | None],
-        calculate_totals: CalculateTotals,
+        cart_repository: CartRepository,
+        order_repository: OrderRepository,
+        restaurant_repository: RestaurantRepository,
+        menu_service: MenuItemReadService,
     ):
-        self.get_customer = get_customer
-        self.get_cart = get_cart
-        self.get_restaurant = get_restaurant
-        self.get_orderable_item = get_orderable_item
-        self.calculate_totals = calculate_totals
+        self.cart_repository = cart_repository
+        self.order_repository = order_repository
+        self.restaurant_repository = restaurant_repository
+        self.menu_service = menu_service
 
-    def validate_checkout(self, customer_email: str, cart_id: str) -> ValidatedCheckout:
-        customer = self.get_customer(customer_email)
-        if customer is None or not customer.active:
+    def preview(self, customer: UserReading) -> dict:
+        if not customer.active or customer.role != "customer":
             raise InvalidCheckout("An active customer is required")
-
-        cart = self.get_cart(customer_email)
-        if cart is None or cart.cart_id != cart_id or cart.customer_id != customer.customer_id:
-            raise InvalidCheckout("Active cart not found for this customer")
-        if not cart.quantities:
+        # The team uses the account email as the cart and order customer_id.
+        cart = self.cart_repository.get_active(str(customer.email).lower())
+        if cart is None or cart.status != "active":
+            raise InvalidCheckout("Active cart not found")
+        if not cart.items:
             raise InvalidCheckout("Cart is empty")
 
-        restaurant = self.get_restaurant(cart.restaurant_id)
-        if restaurant is None or restaurant.id != cart.restaurant_id:
+        restaurant = self.restaurant_repository.get_by_id(cart.restaurant_id)
+        if restaurant is None:
             raise InvalidCheckout("Cart restaurant not found")
 
         current_items = []
-        for item_id, quantity in cart.quantities.items():
-            if type(quantity) is not int or quantity <= 0:
-                raise InvalidCheckout("Cart quantities must be positive integers")
+        item_ids = set()
+        for line in cart.items:
+            if type(line.quantity) is not int or not 1 <= line.quantity <= 50:
+                raise InvalidCheckout("Quantity must be between 1 and 50")
+            if line.menu_item_id in item_ids:
+                raise InvalidCheckout("Cart contains duplicate item records")
+            item_ids.add(line.menu_item_id)
+            item = self.menu_service.get_orderable_menu_item(restaurant.id, line.menu_item_id)
+            current_items.append((item, line.quantity))
 
-            item = self.get_orderable_item(restaurant.id, item_id)
-            if item is None or item.id != item_id or item.restaurant_id != restaurant.id:
-                raise InvalidCheckout("Menu item not found for this restaurant")
-            if not item.available:
-                raise InvalidCheckout("Menu item is unavailable")
-
-            current_items.append((item, quantity))
-
-        snapshot = snapshot_order(
-            current_items, Decimal(str(restaurant.delivery_fee)), self.calculate_totals,
-        )
+        snapshot = snapshot_order(current_items, Decimal(str(restaurant.delivery_fee)))
         if snapshot.subtotal < Decimal(str(restaurant.order_min_allowed_to_deliver)):
-            raise InvalidCheckout("Cart subtotal is below the delivery minimum")
+            raise InvalidCheckout("Food subtotal is below the delivery minimum")
 
-        return ValidatedCheckout(cart.cart_id, customer.customer_id, restaurant.id, snapshot.items, snapshot.total)
+        return {
+            "cart_id": cart.id,
+            "customer_id": str(customer.email).lower(),
+            "restaurant_id": restaurant.id,
+            "items": snapshot.items,
+            "subtotal": snapshot.subtotal,
+            "total_price": snapshot.total,
+        }
+
+    def create_order(self, customer: UserReading) -> Order:
+        with self._checkout_lock:
+            preview = self.preview(customer)
+            order = Order(
+                order_id="order-" + uuid4().hex[:15],
+                customer_id=preview["customer_id"],
+                restaurant_id=preview["restaurant_id"],
+                creation_time=datetime.now(timezone.utc),
+                total_price=float(preview["total_price"]),
+                items=preview["items"],
+            )
+            previous = self.order_repository.load_orders()
+            if any(record.get("cart_id") == preview["cart_id"] for record in previous):
+                raise InvalidCheckout("This cart already has a saved order")
+
+            record = order.model_dump(mode="json")
+            record["cart_id"] = preview["cart_id"]
+            try:
+                self.order_repository.save_orders([record])
+            except (OSError, ValueError, TypeError) as error:
+                raise OrderSaveFailed("Order could not be saved. Your cart was kept.") from error
+
+            try:
+                cart = self.cart_repository.get_active(preview["customer_id"])
+                if cart is None or cart.id != preview["cart_id"]:
+                    raise CartCloseFailed(order.order_id)
+                cart.status = "closed"
+                self.cart_repository.save(cart)
+            except (OSError, ValueError) as error:
+                raise CartCloseFailed(order.order_id) from error
+            return order

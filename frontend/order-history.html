@@ -14,8 +14,9 @@
         <ul id="orders" hidden></ul>
     </main>
     <script type="module">
+        import {apiRequest} from "./js/api.js";
         import {loadOrderHistory} from "./js/order-history.js";
-        loadOrderHistory(document);
+        loadOrderHistory(document, apiRequest);
     </script>
 </body>
 </html>

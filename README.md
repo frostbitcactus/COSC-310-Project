@@ -134,3 +134,20 @@ GitHub Actions runs the Python suite on pull requests and pushes to main. The Ja
 - `data/` contains representative JSON records and image assets.
 - `docs/` contains provenance, changelog, and validation notes.
 - `scrum/` contains team agreements, contracts, and project records.
+
+## Checkout and orders
+
+After signing in as a customer, open /app/checkout.html to preview and place an
+order from your active cart. /app/order-history.html lists your saved orders and
+links to /app/order-confirmation.html?order_id=ORDER_ID.
+
+- GET /checkout checks the cart and returns the current total.
+- POST /checkout saves an order using current menu prices, then closes the cart.
+- GET /orders lists your orders.
+- GET /orders/{order_id} retrieves one saved order.
+
+ORDERS_DATA_PATH and CARTS_DATA_PATH select isolated order and cart JSON files.
+Checkout uses the shared cart calculation, including 12% tax on food and the
+restaurant delivery fee. The saved order retains its purchased item details.
+
+The current checkout/cart-page integration limits are in docs/checkout-design.md.

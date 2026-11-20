@@ -36,3 +36,9 @@ def get_orders_path() -> Path:
     if configured_path:
         return Path(configured_path).expanduser().resolve()
     return PROJECT_ROOT / "data" / "orders.json"
+
+def get_carts_path() -> Path:
+    configured_path = os.getenv("CARTS_DATA_PATH")
+    if configured_path:
+        return Path(configured_path).expanduser().resolve()
+    return PROJECT_ROOT / "data" / "carts.json"

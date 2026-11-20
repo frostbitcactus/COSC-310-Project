@@ -11,18 +11,14 @@ def test_snapshot_keeps_the_purchase_details_after_menu_changes():
         name="Cheese Pizza",
         menu_category="Pizza",
         original_price=15.0,
+        discount_fraction=0.2,
         discounted_price=12.0,
         is_discounted=True,
         description="Cheese and tomato",
         picture_path="pizza.png",
     )
 
-    def calculate_totals(items, fee):
-        assert items == [(Decimal("12.00"), 2)]
-        assert fee == Decimal("2.50")
-        return Decimal("24.00"), Decimal("26.50")
-
-    snapshot = snapshot_order([(menu_item, 2)], Decimal("2.50"), calculate_totals)
+    snapshot = snapshot_order([(menu_item, 2)], Decimal("2.50"))
     menu_item.name = "New Cheese Pizza"
     menu_item.discounted_price = 14.0
 
@@ -32,4 +28,4 @@ def test_snapshot_keeps_the_purchase_details_after_menu_changes():
         "quantity": 2,
         "unit_price": 12.0,
     }
-    assert snapshot.total == Decimal("26.50")
+    assert snapshot.total == Decimal("29.38")
