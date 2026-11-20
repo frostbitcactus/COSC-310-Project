@@ -250,3 +250,49 @@
 - **Use:** AI helped separate pricing arithmetic from persistence, build authoritative cart response lines, and test rounding, tax, delivery, empty, unavailable, and missing items.
 - **Scope:** Return cart lines and totals from the backend using effective prices and restaurant delivery fees.
 - **Checks:** 6 focused pricing and cart response tests passed. Full suite: 233 passed, 1 existing dependency warning.
+## M2 - Issue 161
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/schemas/cart.py`, `app/repositories/cart_repository.py`, `app/tests/test_cart_repository.py`
+- **Label:** AI-Assisted
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** AI helped me understand how to structure the persistent cart repository, how one active cart per customer should work, and how to test persistence using temporary files. I reviewed the repository behaviour and verified the implementation through repository tests and the full test suite.
+- **Checks:** 5 cart repository tests passed. Full suite: 232 passed.
+
+## M2 - Issue 162
+
+- **Student:** Kamso Dozie
+- **Files:** `app/services/cart_service.py`, `app/tests/test_cart_service.py`
+- **Label:** AI-Assisted
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** AI helped explain how to separate cart add business rules from persistence and how to use test doubles for the unfinished customer and orderable-item interfaces. I reviewed the implementation and verified the repeated-add, quantity, restaurant, item, and active-customer behaviour through service tests.
+- **Checks:** 18 targeted cart repository/service tests passed. Full suite: 245 passed, 1 existing dependency warning.
+## P3 follow-up â€” #161
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Kept close-after-order alongside atomic file replacement and strict stored quantities.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #162
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Serialized the full add operation across repository instances; retained email identity and checkout lifecycle.
+- **Checks:** See the current PR description for commands and measured results.
+
+## M2 - Issue #163
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/routes/cart_router.py`, `app/main.py`, `app/core/config.py`, `app/schemas/cart.py`, `app/repositories/cart_repository.py`, `app/services/cart_service.py`, `app/tests/test_cart_router.py`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped explain FastAPI router structure, authenticated request headers, repository integration, response models, and endpoint test setup.
+- **Scope:** Add cart retrieval and add-item endpoints with anonymous request rejection and orderable-item validation.
+- **Checks:** 4 focused cart endpoint tests passed. Full suite: 231 passed, 1 existing dependency warning.
+
+## P3 follow-up — #163
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Uses P1 email-based bearer authentication; rejects spoofed headers and coerced quantities before storage changes.
+- **Checks:** See the current PR description for commands and measured results.

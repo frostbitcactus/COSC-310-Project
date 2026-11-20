@@ -1,0 +1,62 @@
+[
+    {
+        "email": "liam.vance.kelowna@gmail.com",
+        "full_name": "Liam Vance",
+        "phone_number": "250-555-0148",
+        "address": "1420 Lakeshore Rd, Kelowna, BC V1W 3G4",
+        "active": true,
+        "role": "customer",
+        "restaurant_id": null,
+        "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$bHW4aqTCwapOr7hXotKtHA$By9Qo5bRw21JUh+I9ho2O47ROM7F8esF+7mLSJ2m0GQ"
+    },
+    {
+        "email": "chloe.macleod.yyc@gmail.com",
+        "full_name": "Chloe MacLeod",
+        "phone_number": "403-555-0192",
+        "address": "815 17th Ave SW, Calgary, AB T2T 0A1",
+        "active": true,
+        "role": "customer",
+        "restaurant_id": null,
+        "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$01KF7oTNoP0RR6n4Cek8lQ$nrEX1iwD+Ktpzmd8u8YsQbR4Q+LKuhvouDBU+lbTa4s"
+    },
+    {
+        "email": "marcus.chen.vic@gmail.com",
+        "full_name": "Marcus Chen",
+        "phone_number": "778-555-0174",
+        "address": "642 Gorge Rd E, Victoria, BC V8T 2W6",
+        "active": true,
+        "role": "customer",
+        "restaurant_id": null,
+        "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$oI6njVQz47TS+KJjkWcqtA$eNvPDKeT3wd9rAtwjCDE+d8phTIZoa6TPZ4L4Rk3I+Q"
+    },
+    {
+        "email": "noah.lindqvist.yeg@gmail.com",
+        "full_name": "Noah Lindqvist",
+        "phone_number": "780-555-0136",
+        "address": "10420 Jasper Ave NW, Edmonton, AB T5J 1Z3",
+        "active": true,
+        "role": "restaurant_manager",
+        "restaurant_id": "rest-69dccb8159c94eb",
+        "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$Pzl4H/Ihjb6p1h6hCMA2dQ$FZqvhrCSHxd+Y6U/17D4pFp2BJY64iqCg6rU12YhiGQ"
+    },
+    {
+        "email": "maya.deschamps.bc@gmail.com",
+        "full_name": "Maya Deschamps",
+        "phone_number": "236-555-0181",
+        "address": "345 Victoria St, Kamloops, BC V2C 2A3",
+        "active": true,
+        "role": "restaurant_manager",
+        "restaurant_id": "rest-12512ce6e8ed402",
+        "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$PoX2UgSEuakNsn4hr5mnSA$6hu6a0fRC/W8uREbKCF+kQXZpTDq7SQ+AQfTC8SA/kw"
+    },
+    {
+        "email": "pakd.admin@example.com",
+        "full_name": "PAKD Admin",
+        "phone_number": "250-555-0100",
+        "address": "3333 University Way, Kelowna, BC V1V 1V7",
+        "active": true,
+        "role": "admin",
+        "restaurant_id": null,
+        "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$Y4puvYxEzziZyEwXLP1Lzg$3rhyIimvYD2eukK4J5yI0EkpG5y5WrqqZoyUeLYMrOA"
+    }
+]

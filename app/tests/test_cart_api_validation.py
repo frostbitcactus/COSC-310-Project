@@ -1,0 +1,43 @@
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.repositories.cart_repository import CartRepository
+from app.tests.test_cart_router import configure_cart_data
+
+client = TestClient(app)
+EMAIL = "liam.vance.kelowna@gmail.com"
+ITEM = {"restaurant_id": "rest-69dccb8159c94eb", "menu_item_id": "menu-8bad2fa32f89415"}
+
+
+@pytest.mark.parametrize("quantity", [0, -1, 51, 1.5, True, "2", None])
+def test_invalid_add_keeps_stored_cart(monkeypatch, tmp_path, users_path, auth_headers, quantity):
+    configure_cart_data(monkeypatch, tmp_path)
+    headers = auth_headers(EMAIL)
+    assert client.post("/cart/items", json={**ITEM, "quantity": 2}, headers=headers).status_code == 201
+    path = tmp_path / "carts.json"
+    before = path.read_bytes()
+    response = client.post("/cart/items", json={**ITEM, "quantity": quantity}, headers=headers)
+    assert response.status_code == 422
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize("headers", [{}, {"X-Customer-Email": EMAIL}, {"Authorization": "Bearer invalid"}])
+def test_cart_identity_cannot_be_supplied_by_client(monkeypatch, tmp_path, users_path, headers):
+    configure_cart_data(monkeypatch, tmp_path)
+    response = client.post("/cart/items", json=ITEM, headers=headers)
+    assert response.status_code == 401
+    assert not (tmp_path / "carts.json").exists()
+
+
+def test_inactive_customer_token_cannot_change_cart(monkeypatch, tmp_path, users_path, auth_headers):
+    configure_cart_data(monkeypatch, tmp_path)
+    headers = auth_headers(EMAIL)
+    records = json.loads(users_path.read_text())
+    records[0]["active"] = False
+    users_path.write_text(json.dumps(records), encoding="utf-8")
+    response = client.post("/cart/items", json=ITEM, headers=headers)
+    assert response.status_code == 401
+    assert CartRepository(tmp_path / "carts.json").get_active(EMAIL) is None
