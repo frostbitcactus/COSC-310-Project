@@ -1,3 +1,4 @@
+from app.services.menu_item_response import effective_menu_price
 from decimal import Decimal, ROUND_HALF_UP
 
 CENT = Decimal("0.01")
@@ -9,9 +10,7 @@ def money(value) -> Decimal:
 
 
 def effective_price(original_price, discount_fraction) -> Decimal:
-    price = Decimal(str(original_price))
-    discount = Decimal(str(discount_fraction))
-    return money(price * (Decimal("1") - discount))
+    return effective_menu_price(original_price, discount_fraction)
 
 
 def line_total(original_price, discount_fraction, quantity) -> Decimal:

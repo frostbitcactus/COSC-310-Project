@@ -317,3 +317,10 @@
 - **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
 - **Use:** Assisted with auditing, implementation fixes and test coverage. Reused P4-compatible pricing interfaces and added a real endpoint test for changed prices, rounding and availability.
 - **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #166
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Fixed incompatible subtotal inputs and reused the existing shared menu response module for Decimal currency rounding.
+- **Checks:** See the current PR description for commands and measured results.

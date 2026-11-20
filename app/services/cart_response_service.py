@@ -10,6 +10,7 @@ from app.services.cart_pricing import (
 
 
 class CartResponseService:
+
     def __init__(self, menu_item_reader, restaurant_reader):
         self.menu_item_reader = menu_item_reader
         self.restaurant_reader = restaurant_reader
@@ -17,24 +18,12 @@ class CartResponseService:
     def build(self, cart: CartStored) -> CartResponse:
         response_lines = []
         total_lines = []
-
         for stored_line in cart.items:
-            item = self.menu_item_reader.get_by_id(
-                stored_line.menu_item_id,
-                cart.restaurant_id,
-            )
+            item = self.menu_item_reader.get_by_id(stored_line.menu_item_id, cart.restaurant_id)
             if item is None:
                 continue
-
-            effective = effective_price(
-                item.original_price,
-                item.discount_fraction,
-            )
-            line = line_total(
-                item.original_price,
-                item.discount_fraction,
-                stored_line.quantity,
-            )
+            effective = effective_price(item.original_price, item.discount_fraction)
+            line = line_total(item.original_price, item.discount_fraction, stored_line.quantity)
             response_lines.append(
                 CartResponseLine(
                     item_id=item.id,
@@ -45,17 +34,20 @@ class CartResponseService:
                     available=item.available,
                 )
             )
-            total_lines.append({"line_total": line})
-
+            total_lines.append(
+                {
+                    "original_price": item.original_price,
+                    "discount_fraction": item.discount_fraction,
+                    "quantity": stored_line.quantity,
+                }
+            )
         subtotal = calculate_subtotal(total_lines)
         tax = calculate_tax(subtotal)
         delivery_fee = money("0")
-
         if cart.restaurant_id:
             restaurant = self.restaurant_reader.get_by_id(cart.restaurant_id)
             if restaurant is not None:
                 delivery_fee = money(restaurant.delivery_fee)
-
         total = calculate_total(subtotal, delivery_fee)
         return CartResponse(
             cart_id=cart.id,
