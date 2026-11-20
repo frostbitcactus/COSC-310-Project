@@ -33,7 +33,11 @@ def get_access_token_minutes() -> int:
     return int(os.getenv("AUTH_TOKEN_MINUTES", "60"))
 
 def get_cart_path() -> Path:
-    configured_path = os.getenv("CART_DATA_PATH")
+    configured_path = os.getenv("CART_DATA_PATH") or os.getenv("CARTS_DATA_PATH")
     if configured_path:
         return Path(configured_path).expanduser().resolve()
     return PROJECT_ROOT / "data" / "carts.json"
+
+
+def get_carts_path() -> Path:
+    return get_cart_path()
