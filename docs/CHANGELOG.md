@@ -23,7 +23,7 @@ Example entry:
 
 ### Changed
 - repository: Preserve stable cart IDs, atomic writes and one active cart per customer. (#125, #161, @xokado)
-- service: Validate cart additions and preserve closed-cart retrieval semantics. (#125, #162, @xokado)
+- service: Preserve active-cart retrieval and close-after-order operations. (#125, @xokado)
 
 ## [M1] - 2026-10-16
 
