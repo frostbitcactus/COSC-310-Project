@@ -1,8 +1,6 @@
 import json
-
 import pytest
 from fastapi.testclient import TestClient
-
 from app.main import app
 from app.repositories.cart_repository import CartRepository
 from app.tests.test_cart_router import configure_cart_data
@@ -75,3 +73,17 @@ def test_second_customer_cannot_edit_owner_cart(monkeypatch, tmp_path, users_pat
     ]
     assert [response.status_code for response in responses] == [404, 404, 404]
     assert path.read_bytes() == before
+
+
+def test_cart_and_checkout_resolve_the_same_storage(monkeypatch, tmp_path):
+    from app.core.config import get_cart_path, get_carts_path
+
+    path = tmp_path / "shared-carts.json"
+    monkeypatch.delenv("CART_DATA_PATH", raising=False)
+    monkeypatch.setenv("CARTS_DATA_PATH", str(path))
+    assert get_cart_path() == path.resolve()
+    assert get_carts_path() == get_cart_path()
+    other = tmp_path / "singular-carts.json"
+    monkeypatch.setenv("CART_DATA_PATH", str(other))
+    assert get_cart_path() == other.resolve()
+    assert get_carts_path() == get_cart_path()
