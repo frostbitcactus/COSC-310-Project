@@ -349,3 +349,10 @@
 - **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
 - **Use:** Assisted with auditing, implementation fixes and test coverage. Uses P1 session helpers and bearer requests instead of a client email header. Repeated menu adds remain enabled.
 - **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #164
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Replaced sample-object assertions with six tests that execute actual API helpers and menu/detail controls; 54 Node tests and 379 Python tests passed.
+- **Checks:** See the current PR description for commands and measured results.
