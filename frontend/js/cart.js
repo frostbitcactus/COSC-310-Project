@@ -50,10 +50,12 @@ export function renderCart(document, cart) {
 }
 
 
-async function loadCart() {
+export async function loadCart(document = globalThis.document, readCart = getCart) {
     const status = document.getElementById("cart-status");
+    status.textContent = "Loading cart...";
+    document.getElementById("cart-content").hidden = true;
     try {
-        renderCart(document, await getCart());
+        renderCart(document, await readCart());
     } catch (error) {
         status.textContent = error.message;
         console.error(error);
