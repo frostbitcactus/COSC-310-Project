@@ -1,36 +1,32 @@
-from decimal import Decimal, ROUND_HALF_UP
 
-CENT = Decimal("0.01")
-TAX_RATE = Decimal("0.12")
+TAX_RATE = 0.12
 
 
-def money(value) -> Decimal:
-    return Decimal(str(value)).quantize(CENT, rounding=ROUND_HALF_UP)
+def money(value) -> float:
+    return round(float(value), 2)
 
 
-def effective_price(original_price, discount_fraction) -> Decimal:
-    price = Decimal(str(original_price))
-    discount = Decimal(str(discount_fraction))
-    return money(price * (Decimal("1") - discount))
+def effective_price(original_price, discount_fraction) -> float:
+    return round(float(original_price) * (1 - float(discount_fraction)), 2)
 
 
-def line_total(original_price, discount_fraction, quantity) -> Decimal:
+def line_total(original_price, discount_fraction, quantity) -> float:
     price = effective_price(original_price, discount_fraction)
     return money(price * quantity)
 
 
-def calculate_subtotal(items) -> Decimal:
-    total = Decimal("0.00")
+def calculate_subtotal(items) -> float:
+    total = 0.0
     for item in items:
         total += line_total(item["original_price"], item["discount_fraction"], item["quantity"])
     return money(total)
 
 
-def calculate_tax(subtotal) -> Decimal:
-    return money(Decimal(str(subtotal)) * TAX_RATE)
+def calculate_tax(subtotal) -> float:
+    return money(float(subtotal) * TAX_RATE)
 
 
-def calculate_total(subtotal, delivery_fee) -> Decimal:
+def calculate_total(subtotal, delivery_fee) -> float:
     subtotal = money(subtotal)
     delivery_fee = money(delivery_fee)
     tax = calculate_tax(subtotal)

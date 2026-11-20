@@ -241,17 +241,15 @@
 - **Scope:** Documented our sprint planning, team progress, blockers, dependencies, PR reviews, and retrospective using the information I collected.
 - **Checks:** Reviewed the report against our Discord conversations to make sure the information was accurate and relevant. The report was prepared for teammate review.
 
+
 ## M2 - Issue #126
 
 - **Student:** Kamso Dozie (@xokado)
-- **Files:** `app/services/cart_pricing.py`, `app/tests/test_cart_pricing.py`, `docs/p3-pricing-improvement.md`
-- **Label:** AI-Assisted
+- **Files:** `app/services/cart_pricing.py`, `app/tests/test_cart_pricing.py`, `docs/Cart-Rules.md`
+- **Label:** AI-ASSISTED
 - **Tool:** ChatGPT (OpenAI)
-- **Use:** AI helped me understand how to separate cart pricing logic from persistence, how to use `Decimal` for monetary calculations, and how to structure the reusable pricing functions and tests. I reviewed the implementation, made sure it followed our agreed 12% tax and pricing rules, and verified the calculations and behaviour through testing.
-- **Checks:** 8 cart pricing tests passed. Full suite: 235 passed, 1 dependency warning.
-## P3 follow-up — #126
+- **Use:** ChatGPT helped review and revise the pricing implementation to match our team's float-based money and rounding rules, and generated updated pricing tests.
+- **Scope:** Effective item prices, discounts, quantities, subtotal, tax, delivery fees, and total calculations.
+- **Checks:** [Add actual pytest results after testing.]
 
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Kept calculate_subtotal(item dictionaries) and calculate_total(subtotal, delivery_fee), as used by P4.
-- **Checks:** See the current PR description for commands and measured results.
+
