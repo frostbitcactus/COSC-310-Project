@@ -4,7 +4,6 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 
-
 client = TestClient(app)
 RESTAURANT_ID = "rest-69dccb8159c94eb"
 ITEM_ID = "menu-8bad2fa32f89415"
@@ -14,30 +13,44 @@ def setup_cart_files(monkeypatch, tmp_path):
     cart_path = tmp_path / "carts.json"
     menu_path = tmp_path / "menu_items.json"
     restaurant_path = tmp_path / "restaurants.json"
-    menu_path.write_text(json.dumps([{
-        "id": ITEM_ID,
-        "restaurant_id": RESTAURANT_ID,
-        "name": "Margherita Pizza",
-        "menu_category": "Pizza",
-        "original_price": 18.5,
-        "description": "Pizza",
-        "discount_fraction": 0.0,
-        "picture_path": "images/placeholder.png",
-        "available": True,
-    }]), encoding="utf-8")
-    restaurant_path.write_text(json.dumps([{
-        "id": RESTAURANT_ID,
-        "name": "Mama Rosa",
-        "cuisine": "Italian",
-        "rating": 4.5,
-        "review_count": 10,
-        "delivery_time_min": 20,
-        "delivery_time_max": 30,
-        "delivery_fee": 3,
-        "order_min_allowed_to_deliver": 15,
-        "address": "123 Main St",
-        "menu_categories": ["Pizza"],
-    }]), encoding="utf-8")
+    menu_path.write_text(
+        json.dumps(
+            [
+                {
+                    "id": ITEM_ID,
+                    "restaurant_id": RESTAURANT_ID,
+                    "name": "Margherita Pizza",
+                    "menu_category": "Pizza",
+                    "original_price": 18.5,
+                    "description": "Pizza",
+                    "discount_fraction": 0.0,
+                    "picture_path": "images/placeholder.png",
+                    "available": True,
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+    restaurant_path.write_text(
+        json.dumps(
+            [
+                {
+                    "id": RESTAURANT_ID,
+                    "name": "Mama Rosa",
+                    "cuisine": "Italian",
+                    "rating": 4.5,
+                    "review_count": 10,
+                    "delivery_time_min": 20,
+                    "delivery_time_max": 30,
+                    "delivery_fee": 3,
+                    "order_min_allowed_to_deliver": 15,
+                    "address": "123 Main St",
+                    "menu_categories": ["Pizza"],
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
     monkeypatch.setenv("CART_DATA_PATH", str(cart_path))
     monkeypatch.setenv("MENU_ITEMS_DATA_PATH", str(menu_path))
     monkeypatch.setenv("RESTAURANTS_DATA_PATH", str(restaurant_path))

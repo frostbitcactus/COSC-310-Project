@@ -1,18 +1,17 @@
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, StringConstraints, model_validator
 
 from app.schemas.restaurant import RESTAURANT_ID_PATTERN
 
-USER_ID_PATTERN = "^user-[0-9a-f]{15}$"
 PHONE_NUMBER_PATTERN = r"^\d{3}-\d{3}-\d{4}$"
 
 UserRole = Literal["customer", "restaurant_manager", "admin"]
 UserEmail = Annotated[EmailStr, AfterValidator(str.lower)]
+NonBlankText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
 
 class UserReading(BaseModel):
-    id: str = Field(pattern=USER_ID_PATTERN)
     email: UserEmail
     full_name: str = Field(min_length=1)
     phone_number: str = Field(pattern=PHONE_NUMBER_PATTERN)
@@ -33,6 +32,16 @@ class StoredUser(UserReading):
 
     def to_reading(self) -> UserReading:
         return UserReading(**self.model_dump(exclude={"password_hash"}))
+
+
+class UserRegistration(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: UserEmail
+    full_name: NonBlankText
+    phone_number: str = Field(pattern=PHONE_NUMBER_PATTERN)
+    address: NonBlankText
+    password: str = Field(min_length=8, max_length=128)
 
 
 class LoginRequest(BaseModel):

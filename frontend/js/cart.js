@@ -46,7 +46,7 @@ export function renderCart(
             updateButton.textContent = "Update";
             updateButton.addEventListener("click", async () => {
                 const quantity = Number(quantityInput.value);
-                if (!Number.isInteger(quantity) || quantity < 0 || quantity > 50) {
+                if (quantityInput.value.trim() === "" || !Number.isInteger(quantity) || quantity < 0 || quantity > 50) {
                     status.textContent = "Choose a quantity from 0 to 50.";
                     return;
                 }
@@ -112,10 +112,12 @@ async function runCartAction(document, status, action, actions) {
 }
 
 
-async function loadCart() {
+export async function loadCart(document = globalThis.document, readCart = getCart) {
     const status = document.getElementById("cart-status");
+    status.textContent = "Loading cart...";
+    document.getElementById("cart-content").hidden = true;
     try {
-        renderCart(document, await getCart());
+        renderCart(document, await readCart());
     } catch (error) {
         status.textContent = error.message;
         console.error(error);
