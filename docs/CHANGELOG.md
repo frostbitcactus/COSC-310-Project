@@ -24,6 +24,8 @@ Example entry:
 ### Added
 - api: Expose authenticated cart retrieval and add-item endpoints. (#163, @xokado)
 - tests: Cover cart authentication, retrieval, repeated additions, and unknown items. (#163, @xokado)
+- frontend: Add the cart page with empty, unavailable, loading, error, and backend-total states. (#167, @xokado)
+- tests: Cover cart total rendering and unavailable/empty states. (#167, @xokado)
 
 ## [M1] - 2026-10-16
 
