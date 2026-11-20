@@ -489,3 +489,19 @@
 - **Tool:** OpenAI Codex
 - **Files:** `app/tests/order_workflow_test.py`
 - **Use:** AI wrote the full API workflow test.
+
+## M2 - Issue #178 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** frontend/tests/checkout.test.mjs
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
+
+## M2 - Order frontend
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `frontend/checkout.html`, `frontend/js/checkout.js`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the pages and JavaScript.
