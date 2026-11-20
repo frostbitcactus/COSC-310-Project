@@ -417,3 +417,19 @@
 - **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
 - **Use:** Assisted with auditing, implementation fixes and test coverage. Uses real P1 email login, real menu reads, cart edits and reopening file storage; retains earlier backend and frontend fixes.
 - **Checks:** See the current PR description for commands and measured results.
+
+## M1 - Menu item schema tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/tests/menu_item_schema_test.py`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
+
+## M2 - Order backend assistance
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/schemas/order.py`, `app/schemas/order_item.py`, `app/repositories/order_repository.py`, `app/core/config.py`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Use:** Helped with models, saving orders, paths and code explanations.
