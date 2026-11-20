@@ -87,6 +87,9 @@ def create_menu_item(data: MenuItemWriting,
     permission_service : RestaurantManagerPermissionService = _restaurant_manager_permission_service()
 
     try:
+        if not service._get_restaurant(restaurant_id):
+            raise HTTPException(status_code=404, detail="Restaurant not found")
+        
         permission_service.authorize_update_restaurant(current_manager, restaurant_id)
         return service.create_menu_item(restaurant_id, data)
 
@@ -107,8 +110,11 @@ def create_menu_item(data: MenuItemWriting,
 @router.patch("/restaurants/{restaurant_id}/menu/{item_id}", response_model=MenuItemReading,
               summary="Update a menu item",
               description="Change only supplied fields on an item belonging to the restaurant. Keep its ID and restaurant association. Reject explicit nulls and categories outside the restaurant's menu categories.",
-              responses={404: {"description": "Restaurant or item not found"},
-                         422: {"description": "Invalid update or category"}})
+              responses={
+                        401: {"description": "Authentication required"},
+                        403: {"description": "Restaurant Manager cannot update a restaurant they do not own"},
+                        404: {"description": "Restaurant or item not found"},
+                        422: {"description": "Invalid update or category"}})
 def update_menu_item(data: MenuItemUpdating,
                      restaurant_id: str = Path(description="ID of the restaurant that owns the item."),
                      item_id: str = Path(description="ID of the menu item to update."),
@@ -117,6 +123,9 @@ def update_menu_item(data: MenuItemUpdating,
     permission_service : RestaurantManagerPermissionService = _restaurant_manager_permission_service()
 
     try:
+        if not service._get_restaurant(restaurant_id):
+            raise HTTPException(status_code=404, detail="Restaurant not found")
+
         permission_service.authorize_update_restaurant(current_manager, restaurant_id)
         return service.update_menu_item(restaurant_id, item_id, data)
 
