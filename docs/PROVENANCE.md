@@ -324,3 +324,10 @@
 - **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
 - **Use:** Assisted with auditing, implementation fixes and test coverage. Fixed incompatible subtotal inputs and reused the existing shared menu response module for Decimal currency rounding.
 - **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #166
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Adjusted API tests to the authoritative cart response model.
+- **Checks:** See the current PR description for commands and measured results.

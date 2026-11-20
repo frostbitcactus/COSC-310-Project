@@ -66,7 +66,7 @@ def test_add_and_retrieve_cart(monkeypatch, tmp_path, users_path, auth_headers):
         headers=headers,
     )
     assert added.status_code == 201
-    assert added.json()["customer_email"] == "liam.vance.kelowna@gmail.com"
+    assert added.json()["cart_id"]
     retrieved = client.get("/cart", headers=headers)
     assert retrieved.status_code == 200
     assert retrieved.json()["items"][0]["quantity"] == 2
