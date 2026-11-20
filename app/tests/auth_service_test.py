@@ -1,4 +1,3 @@
-import re
 from datetime import datetime, timezone
 
 import jwt
@@ -6,7 +5,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.repositories.user_repository import UserRepository
-from app.schemas.users import USER_ID_PATTERN, LoginRequest, UserRegistration
+from app.schemas.users import LoginRequest, UserRegistration
 from app.services.auth_service import (
     TOKEN_ALGORITHM, AccountInactive, AuthenticationFailed, AuthService, EmailAlreadyRegistered,
     password_hasher,
@@ -136,8 +135,7 @@ def _registration(**overrides) -> UserRegistration:
 def test_registration_creates_an_active_customer_with_a_hashed_password(service, repository):
     created = service.register_customer(_registration())
 
-    stored = UserRepository(repository.path).get_by_id(created.id)
-    assert re.fullmatch(USER_ID_PATTERN, created.id)
+    stored = UserRepository(repository.path).get_by_email(created.email)
     assert created.email == "ava.singh@example.com"
     assert created.full_name == "Ava Singh"
     assert (created.role, created.active, created.restaurant_id) == ("customer", True, None)
@@ -153,11 +151,13 @@ def test_registered_customer_can_log_in(service):
     assert _login(service, "ava.singh@example.com", "Okanagan-Lake").user == created
 
 
-def test_each_registration_gets_a_new_id(service):
-    first = service.register_customer(_registration())
-    second = service.register_customer(_registration(email="other@example.com"))
+def test_a_deactivated_customers_email_cannot_be_registered_again(service, users_path):
+    before = users_path.read_text()
 
-    assert first.id != second.id
+    with pytest.raises(EmailAlreadyRegistered):
+        service.register_customer(_registration(email=INACTIVE_EMAIL))
+
+    assert users_path.read_text() == before
 
 
 def test_duplicate_registration_is_rejected_without_writing(service, users_path):
