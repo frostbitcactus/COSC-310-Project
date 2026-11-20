@@ -53,7 +53,7 @@ coordination before this integration can merge into main.
 
 ## Verification
 
-The integrated branch passed 433 Python tests with one existing TestClient
+The integrated branch passed 437 Python tests with one existing TestClient
 dependency warning, plus 85 JavaScript tests. The Python run used the requirements
 from Ammaar's authentication branch in an isolated environment. The tests include
 failed order serialization preserving an existing file, concurrent order saves,
@@ -78,3 +78,6 @@ Order total_price and item unit_price stay Decimal in Python. JSON storage and
 responses use decimal strings such as "32.00" so serialization keeps their exact
 value. CheckoutPreview uses the same format. The frontend formats these strings
 for display without calculating the amount charged.
+
+The workflow PR includes the checkout, confirmation and history branches so its
+page and API checks run together. Merge those feature PRs first when preparing main.
