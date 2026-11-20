@@ -250,3 +250,9 @@
 - **Use:** AI helped implement and test the minimal active-cart lookup and close-after-order operations.
 - **Scope:** Return an active cart for a customer and persist cart closure.
 - **Checks:** 4 targeted retrieval and close tests passed.
+## P3 follow-up — #125
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Preserved active-cart lookup and close_active(cart_id) for checkout.
+- **Checks:** See the current PR description for commands and measured results.

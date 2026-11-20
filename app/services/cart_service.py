@@ -1,8 +1,8 @@
 from app.repositories.cart_repository import CartRepository
 from app.schemas.cart import CartStored
 
-
 class CartService:
+
     def __init__(self, repository: CartRepository):
         self.repository = repository
 
