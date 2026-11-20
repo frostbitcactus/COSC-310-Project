@@ -240,3 +240,13 @@
 - **Use:** I gathered all the relevant information from our team's Discord messages and what I remembered from our weekly Saturday meetings. I used ChatGPT to help organize the information, draft the Scrum report, and improve its wording and formatting.
 - **Scope:** Documented our sprint planning, team progress, blockers, dependencies, PR reviews, and retrospective using the information I collected.
 - **Checks:** Reviewed the report against our Discord conversations to make sure the information was accurate and relevant. The report was prepared for teammate review.
+
+## M2 - Issue #166
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/schemas/cart.py`, `app/services/cart_pricing.py`, `app/services/cart_response_service.py`, `app/tests/test_cart_pricing.py`, `app/tests/test_cart_response_service.py`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped separate pricing arithmetic from persistence, build authoritative cart response lines, and test rounding, tax, delivery, empty, unavailable, and missing items.
+- **Scope:** Return cart lines and totals from the backend using effective prices and restaurant delivery fees.
+- **Checks:** 6 focused pricing and cart response tests passed. Full suite: 233 passed, 1 existing dependency warning.

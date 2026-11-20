@@ -19,6 +19,12 @@ Example entry:
 - repository: Add RestaurantRepository with JSON read support. (#3, @davidibie)
 ```
 
+## [M2] - 2026-11-20
+
+### Added
+- service: Build authoritative cart lines and totals from effective prices and restaurant delivery fees. (#166, @xokado)
+- tests: Cover cart rounding, tax, empty carts, unavailable items, and stale lines. (#166, @xokado)
+
 ## [M1] - 2026-10-16
 
 ### Changed
