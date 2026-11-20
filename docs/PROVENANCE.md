@@ -249,3 +249,9 @@
 - **Tool:** ChatGPT (OpenAI)
 - **Use:** AI helped me understand how to separate cart pricing logic from persistence, how to use `Decimal` for monetary calculations, and how to structure the reusable pricing functions and tests. I reviewed the implementation, made sure it followed our agreed 12% tax and pricing rules, and verified the calculations and behaviour through testing.
 - **Checks:** 8 cart pricing tests passed. Full suite: 235 passed, 1 dependency warning.
+## P3 follow-up — #126
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Kept calculate_subtotal(item dictionaries) and calculate_total(subtotal, delivery_fee), as used by P4.
+- **Checks:** See the current PR description for commands and measured results.
