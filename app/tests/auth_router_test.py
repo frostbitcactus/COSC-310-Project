@@ -12,7 +12,6 @@ from app.schemas.users import UserReading
 from app.services.auth_service import AuthService
 
 CUSTOMER_EMAIL = "liam.vance.kelowna@gmail.com"
-CUSTOMER_ID = "user-0c1a2b3c4d5e6f7"
 MANAGER_EMAIL = "noah.lindqvist.yeg@gmail.com"
 ADMIN_EMAIL = "pakd.admin@example.com"
 
@@ -25,11 +24,11 @@ def protected_client(users_path):
 
     @test_app.get("/any")
     def any_user(user: UserReading = Depends(get_current_user)):
-        return {"id": user.id}
+        return {"email": user.email}
 
     @test_app.get("/customer")
     def customer_only(user: UserReading = Depends(get_active_customer)):
-        return {"id": user.id}
+        return {"email": user.email}
 
     @test_app.get("/manager")
     def manager_only(user: UserReading = Depends(get_current_restaurant_manager)):
@@ -37,7 +36,7 @@ def protected_client(users_path):
 
     @test_app.get("/admin")
     def admin_only(user: UserReading = Depends(get_current_admin)):
-        return {"id": user.id}
+        return {"email": user.email}
 
     return TestClient(test_app)
 
@@ -53,7 +52,7 @@ def test_login_returns_bearer_token_and_safe_user(users_path):
     assert response.status_code == 200
     assert body["token_type"] == "bearer"
     assert body["expires_in"] == 3600
-    assert body["user"]["id"] == CUSTOMER_ID
+    assert body["user"]["email"] == CUSTOMER_EMAIL
     assert body["user"]["role"] == "customer"
     assert "password" not in response.text
 
@@ -111,7 +110,7 @@ def test_missing_or_invalid_credentials_return_401(users_path, headers):
 
 def test_expired_token_returns_401(users_path):
     repository = UserRepository(get_users_path())
-    token = AuthService(repository, get_auth_secret_key(), -1).create_access_token(repository.get_by_id(CUSTOMER_ID))
+    token = AuthService(repository, get_auth_secret_key(), -1).create_access_token(repository.get_by_email(CUSTOMER_EMAIL))
 
     response = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
 
@@ -123,7 +122,7 @@ def test_account_deactivated_after_login_is_rejected_on_the_next_request(auth_he
     headers = auth_headers(CUSTOMER_EMAIL)
     assert client.get("/auth/me", headers=headers).status_code == 200
 
-    UserRepository(users_path).deactivate_user(CUSTOMER_ID)
+    UserRepository(users_path).deactivate_user(CUSTOMER_EMAIL)
 
     response = client.get("/auth/me", headers=headers)
     assert response.status_code == 401
