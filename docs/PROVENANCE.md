@@ -303,14 +303,6 @@
 - **Tool:** OpenAI Codex
 - **Use:** Helped with models, saving orders, paths and code explanations.
 
-## M2 - Checkout backend implementation
-
-- **Student:** David Ibie (@davidibie)
-- **Files:** `app/services/order_snapshot.py`, `app/services/checkout_service.py`, `app/routes/order_router.py`, `app/main.py`
-- **Label:** AI-GENERATED
-- **Tool:** OpenAI Codex
-- **Use:** AI wrote the checkout code and connected the routes.
-
 ## M2 - Order frontend
 
 - **Student:** David Ibie (@davidibie)
