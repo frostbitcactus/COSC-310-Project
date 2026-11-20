@@ -22,7 +22,7 @@ def snapshot_order(
     for item, quantity in current_items:
         unit_price = effective_price(item.original_price, item.discount_fraction)
         items.append(OrderItem(
-            item_id=item.id, name=item.name, quantity=quantity, unit_price=float(unit_price),
+            item_id=item.id, name=item.name, quantity=quantity, unit_price=unit_price,
         ))
         pricing_lines.append({
             "original_price": item.original_price,

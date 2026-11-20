@@ -11,7 +11,7 @@ def test_real_registration_menu_cart_checkout_and_order_reload(order_flow):
     assert response.status_code == 201, response.text
     order = response.json()
     assert order["customer_id"] == f["email"]
-    assert order["total_price"] == 32.0  # 25.90 food + 3.11 tax + 2.99 delivery.
+    assert order["total_price"] == "32.00"  # 25.90 food + 3.11 tax + 2.99 delivery.
     assert f["carts"].get_active(f["email"]) is None
     reopened = OrderRepository(f["paths"]["orders"])
     assert reopened.get_by_id(order["order_id"])["order_id"] == order["order_id"]

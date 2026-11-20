@@ -88,7 +88,7 @@ class CheckoutService:
                 customer_id=preview["customer_id"],
                 restaurant_id=preview["restaurant_id"],
                 creation_time=datetime.now(timezone.utc),
-                total_price=float(preview["total_price"]),
+                total_price=preview["total_price"],
                 items=preview["items"],
             )
             previous = self.order_repository.load_orders()
