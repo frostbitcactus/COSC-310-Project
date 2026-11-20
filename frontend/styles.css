@@ -687,6 +687,43 @@ nav a:hover {
 
 .item-description {
     margin: 14px 0 0;
+}
+
+.cart-page {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.cart-items {
+    list-style: none;
+    padding: 0;
+}
+
+.cart-line {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.cart-line.unavailable {
+    color: #8a3b3b;
+}
+
+.cart-line p {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.cart-totals {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    margin-top: 16px;
+}
+
+.cart-totals dd {
+    margin: 4px 0;
 
     line-height: 1.6;
 

@@ -122,3 +122,54 @@ export async function getMenuItem(restaurantId, itemId) {
 export function isMockMode() {
     return USE_MOCKS;
 }
+
+
+export function getSignedInEmail() {
+    if (typeof sessionStorage === "undefined") {
+        return "";
+    }
+    return sessionStorage.getItem("customerEmail") || "";
+}
+
+
+export async function getCart() {
+    const customerEmail = getSignedInEmail();
+    if (!customerEmail) {
+        throw new Error("Sign in to view your cart.");
+    }
+
+    if (USE_MOCKS) {
+        return {
+            cart_id: "mock-cart",
+            restaurant_id: null,
+            items: [],
+            subtotal: "0.00",
+            tax: "0.00",
+            delivery_fee: "0.00",
+            total: "0.00"
+        };
+    }
+
+    const response = await fetch(`${API_BASE_URL}/cart`, {
+        headers: { "X-Customer-Email": customerEmail }
+    });
+
+    if (response.status === 401) {
+        throw new Error("Sign in to view your cart.");
+    }
+    if (response.status === 404) {
+        return {
+            cart_id: null,
+            restaurant_id: null,
+            items: [],
+            subtotal: "0.00",
+            tax: "0.00",
+            delivery_fee: "0.00",
+            total: "0.00"
+        };
+    }
+    if (!response.ok) {
+        throw new Error("Could not load your cart.");
+    }
+    return await response.json();
+}
