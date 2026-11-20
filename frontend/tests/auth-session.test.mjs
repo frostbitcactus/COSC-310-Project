@@ -188,7 +188,7 @@ function fakeAuth(overrides = {}) {
         },
         registerCustomer: async details => {
             calls.push(["register", details]);
-            return {id: "user-0c1a2b3c4d5e6f7"};
+            return {email: details.email, role: "customer"};
         },
         logout: () => calls.push(["logout"]),
         ...overrides,
