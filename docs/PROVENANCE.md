@@ -481,3 +481,11 @@
 - **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
 - **Use:** Assisted with auditing, implementation fixes and test coverage. Uses real P1 email login, real menu reads, cart edits and reopening file storage; retains earlier backend and frontend fixes.
 - **Checks:** See the current PR description for commands and measured results.
+
+## M2 - Cart checkout integration follow-up
+
+- **Student:** David Ibie (@davidibie)
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/tests/cart-checkout.test.mjs`
+- **Use:** AI added checkout navigation and its tests.

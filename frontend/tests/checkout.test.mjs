@@ -22,7 +22,7 @@ test("previews current total, disables saving button, and redirects on success",
     let posts = 0;
     await setupCheckout(doc, async (url, options) => {
         assert.equal(url, "/checkout");
-        if (!options) return response(200, {total_price: 32});
+        if (!options) return response(200, {total_price: "32.00"});
         assert.deepEqual(options, {method: "POST"});
         posts++;
         return new Promise(resolve => {finish = resolve;});
@@ -46,7 +46,7 @@ for (const [status, detail] of [
     test(`checkout failure ${status} stays on the page with feedback`, async () => {
         const doc = page();
         await setupCheckout(doc, async (url, options) => options
-            ? response(status, {detail}) : response(200, {total_price: 32}),
+            ? response(status, {detail}) : response(200, {total_price: "32.00"}),
         () => assert.fail("Should not redirect"));
         await doc.controls["checkout-button"].listeners.click();
         assert.equal(doc.controls["checkout-message"].textContent, detail);
@@ -58,7 +58,7 @@ test("saved order with a cart-close failure offers the receipt and prevents anot
     const doc = page();
     await setupCheckout(doc, async (url, options) => options
         ? response(503, {detail: {order_id: "order-1", message: "Cart could not be closed"}})
-        : response(200, {total_price: 32}), () => assert.fail());
+        : response(200, {total_price: "32.00"}), () => assert.fail());
     await doc.controls["checkout-button"].listeners.click();
     assert.equal(doc.controls["saved-order-link"].hidden, false);
     assert.equal(doc.controls["saved-order-link"].href, "./order-confirmation.html?order_id=order-1");

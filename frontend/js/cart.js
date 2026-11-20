@@ -22,6 +22,10 @@ export function renderCart(
 
     list.textContent = "";
     content.hidden = false;
+    const checkoutLink = document.getElementById("checkout-link");
+    if (checkoutLink) {
+        checkoutLink.hidden = cart.items.length === 0 || cart.items.some(item => !item.available);
+    }
 
     if (!cart.items.length) {
         status.textContent = "Your cart is empty.";
