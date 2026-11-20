@@ -117,7 +117,7 @@ function displayItem(item) {
 }
 
 
-function setupItemCartControl(item) {
+export function setupItemCartControl(item) {
     const button = document.getElementById("add-to-cart");
     const quantity = document.getElementById("item-quantity");
     const status = document.getElementById("cart-status");
@@ -191,4 +191,4 @@ function mockParameter() {
 }
 
 
-loadMenuItem();
+if (typeof document !== "undefined") { loadMenuItem(); }

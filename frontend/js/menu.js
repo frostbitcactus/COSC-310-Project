@@ -105,7 +105,7 @@ function displayMenu(items, restaurantId) {
 }
 
 
-function createMenuItem(item, restaurantId) {
+export function createMenuItem(item, restaurantId) {
 
     const listItem =
         document.createElement("li");
@@ -195,6 +195,7 @@ function createMenuItem(item, restaurantId) {
             try {
                 await addCartItem(restaurantId, item.id, 1);
                 button.textContent = "Added";
+                button.disabled = false;
             } catch (error) {
                 button.textContent = error.message;
                 button.disabled = false;
@@ -223,4 +224,4 @@ function mockParameter() {
 }
 
 
-loadMenu();
+if (typeof document !== "undefined") { loadMenu(); }

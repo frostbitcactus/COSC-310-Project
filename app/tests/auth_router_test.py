@@ -161,3 +161,58 @@ def test_fake_user_can_sign_in_with_any_role(fake_user):
     assert fake_user().role == "customer"
     assert fake_user("admin", active=False).active is False
     assert fake_user("restaurant_manager").restaurant_id == "rest-69dccb8159c94eb"
+
+
+NEW_CUSTOMER = {
+    "email": "ava.singh@example.com",
+    "full_name": "Ava Singh",
+    "phone_number": "250-555-0177",
+    "address": "88 Bernard Ave, Kelowna, BC",
+    "password": "Okanagan-Lake",
+}
+
+
+def test_register_creates_a_customer_that_is_saved_and_can_sign_in(users_path):
+    response = client.post("/auth/register", json=NEW_CUSTOMER)
+
+    body = response.json()
+    assert response.status_code == 201
+    assert (body["role"], body["active"], body["email"]) == ("customer", True, "ava.singh@example.com")
+    assert "password" not in response.text
+    assert UserRepository(users_path).get_by_email("ava.singh@example.com").full_name == "Ava Singh"
+    assert _login(NEW_CUSTOMER["email"], NEW_CUSTOMER["password"]).json()["user"] == body
+
+
+def test_register_rejects_duplicate_email_with_409_and_no_new_record(users_path, user_records):
+    response = client.post("/auth/register", json={**NEW_CUSTOMER, "email": CUSTOMER_EMAIL.upper()})
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Email is already registered"}
+    assert len(UserRepository(users_path).get_all()) == len(user_records)
+
+
+@pytest.mark.parametrize("change", [
+    {"email": "not-an-email"},
+    {"phone_number": "12345"},
+    {"password": "short"},
+    {"full_name": " "},
+    {"role": "admin"},
+    {"id": "user-aaaaaaaaaaaaaaa"},
+])
+def test_register_rejects_invalid_input_with_422_and_no_new_record(users_path, user_records, change):
+    response = client.post("/auth/register", json={**NEW_CUSTOMER, **change})
+
+    assert response.status_code == 422
+    assert len(UserRepository(users_path).get_all()) == len(user_records)
+
+
+def test_deactivation_blocks_a_protected_operation_for_a_registered_customer(users_path):
+    registered = client.post("/auth/register", json=NEW_CUSTOMER).json()
+    headers = {"Authorization": f"Bearer {_login(NEW_CUSTOMER['email'], NEW_CUSTOMER['password']).json()['access_token']}"}
+    assert client.get("/auth/me", headers=headers).json() == registered
+
+    UserRepository(get_users_path()).deactivate_user(registered["email"])
+
+    assert client.get("/auth/me", headers=headers).status_code == 401
+    assert _login(NEW_CUSTOMER["email"], NEW_CUSTOMER["password"]).status_code == 403
+    assert UserRepository(users_path).get_by_email(registered["email"]).active is False

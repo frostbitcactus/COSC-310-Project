@@ -342,3 +342,10 @@
 - **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
 - **Use:** Assisted with auditing, implementation fixes and test coverage. Connected strict quantity edits, remove and clear to real authentication and authoritative totals; tested a second active customer.
 - **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #164
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Uses P1 session helpers and bearer requests instead of a client email header. Repeated menu adds remain enabled.
+- **Checks:** See the current PR description for commands and measured results.
