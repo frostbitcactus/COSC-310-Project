@@ -248,3 +248,9 @@
 - **Tool:** ChatGPT (OpenAI)
 - **Use:** AI helped me understand how to structure the persistent cart repository, how one active cart per customer should work, and how to test persistence using temporary files. I reviewed the repository behaviour and verified the implementation through repository tests and the full test suite.
 - **Checks:** 7 cart repository tests passed. Full suite: 245 passed, 1 existing dependency warning.
+## P3 follow-up — #161
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Kept close-after-order alongside atomic file replacement and strict stored quantities.
+- **Checks:** See the current PR description for commands and measured results.
