@@ -1,10 +1,10 @@
-from fastapi import APIRouter, Header, HTTPException, Query
+from fastapi import APIRouter, Header, HTTPException, Path
 
 from app.core.config import get_cart_path, get_menu_items_path, get_restaurants_path
 from app.repositories.cart_repository import CartRepository
 from app.repositories.menu_item_read_repository import MenuItemReadRepository
 from app.repositories.restaurant_repository import RestaurantRepository
-from app.schemas.cart import CartAddRequest, CartStored
+from app.schemas.cart import CartAddRequest, CartQuantityRequest, CartStored
 from app.services.cart_service import CartRuleError, CartService
 from app.services.menu_item_read_service import (
     MenuItemNotFoundError,
@@ -103,3 +103,81 @@ def add_cart_item(
         )
     except CartRuleError as error:
         raise HTTPException(status_code=422, detail=str(error))
+
+
+@router.patch(
+    "/items/{menu_item_id}",
+    response_model=CartStored,
+    summary="Change a cart item quantity",
+    description="Set an item's quantity in the signed-in customer's cart; zero removes it.",
+    responses={
+        401: {"description": "The customer is not authenticated."},
+        404: {"description": "The cart or menu item was not found."},
+        422: {"description": "The requested quantity is outside the permitted range."},
+    },
+)
+def update_cart_item(
+    request: CartQuantityRequest,
+    menu_item_id: str = Path(description="ID of the menu item in the cart."),
+    x_customer_email: str | None = Header(
+        default=None,
+        description="Email identifying the authenticated customer.",
+    ),
+):
+    customer_email = _customer_email(x_customer_email)
+    try:
+        return _service().update_quantity(
+            customer_email,
+            menu_item_id,
+            request.quantity,
+        )
+    except CartRuleError as error:
+        status_code = 422 if str(error).startswith("Quantity") else 404
+        raise HTTPException(status_code=status_code, detail=str(error))
+
+
+@router.delete(
+    "/items/{menu_item_id}",
+    response_model=CartStored,
+    summary="Remove a cart item",
+    description="Remove an item from the signed-in customer's active cart.",
+    responses={
+        401: {"description": "The customer is not authenticated."},
+        404: {"description": "The cart or menu item was not found."},
+    },
+)
+def remove_cart_item(
+    menu_item_id: str = Path(description="ID of the menu item to remove."),
+    x_customer_email: str | None = Header(
+        default=None,
+        description="Email identifying the authenticated customer.",
+    ),
+):
+    customer_email = _customer_email(x_customer_email)
+    try:
+        return _service().remove_item(customer_email, menu_item_id)
+    except CartRuleError as error:
+        raise HTTPException(status_code=404, detail=str(error))
+
+
+@router.delete(
+    "",
+    response_model=CartStored,
+    summary="Clear the active cart",
+    description="Remove all items from the signed-in customer's active cart.",
+    responses={
+        401: {"description": "The customer is not authenticated."},
+        404: {"description": "The customer has no active cart."},
+    },
+)
+def clear_cart(
+    x_customer_email: str | None = Header(
+        default=None,
+        description="Email identifying the authenticated customer.",
+    ),
+):
+    customer_email = _customer_email(x_customer_email)
+    try:
+        return _service().clear_cart(customer_email)
+    except CartRuleError as error:
+        raise HTTPException(status_code=404, detail=str(error))

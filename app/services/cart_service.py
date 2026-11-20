@@ -46,6 +46,48 @@ class CartService:
         self.repository.save(cart)
         return cart
 
+    def update_quantity(
+        self,
+        customer_email: str,
+        menu_item_id: str,
+        quantity: int,
+    ) -> CartStored:
+        cart = self._get_customer_cart(customer_email)
+        if type(quantity) is not int or not 0 <= quantity <= 50:
+            raise CartRuleError("Quantity must be between 0 and 50")
+
+        line = next(
+            (line for line in cart.items if line.menu_item_id == menu_item_id),
+            None,
+        )
+        if line is None:
+            raise CartRuleError("Menu item is not in the cart")
+
+        if quantity == 0:
+            cart.items.remove(line)
+            if not cart.items:
+                cart.restaurant_id = None
+        else:
+            line.quantity = quantity
+        return self.repository.save(cart)
+
+    def remove_item(self, customer_email: str, menu_item_id: str) -> CartStored:
+        return self.update_quantity(customer_email, menu_item_id, 0)
+
+    def clear_cart(self, customer_email: str) -> CartStored:
+        self._validate_customer(customer_email)
+        cart = self.repository.clear_active(customer_email)
+        if cart is None:
+            raise CartRuleError("Active cart not found")
+        return cart
+
+    def _get_customer_cart(self, customer_email: str) -> CartStored:
+        self._validate_customer(customer_email)
+        cart = self.repository.get_active(customer_email)
+        if cart is None:
+            raise CartRuleError("Active cart not found")
+        return cart
+
     def _validate_customer(self, customer_email: str) -> None:
         if not self.customer_reader.is_active(customer_email):
             raise CartRuleError("Customer is inactive")
