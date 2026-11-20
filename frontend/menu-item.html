@@ -23,6 +23,7 @@
 
     <header>
         <h1>PAKD Lunch</h1>
+        <nav><a href="./login.html">Sign in</a> · <a href="./cart.html">Cart</a></nav>
     </header>
 
     <main class="menu-page">
@@ -67,6 +68,13 @@
                 id="item-description"
                 class="item-description"
             ></p>
+
+            <div class="cart-controls">
+                <label for="item-quantity">Quantity</label>
+                <input id="item-quantity" type="number" min="1" max="50" value="1">
+                <button id="add-to-cart" type="button">Add to cart</button>
+                <p id="cart-status" role="status"></p>
+            </div>
 
         </article>
 
