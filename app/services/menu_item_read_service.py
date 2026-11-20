@@ -11,6 +11,8 @@ class RestaurantNotFoundError(Exception):
 class MenuItemNotFoundError(Exception):
     pass
 
+class MenuItemUnavailableError(Exception):
+    pass
 
 class MenuItemReadService:
     def __init__(
@@ -40,3 +42,12 @@ class MenuItemReadService:
             raise MenuItemNotFoundError(menu_item_id)
 
         return to_menu_item_reading(item.model_dump())
+
+    def get_orderable_menu_item(self, restaurant_id : str, menu_item_id : str) -> MenuItemReading:
+
+        item = self.get_menu_item(restaurant_id, menu_item_id)
+
+        if not item.available:
+            raise MenuItemUnavailableError(menu_item_id)
+
+        return item
