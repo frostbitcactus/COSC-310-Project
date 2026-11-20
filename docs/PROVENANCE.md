@@ -294,26 +294,7 @@
 - **Tool:** ChatGPT (OpenAI)
 - **Use:** AI helped explain how to separate cart add business rules from persistence and how to use test doubles for the unfinished customer and orderable-item interfaces. I reviewed the implementation and verified the repeated-add, quantity, restaurant, item, and active-customer behaviour through service tests.
 - **Checks:** 18 targeted cart repository/service tests passed. Full suite: 245 passed, 1 existing dependency warning.
-## P3 follow-up â€” #161
 
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Kept close-after-order alongside atomic file replacement and strict stored quantities.
-- **Checks:** See the current PR description for commands and measured results.
-
-## P3 follow-up — #162
-
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Serialized the full add operation across repository instances; retained email identity and checkout lifecycle.
-- **Checks:** See the current PR description for commands and measured results.
-
-## P3 follow-up — #163
-
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Uses P1 email-based bearer authentication; rejects spoofed headers and coerced quantities before storage changes.
-- **Checks:** See the current PR description for commands and measured results.
 ## M2 - Issue #126
 
 - **Student:** Kamso Dozie (@xokado)
@@ -322,40 +303,7 @@
 - **Tool:** ChatGPT (OpenAI)
 - **Use:** AI helped me understand how to separate cart pricing logic from persistence, how to use `Decimal` for monetary calculations, and how to structure the reusable pricing functions and tests. I reviewed the implementation, made sure it followed our agreed 12% tax and pricing rules, and verified the calculations and behaviour through testing.
 - **Checks:** 8 cart pricing tests passed. Full suite: 235 passed, 1 dependency warning.
-## P3 follow-up — #126
 
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Kept calculate_subtotal(item dictionaries) and calculate_total(subtotal, delivery_fee), as used by P4.
-- **Checks:** See the current PR description for commands and measured results.
-
-## P3 follow-up — #166
-
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Reused P4-compatible pricing interfaces and added a real endpoint test for changed prices, rounding and availability.
-- **Checks:** See the current PR description for commands and measured results.
-
-## P3 follow-up — #169
-
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Connected strict quantity edits, remove and clear to real authentication and authoritative totals; tested a second active customer.
-- **Checks:** See the current PR description for commands and measured results.
-
-## P3 follow-up — #164
-
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Uses P1 session helpers and bearer requests instead of a client email header. Repeated menu adds remain enabled.
-- **Checks:** See the current PR description for commands and measured results.
-
-## P3 follow-up — #164
-
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Replaced sample-object assertions with six tests that execute actual API helpers and menu/detail controls; 54 Node tests and 379 Python tests passed.
-- **Checks:** See the current PR description for commands and measured results.
 ## M2 - Issue #124
 - **Student:** Patrik Dela Cruz (@JPatrikDC)
 - **Files:** `app\services\menu_item_read_service.py`, `app\tests\conftest.py`
@@ -364,3 +312,15 @@
 - **Use:** I asked Google Gemini to explain my team member's code for menu item reading and to make sure I'm not duplicating any code or logic mandated by Milestone 2. I also asked the AI why my team member organized their test suite in that particular manner, which I found interesting because there's less code duplication compared to my restaurant tests. Props to them.
 - **Checks:** 232 passed, 1 warning in 1.67s
 - **PR:** #204 https://github.com/frostbitcactus/COSC-310-Project/pull/204
+
+
+## M2 - Issue #164
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `frontend/js/api.js`, `frontend/js/menu.js`, `frontend/js/menu-item.js`, `frontend/menu.html`, `frontend/menu-item.html`, `frontend/styles.css`, `frontend/tests/cart-controls.test.mjs`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex, ChatGPT (OpenAI)
+- **Use:** AI helped generate and review the add-to-cart controls and frontend tests. I reviewed the implementation, ran the Python tests, and manually tested the menu and individual item pages.
+- **Scope:** Add-to-cart buttons, quantity selection, availability checks, authentication requirements, and API feedback.
+- **Checks:** Python suite: 385 passed, 1 existing warning. Manual browser checks: menu and item pages display correctly, controls appear, and signed-out customers cannot add items. JavaScript tests not run because Node.js is unavailable. Authenticated add-to-cart flow remains unverified.
+- **PR:** #222; related to issue #164.
