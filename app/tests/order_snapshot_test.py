@@ -29,3 +29,23 @@ def test_snapshot_keeps_the_purchase_details_after_menu_changes():
         "unit_price": 12.0,
     }
     assert snapshot.total == Decimal("29.38")
+
+
+def test_snapshot_keeps_decimal_cents_with_shared_float_totals(monkeypatch):
+    from app.services import order_snapshot
+
+    item = MenuItemReading(
+        id="menu-0123456789abcde", restaurant_id="rest-0123456789abcde",
+        name="Cheese Pizza", menu_category="Pizza", original_price=12.95,
+        discount_fraction=0, discounted_price=12.95, is_discounted=False,
+        description="Cheese and tomato", picture_path="pizza.png",
+    )
+    monkeypatch.setattr(order_snapshot, "calculate_subtotal", lambda lines: 25.9)
+    monkeypatch.setattr(order_snapshot, "calculate_total", lambda subtotal, fee: 32.0)
+    snapshot = snapshot_order([(item, 2)], Decimal("2.99"))
+
+    assert isinstance(snapshot.subtotal, Decimal)
+    assert isinstance(snapshot.total, Decimal)
+    assert str(snapshot.subtotal) == "25.90"
+    assert str(snapshot.total) == "32.00"
+    assert snapshot.items[0].model_dump(mode="json")["unit_price"] == "12.95"
