@@ -1,9 +1,13 @@
+from app.routes.cart_router import router as cart_router
 from fastapi import FastAPI
 from app.routes import auth_router, menu_item_router, restaurant_router
 from fastapi.staticfiles import StaticFiles
 
+from app.routes import order_router
+
 app = FastAPI()
 
+app.include_router(order_router.router)
 app.include_router(restaurant_router.router)
 app.include_router(menu_item_router.router)
 app.include_router(auth_router.router)
@@ -25,3 +29,5 @@ app.mount(
     ),
     name="frontend"
 )
+
+app.include_router(cart_router)

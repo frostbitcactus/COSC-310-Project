@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Order history | PAKD Lunch</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <main class="menu-page">
+        <a href="./index.html">Home</a>
+        <h1>Order history</h1>
+        <p id="history-message" role="status">Loading orders…</p>
+        <ul id="orders" hidden></ul>
+    </main>
+    <script type="module">
+        import {apiRequest} from "./js/api.js";
+        import {loadOrderHistory} from "./js/order-history.js";
+        loadOrderHistory(document, apiRequest);
+    </script>
+</body>
+</html>
