@@ -250,9 +250,15 @@
 - **Use:** AI helped implement and test the minimal active-cart lookup and close-after-order operations.
 - **Scope:** Return an active cart for a customer and persist cart closure.
 - **Checks:** 4 targeted retrieval and close tests passed.
-## P3 follow-up — #125
 
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Preserved active-cart lookup and close_active(cart_id) for checkout.
-- **Checks:** See the current PR description for commands and measured results.
+## M2 - Issue #126
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/services/cart_pricing.py`, `app/tests/test_cart_pricing.py`, `docs/Cart-Rules.md`
+- **Label:** AI-ASSISTED
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** ChatGPT helped review and revise the pricing implementation to match our team's float-based money and rounding rules, and generated updated pricing tests.
+- **Scope:** Effective item prices, discounts, quantities, subtotal, tax, delivery fees, and total calculations.
+- **Checks:** [Add actual pytest results after testing.]
+
+
