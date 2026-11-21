@@ -2,8 +2,9 @@
 
 ## Money
 - All prices are in CAD.
-- Use Decimal for monetary calculations.
-- Round monetary values to 2 decimal places using normal currency rounding.
+- Use float for monetary calculations, following the team's agreed pricing implementation.
+- Round monetary values to 2 decimal places using Python's round() function.
+- The menu, cart, and checkout must use the same effective price calculation.
 
 ## Cart
 - Each customer can have one active cart.
