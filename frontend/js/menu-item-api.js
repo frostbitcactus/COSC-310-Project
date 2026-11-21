@@ -14,6 +14,9 @@ async function readResponse(response) {
         if (response.status === 404) {
             throw new Error("The restaurant or menu item could not be found.");
         }
+        if (response.status === 403) {
+            throw new Error("Only the manager of this restaurant can change its menu.");
+        }
         if (response.status === 422) {
             if (Array.isArray(data.detail)) {
                 const messages = data.detail.map(error =>

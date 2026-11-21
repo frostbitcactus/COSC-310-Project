@@ -108,5 +108,6 @@ export async function setupMenuItemForm(document, search, api = createMenuApi())
 }
 
 if (typeof document !== "undefined") {
-    setupMenuItemForm(document, window.location.search);
+    const {apiRequest} = await import("./api.js");
+    setupMenuItemForm(document, window.location.search, createMenuApi(apiRequest));
 }
