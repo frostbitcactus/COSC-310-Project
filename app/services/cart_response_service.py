@@ -29,8 +29,8 @@ class CartResponseService:
                     item_id=item.id,
                     name=item.name,
                     quantity=stored_line.quantity,
-                    effective_price=str(effective),
-                    line_total=str(line),
+                    effective_price=f"{effective:.2f}",
+                    line_total=f"{line:.2f}",
                     available=item.available,
                 )
             )
@@ -53,8 +53,8 @@ class CartResponseService:
             cart_id=cart.id,
             restaurant_id=cart.restaurant_id,
             items=response_lines,
-            subtotal=str(subtotal),
-            tax=str(tax),
-            delivery_fee=str(delivery_fee),
-            total=str(total),
+            subtotal=f"{subtotal:.2f}",
+            tax=f"{tax:.2f}",
+            delivery_fee=f"{delivery_fee:.2f}",
+            total=f"{total:.2f}",
         )
