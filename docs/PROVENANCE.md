@@ -258,6 +258,7 @@
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI Codex
 - **Use:** Helped with models, saving orders, paths and code explanations.
+
 ## M2 - Issue #124
 - **Student:** Patrik Dela Cruz (@JPatrikDC)
 - **Files:** `app\services\menu_item_read_service.py`, `app\tests\conftest.py`
@@ -406,3 +407,11 @@
 - **Scope:** Add-to-cart buttons, quantity selection, availability checks, authentication requirements, and API feedback.
 - **Checks:** Python suite: 385 passed, 1 existing warning. Manual browser checks: menu and item pages display correctly, controls appear, and signed-out customers cannot add items. JavaScript tests not run because Node.js is unavailable. Authenticated add-to-cart flow remains unverified.
 - **PR:** #222; related to issue #164.
+
+## M2 - Issue #175 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** app/tests/order_snapshot_test.py
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
