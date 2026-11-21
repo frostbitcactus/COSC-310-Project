@@ -6,8 +6,9 @@ following the November 19 team discussion. The shared authentication token ident
 
 The checkout service reads CartService.get_active_cart(email), retrieves each current
 menu item through MenuItemReadService.get_orderable_menu_item, and passes the menu
-prices and quantities to the shared cart_pricing functions. These round cents with
-ROUND_HALF_UP and add the 12% food tax and the restaurant delivery fee. The food
+prices and quantities to the shared cart_pricing functions. The menu helper rounds discounted unit prices with
+ROUND_HALF_UP. Shared cart pricing functions calculate the subtotal, 12% food tax
+and restaurant delivery fee. Checkout saves the returned amounts as floats. The food
 subtotal must meet the restaurant delivery minimum.
 
 The order snapshot copies purchased IDs, names, quantities and unit prices. Read
@@ -74,9 +75,9 @@ node --test frontend/tests/*.test.mjs.
 
 ## Money values
 
-Order total_price and item unit_price stay Decimal in Python. JSON storage and
-responses use decimal strings such as "32.00" so serialization keeps their exact
-value. CheckoutPreview uses the same format. The frontend formats these strings
+Order total_price, item unit_price and CheckoutPreview amounts use float in Python
+and JSON numbers in storage and responses. The shared pricing helpers round
+amounts to cents. The frontend formats these strings
 for display without calculating the amount charged.
 
 The workflow PR includes the checkout, confirmation and history branches so its
