@@ -4,11 +4,20 @@ const params = new URLSearchParams(window.location.search);
 const USE_MOCKS = params.get("mock") === "true";
 
 
-export async function getRestaurants() {
+export async function getRestaurants({ name = "", cuisine = "" } = {}) {
+    const query = new URLSearchParams();
+
+    if (name.trim()) {
+        query.set("name", name.trim());
+    }
+
+    if (cuisine && cuisine !== "all") {
+        query.set("cuisine", cuisine);
+    }
 
     const url = USE_MOCKS
         ? "./mocks/restaurants.json"
-        : `${API_BASE_URL}/restaurants`;
+        : `${API_BASE_URL}/restaurants${query.toString() ? "?" + query.toString() : ""}`;
 
     const response = await fetch(url);
 
@@ -16,7 +25,22 @@ export async function getRestaurants() {
         throw new Error("Failed to load restaurants");
     }
 
-    return await response.json();
+    const restaurants = await response.json();
+
+    if (USE_MOCKS) {
+        return restaurants.filter(restaurant => {
+            const matchesName = restaurant.name
+                ?.toLowerCase()
+                .includes(name.trim().toLowerCase()) ?? false;
+
+            const matchesCuisine = !cuisine || cuisine === "all" ||
+                restaurant.cuisine?.toLowerCase() === cuisine.toLowerCase();
+
+            return matchesName && matchesCuisine;
+        });
+    }
+
+    return restaurants;
 }
 
 
@@ -43,7 +67,7 @@ export async function getRestaurantById(restaurantId) {
 }
 
 
-export class NotFoundError extends Error {}
+export class NotFoundError extends Error { }
 
 
 export async function getMenu(restaurantId) {
