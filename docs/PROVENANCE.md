@@ -281,6 +281,7 @@
 - **Scope:** Add cart editing controls that update from backend responses and report rejected changes.
 - **Checks:** 10 focused Python endpoint/documentation tests passed. Full suite: 235 passed, 1 existing dependency warning. Node.js is not available in the current environment, so frontend tests could not be executed.
 
+
 ## M2 - Issue #171
 
 - **Student:** Kamso Dozie (@xokado)
@@ -301,6 +302,11 @@
 - **Use:** GitHub Copilot assisted with creating integration tests for cart orderability using authenticated customers, menu data, and persistent cart storage. ChatGPT helped review the tests and verify their coverage. I reviewed the implementation and ran the automated tests locally.
 - **Scope:** Verify that unavailable menu items, items belonging to another restaurant, and deactivated customers cannot be added to a cart. Verify that rejected additions preserve existing cart data and newly unavailable items are marked unavailable.
 - **Checks:** 4 cart orderability integration tests passed. Full Python test suite: 393 passed, 1 existing dependency warning.
+- **Tool:** GitHub Copilot, ChatGPT (OpenAI)
+- **Use:** GitHub Copilot assisted with implementing authenticated cart integration and automated tests. ChatGPT helped review the test coverage and verify the real login, cart editing, and persistence flow. I reviewed the code and ran the tests locally.
+- **Scope:** Verify that an authenticated customer can retrieve a menu item, add it to a cart, update its quantity, persist the changes, and retrieve backend-calculated totals.
+- **Checks:** 9 cart router and operations tests passed. Full Python suite: 389 passed, 1 existing dependency warning. Authentication uses the real `/auth/login` endpoint. Frontend JavaScript tests were not executed because Node.js is unavailable.
+- **PR:** #229; related to issue #171.
 
 ## M2 - Issue #164
 
@@ -406,7 +412,6 @@
 - **Use:** Assisted with auditing, implementation fixes and test coverage. Retained authenticated cart dependencies and added real event-handler tests with a DOM fixture that clears replaced children.
 - **Checks:** See the current PR description for commands and measured results.
 
-## P3 follow-up — #171
 
 - **Label:** AI-assisted
 - **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
