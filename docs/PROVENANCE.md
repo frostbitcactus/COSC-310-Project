@@ -439,6 +439,11 @@
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
 - **Use:** AI wrote the tests and helped explain them.
+
+## M2 - Issue #182 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** frontend/tests/order-confirmation.test.mjs
 ## M2 - Issue #178 tests
 
 - **Student:** David Ibie (@davidibie)
@@ -450,6 +455,10 @@
 ## M2 - Order frontend
 
 - **Student:** David Ibie (@davidibie)
+- **Files:** `frontend/order-confirmation.html`, `frontend/js/order-confirmation.js`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the pages and JavaScript.
 - **Files:** `frontend/checkout.html`, `frontend/js/checkout.js`
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
