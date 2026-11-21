@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Checkout | PAKD Lunch</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <main class="menu-page">
+        <a href="./index.html">Home</a>
+        <a href="./order-history.html">Order history</a>
+        <h1>Checkout</h1>
+        <p id="checkout-message" role="status"></p>
+        <p>Total <span id="checkout-total"></span></p>
+        <button id="checkout-button" type="button" disabled>Place order</button>
+        <a id="saved-order-link" hidden>View saved order</a>
+    </main>
+    <script type="module">
+        import {apiRequest} from "./js/api.js";
+        import {setupCheckout} from "./js/checkout.js";
+        setupCheckout(document, apiRequest, url => {window.location.href = url;});
+    </script>
+</body>
+</html>
