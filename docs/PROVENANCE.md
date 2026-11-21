@@ -444,6 +444,14 @@
 
 - **Student:** David Ibie (@davidibie)
 - **Files:** frontend/tests/order-history.test.mjs
+## M2 - Issue #182 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** frontend/tests/order-confirmation.test.mjs
+## M2 - Issue #178 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** frontend/tests/checkout.test.mjs
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
 - **Use:** AI wrote the tests and helped explain them.
@@ -455,3 +463,19 @@
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
 - **Use:** AI wrote the pages and JavaScript.
+- **Files:** `frontend/order-confirmation.html`, `frontend/js/order-confirmation.js`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the pages and JavaScript.
+- **Files:** `frontend/checkout.html`, `frontend/js/checkout.js`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the pages and JavaScript.
+
+## M2 - Cart checkout integration follow-up
+
+- **Student:** David Ibie (@davidibie)
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/tests/cart-checkout.test.mjs`
+- **Use:** AI added checkout navigation and its tests.
