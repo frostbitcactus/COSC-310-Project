@@ -3,13 +3,12 @@
 ## M1 - Issue #56
 
 - **Student:** David Ibie (@davidibie)
-- **Files:** `app/schemas/menu_item.py`, `app/tests/menu_item_schema_test.py`
+- **Files:** `app/schemas/menu_item.py`
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI Codex
 - **Use:** Helped me understand Python functions, Pydantic configuration, validators, rounding, assertions, fixtures, and parameterized tests.
 - **Checks:** 35 schema tests passed. Full suite: 56 passed, 1 existing restaurant-router test failed, and 1 dependency warning.
 - **PR:** #85 (merged); related to issue #56.
-
 
 ## M1 - Issue #58
 
@@ -20,7 +19,6 @@
 - **Use:** Helped with Python functions, service rules, configurable file paths, API responses, and connecting the service to the repository.
 - **Checks:** Creation branch 125 passed, 1 existing dependency warning.
 
-
 ## M1 - Issue #57
 
 - **Student:** David Ibie (@davidibie)
@@ -30,7 +28,6 @@
 - **Use:** Helped explain validation, partial updates, file handling, tests, and frontend requests.
 - **Scope:** repository: Add menu-item creation, duplicate-ID checks, safe writes, and isolated creation tests.
 - **Checks:** Task-specific checks are recorded in `docs/task-57-validation.md`. Final real-endpoint integration remains pending for frontend tasks.
-
 
 ## M1 - Issue #59
 
@@ -87,7 +84,7 @@
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
 - **Files:** `frontend/tests/menu-item-logic.test.mjs`, `frontend/tests/menu-item-form.test.mjs`, `app/tests/menu_item_write_repository_test.py`, `app/tests/menu_item_update_schema_test.py`
-- **Use:** The initial versions of these tests were written by AI.
+- **Use:** AI wrote the tests and helped explain them.
 
 ## M1 - Issue #20
 
@@ -164,7 +161,6 @@
 - **Scope:** Restaurant details display, handling missing or unknown restaurant IDs, and preserving the selected restaurant ID in menu navigation.
 - **Checks:** Manually confirmed that a valid restaurant displayed its name, cuisine, and address. In a later branch test run, 2 frontend tests and 9 router tests passed; the full suite reported 101 passed with 1 unrelated menu-path failure. Final unknown-ID and menu navigation verification was still pending in the recorded work.
 - **PR:** Related to issues #29 and #42.
-## M1 - Issue #58
 
 ## M1 - Issue #51
 
@@ -184,7 +180,6 @@
 - **Use:** Explained reading IDs from the URL query string, handling loading, empty, not-found, and error states, using mock mode, and why `textContent` is used instead of inserting HTML.
 - **Checks:** 2 new frontend tests passed; page states verified manually against mock data and the live API. Full suite: 118 passed, 1 dependency warning.
 
-
 ## M1 - Issue #54
 
 - **Student:** Ammaar Mahmoud (@frostbitcactus)
@@ -194,16 +189,14 @@
 - **Use:** Explained looking up an item by both item and restaurant ID, why an item from another restaurant returns 404, and documenting 404 responses for `/docs`.
 - **Checks:** 12 new item lookup tests passed. Full suite: 131 passed, 1 dependency warning.
 
-
 ## M1 - Creation endpoint test files
 
 - **Student:** David Ibie (@davidibie)
 - **Files:** `app/tests/menu_write_fixtures.py`, `app/tests/menu_item_create_endpoint_test.py`
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
-- **Use:** The initial versions of these tests were written by AI.
+- **Use:** AI wrote the tests and helped explain them.
 - **Checks:** Tests use temporary files and check valid requests, rejected inputs, missing resources, category rules, and preservation of stored records.
-
 
 ## M1 - Update endpoint test files
 
@@ -211,17 +204,8 @@
 - **Files:** `app/tests/menu_item_update_endpoint_test.py`
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
-- **Use:** The initial versions of these tests were written by AI.
+- **Use:** AI wrote the tests and helped explain them.
 - **Checks:** Tests use temporary files and check valid requests, rejected inputs, missing resources, category rules, and preservation of stored records.
-
-## M1 - Issue #72
-- **Student:** Patrik Dela Cruz (@JPatrikDC)
-- **Files:** `app/tests/restaurant_front_end_test.py`, `frontend/create_restaurant_form.html`, `frontend/update_restaurant_form.html`
-- **Label:** AI Assisted 
-- **Tool:** Microsoft Co-Pilot
-- **Use:** Helped explained how the frontend works for HTML, and Javascript, FastAPI.
-- **Checks:** 2 restaurant creation and updating passed,  1 failed (due to test_stored_item_survives_json_round_trip()), 100 passed, 1 warning
-- **PR:** #99 https://github.com/frostbitcactus/COSC-310-Project/pull/99
 
 ## M1 - Issue #72
 - **Student:** Patrik Dela Cruz (@JPatrikDC)
@@ -241,6 +225,47 @@
 - **Scope:** Documented our sprint planning, team progress, blockers, dependencies, PR reviews, and retrospective using the information I collected.
 - **Checks:** Reviewed the report against our Discord conversations to make sure the information was accurate and relevant. The report was prepared for teammate review.
 
+## M2 - Issue #127 (Order schema tests)
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/tests/order_schema_test.py`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
+- **Checks:** All 10 tests passed locally. They cover a valid order, the default `placed` status, malformed IDs, invalid dates and statuses, an empty item list, zero quantity, and negative prices.
+
+## M2 - Issue #174 (Order repository tests)
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/tests/order_repository_test.py`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
+- **Checks:** All 6 repository tests passed locally. They cover a missing file, saving and reopening an order, keeping existing orders, looking up known and unknown IDs, and rejecting a duplicate ID without changing the saved file.
+
+## M1 - Menu item schema tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/tests/menu_item_schema_test.py`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
+
+## M2 - Order backend assistance
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `app/schemas/order.py`, `app/schemas/order_item.py`, `app/repositories/order_repository.py`, `app/core/config.py`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Use:** Helped with models, saving orders, paths and code explanations.
+## M2 - Issue #124
+- **Student:** Patrik Dela Cruz (@JPatrikDC)
+- **Files:** `app\services\menu_item_read_service.py`, `app\tests\conftest.py`
+- **Label:** AI Assisted 
+- **Tool:** Google Gemini
+- **Use:** I asked Google Gemini to explain my team member's code for menu item reading and to make sure I'm not duplicating any code or logic mandated by Milestone 2. I also asked the AI why my team member organized their test suite in that particular manner, which I found interesting because there's less code duplication compared to my restaurant tests. Props to them.
+- **Checks:** 232 passed, 1 warning in 1.67s
+- **PR:** #204 https://github.com/frostbitcactus/COSC-310-Project/pull/204
 
 ## M2 - Issue #167
 
