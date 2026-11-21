@@ -1,4 +1,3 @@
-from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException, Path
 from pydantic import BaseModel
 
@@ -29,8 +28,8 @@ class CheckoutPreview(BaseModel):
     customer_id: str
     restaurant_id: str
     items: list[OrderItem]
-    subtotal: Decimal
-    total_price: Decimal
+    subtotal: float
+    total_price: float
 
 
 def get_order_repository() -> OrderRepository:

@@ -1,5 +1,4 @@
 import json
-from decimal import Decimal
 
 import pytest
 
@@ -16,13 +15,13 @@ def test_checkout_recalculates_current_price_and_keeps_the_snapshot(order_flow):
     records[0]["discount_fraction"] = 0
     flow["paths"]["menu_items"].write_text(json.dumps(records))
     preview = flow["service"].preview(flow["customer"])
-    assert preview["total_price"] == Decimal("47.79")  # 40 + 12% tax + 2.99 delivery.
+    assert preview["total_price"] == 47.79  # 40 + 12% tax + 2.99 delivery.
     order = flow["service"].create_order(flow["customer"])
     records[0]["name"] = "Changed menu name"
     records[0]["original_price"] = 90
     flow["paths"]["menu_items"].write_text(json.dumps(records))
     stored = flow["orders"].get_by_id(order.order_id)
-    assert stored["items"][0]["unit_price"] == "20.00"
+    assert stored["items"][0]["unit_price"] == 20.00
     assert stored["items"][0]["name"] == "Margherita Pizza"
 
 
@@ -112,5 +111,5 @@ def test_checkout_uses_the_shared_half_up_rounding(order_flow):
     restaurants[0]["order_min_allowed_to_deliver"] = 0
     f["paths"]["restaurants"].write_text(json.dumps(restaurants))
     preview = f["service"].preview(f["customer"])
-    assert preview["items"][0].unit_price == Decimal("1.13")
-    assert preview["total_price"] == Decimal("5.52")
+    assert preview["items"][0].unit_price == 1.13
+    assert preview["total_price"] == 5.52

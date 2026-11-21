@@ -1,4 +1,3 @@
-from decimal import Decimal
 
 from app.schemas.menu_item import MenuItemReading
 from app.services.order_snapshot import snapshot_order
@@ -18,7 +17,7 @@ def test_snapshot_keeps_the_purchase_details_after_menu_changes():
         picture_path="pizza.png",
     )
 
-    snapshot = snapshot_order([(menu_item, 2)], Decimal("2.50"))
+    snapshot = snapshot_order([(menu_item, 2)], 2.50)
     menu_item.name = "New Cheese Pizza"
     menu_item.discounted_price = 14.0
 
@@ -28,10 +27,10 @@ def test_snapshot_keeps_the_purchase_details_after_menu_changes():
         "quantity": 2,
         "unit_price": 12.0,
     }
-    assert snapshot.total == Decimal("29.38")
+    assert snapshot.total == 29.38
 
 
-def test_snapshot_keeps_decimal_cents_with_shared_float_totals(monkeypatch):
+def test_snapshot_returns_float_amounts_with_shared_pricing(monkeypatch):
     from app.services import order_snapshot
 
     item = MenuItemReading(
@@ -42,10 +41,10 @@ def test_snapshot_keeps_decimal_cents_with_shared_float_totals(monkeypatch):
     )
     monkeypatch.setattr(order_snapshot, "calculate_subtotal", lambda lines: 25.9)
     monkeypatch.setattr(order_snapshot, "calculate_total", lambda subtotal, fee: 32.0)
-    snapshot = snapshot_order([(item, 2)], Decimal("2.99"))
+    snapshot = snapshot_order([(item, 2)], 2.99)
 
-    assert isinstance(snapshot.subtotal, Decimal)
-    assert isinstance(snapshot.total, Decimal)
-    assert str(snapshot.subtotal) == "25.90"
-    assert str(snapshot.total) == "32.00"
-    assert snapshot.items[0].model_dump(mode="json")["unit_price"] == "12.95"
+    assert isinstance(snapshot.subtotal, float)
+    assert isinstance(snapshot.total, float)
+    assert snapshot.subtotal == 25.90
+    assert snapshot.total == 32.00
+    assert snapshot.items[0].model_dump(mode="json")["unit_price"] == 12.95
