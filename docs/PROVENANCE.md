@@ -287,6 +287,21 @@
 - **Student:** Kamso Dozie (@xokado)
 - **Files:** `app/routes/cart_router.py`, `app/tests/test_cart_router.py`, `app/tests/test_cart_operations.py`, `frontend/js/api.js`
 - **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped replace the client-supplied customer email with bearer-token authentication and add a real sign-in, cart-edit, and persistence integration test.
+- **Scope:** Verify that an authenticated customer's cart can be built from real menu data, edited, persisted, and reopened with backend-calculated totals.
+- **Checks:** `python -m pytest app/tests/test_cart_router.py app/tests/test_cart_operations.py app/tests/openapi_documentation_test.py -q` — 11 passed. `python -m pytest -q` — 304 passed, 1 dependency warning. Node.js is not available in the current environment, so frontend tests could not be executed.
+
+
+## M2 - Issue #158
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/tests/test_cart_orderability_integration.py`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot, ChatGPT (OpenAI)
+- **Use:** GitHub Copilot assisted with creating integration tests for cart orderability using authenticated customers, menu data, and persistent cart storage. ChatGPT helped review the tests and verify their coverage. I reviewed the implementation and ran the automated tests locally.
+- **Scope:** Verify that unavailable menu items, items belonging to another restaurant, and deactivated customers cannot be added to a cart. Verify that rejected additions preserve existing cart data and newly unavailable items are marked unavailable.
+- **Checks:** 4 cart orderability integration tests passed. Full Python test suite: 393 passed, 1 existing dependency warning.
 - **Tool:** GitHub Copilot, ChatGPT (OpenAI)
 - **Use:** GitHub Copilot assisted with implementing authenticated cart integration and automated tests. ChatGPT helped review the test coverage and verify the real login, cart editing, and persistence flow. I reviewed the code and ran the tests locally.
 - **Scope:** Verify that an authenticated customer can retrieve a menu item, add it to a cart, update its quantity, persist the changes, and retrieve backend-calculated totals.
@@ -398,6 +413,17 @@
 - **Checks:** See the current PR description for commands and measured results.
 
 
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Uses real P1 email login, real menu reads, cart edits and reopening file storage; retains earlier backend and frontend fixes.
+- **Checks:** See the current PR description for commands and measured results.
+
+## P3 follow-up — #158
+
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
+- **Use:** Assisted with auditing, implementation fixes and test coverage. Updated deactivation to the permanent email identifier and checked rejected mixed-restaurant/unavailable adds leave an existing cart byte-for-byte unchanged.
+- **Checks:** See the current PR description for commands and measured results.
 ## M2 - Issue #124
 - **Student:** Patrik Dela Cruz (@JPatrikDC)
 - **Files:** `app\services\menu_item_read_service.py`, `app\tests\conftest.py`

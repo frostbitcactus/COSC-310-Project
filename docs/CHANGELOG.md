@@ -32,6 +32,7 @@ Example entry:
 - frontend: Connect menu cart controls to authenticated requests and test real handlers. (#164, @xokado)
 - frontend: Load the cart page and display backend totals and status messages. (#167, @xokado)
 - frontend: Refresh cart edits from server responses and test errors and empty transitions. (#170, @xokado)
+- tests: Verify rejected unavailable and mixed-restaurant additions preserve cart storage. (#158, @xokado)
 - tests: Verify real sign-in, menu, cart edits and reopened storage totals. (#171, @xokado)
 - api: Expose authenticated cart retrieval and add-item endpoints. (#163, @xokado)
 - tests: Cover cart authentication, retrieval, repeated additions, and unknown items. (#163, @xokado)
