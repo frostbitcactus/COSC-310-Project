@@ -5,7 +5,7 @@ The authenticated email is lowercased and used as customer_id on carts and order
 following the November 19 team discussion. The shared authentication token identifies the account by email.
 
 The checkout service reads CartService.get_active_cart(email), retrieves each current
-menu item through MenuItemReadService.get_orderable_menu_item, and passes the menu
+menu item through MenuItemService.get_orderable_menu_item, and passes the menu
 prices and quantities to the shared cart_pricing functions. The menu helper rounds discounted unit prices with
 ROUND_HALF_UP. Shared cart pricing functions calculate the subtotal, 12% food tax
 and restaurant delivery fee. Checkout saves the returned amounts as floats. The food

@@ -5,12 +5,12 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.repositories.cart_repository import CartRepository
-from app.repositories.menu_item_read_repository import MenuItemReadRepository
+from app.repositories.menu_item_repository import MenuItemRepository
 from app.repositories.order_repository import OrderRepository
 from app.repositories.restaurant_repository import RestaurantRepository
 from app.services.checkout_service import CheckoutService
 from app.services.cart_service import CartService
-from app.services.menu_item_read_service import MenuItemReadService
+from app.services.menu_item_service import MenuItemService
 from app.repositories.user_repository import UserRepository
 
 
@@ -43,7 +43,7 @@ def order_flow(tmp_path, monkeypatch, restaurants_path, menu_item_records):
             user = users.get_by_email(customer_email)
             return user is not None and user.active
 
-    menu = MenuItemReadService(MenuItemReadRepository(paths["menu_items"]), RestaurantRepository(paths["restaurants"]))
+    menu = MenuItemService(MenuItemRepository(paths["menu_items"]), RestaurantRepository(paths["restaurants"]))
 
     class ItemReader:
         def get_orderable_item(self, restaurant_id, item_id):

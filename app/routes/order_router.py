@@ -3,7 +3,7 @@ from pydantic import BaseModel
 
 from app.core.config import get_menu_items_path, get_orders_path, get_restaurants_path, get_carts_path
 from app.repositories.cart_repository import CartRepository
-from app.repositories.menu_item_read_repository import MenuItemReadRepository
+from app.repositories.menu_item_repository import MenuItemRepository
 from app.repositories.order_repository import OrderRepository
 from app.repositories.restaurant_repository import RestaurantRepository
 from app.routes.auth_router import get_active_customer
@@ -11,8 +11,8 @@ from app.schemas.order import Order
 from app.schemas.order_item import OrderItem
 from app.schemas.users import UserReading
 from app.services.checkout_service import CartCloseFailed, CheckoutService, InvalidCheckout, OrderSaveFailed
-from app.services.menu_item_read_service import (
-    MenuItemNotFoundError, MenuItemReadService, MenuItemUnavailableError, RestaurantNotFoundError,
+from app.services.menu_item_service import (
+    MenuItemNotFoundError, MenuItemService, MenuItemUnavailableError, RestaurantNotFoundError,
 )
 
 router = APIRouter(tags=["Orders"])
@@ -42,7 +42,7 @@ def get_checkout_service() -> CheckoutService:
         CartRepository(get_carts_path()),
         get_order_repository(),
         restaurant_repository,
-        MenuItemReadService(MenuItemReadRepository(get_menu_items_path()), restaurant_repository),
+        MenuItemService(MenuItemRepository(get_menu_items_path()), restaurant_repository),
     )
 
 

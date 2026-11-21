@@ -4,7 +4,7 @@ import pytest
 
 from app.schemas.cart import CartStoredLine
 from app.services.checkout_service import InvalidCheckout, OrderSaveFailed
-from app.services.menu_item_read_service import MenuItemNotFoundError, MenuItemUnavailableError, RestaurantNotFoundError
+from app.services.menu_item_service import MenuItemNotFoundError, MenuItemUnavailableError, RestaurantNotFoundError
 from app.tests.order_flow_fixtures import order_flow
 
 

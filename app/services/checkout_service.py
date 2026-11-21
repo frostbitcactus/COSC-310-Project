@@ -7,7 +7,7 @@ from app.repositories.order_repository import OrderRepository
 from app.repositories.restaurant_repository import RestaurantRepository
 from app.schemas.order import Order
 from app.schemas.users import UserReading
-from app.services.menu_item_read_service import MenuItemReadService
+from app.services.menu_item_service import MenuItemService
 from app.services.order_snapshot import snapshot_order
 from app.services.cart_service import CartService
 
@@ -35,7 +35,7 @@ class CheckoutService:
         cart_repository: CartRepository,
         order_repository: OrderRepository,
         restaurant_repository: RestaurantRepository,
-        menu_service: MenuItemReadService,
+        menu_service: MenuItemService,
     ):
         self.cart_repository = cart_repository
         self.cart_service = CartService(cart_repository)

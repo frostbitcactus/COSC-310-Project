@@ -2,17 +2,17 @@ from app.services.cart_response_service import CartResponseService
 from fastapi import APIRouter, Depends, HTTPException, Path
 from app.core.config import get_cart_path, get_menu_items_path, get_restaurants_path, get_users_path
 from app.repositories.cart_repository import CartRepository
-from app.repositories.menu_item_read_repository import MenuItemReadRepository
+from app.repositories.menu_item_repository import MenuItemRepository
 from app.repositories.restaurant_repository import RestaurantRepository
 from app.repositories.user_repository import UserRepository
 from app.routes.auth_router import get_active_customer
 from app.schemas.cart import CartAddRequest, CartQuantityRequest, CartResponse, CartStored
 from app.schemas.users import UserReading
 from app.services.cart_service import CartRuleError, CartService
-from app.services.menu_item_read_service import (
+from app.services.menu_item_service import (
     MenuItemNotFoundError,
     MenuItemUnavailableError,
-    MenuItemReadService,
+    MenuItemService,
     RestaurantNotFoundError,
 )
 
@@ -29,8 +29,8 @@ class CustomerReader:
 class MenuItemReader:
 
     def __init__(self):
-        self.service = MenuItemReadService(
-            MenuItemReadRepository(get_menu_items_path()), RestaurantRepository(get_restaurants_path())
+        self.service = MenuItemService(
+            MenuItemRepository(get_menu_items_path()), RestaurantRepository(get_restaurants_path())
         )
 
     def get_orderable_item(self, restaurant_id: str, menu_item_id: str):
@@ -89,7 +89,7 @@ def add_cart_item(request: CartAddRequest, current_user: UserReading = Depends(g
 
 def _cart_response(cart: CartStored) -> CartResponse:
     return CartResponseService(
-        MenuItemReadRepository(get_menu_items_path()), RestaurantRepository(get_restaurants_path())
+        MenuItemRepository(get_menu_items_path()), RestaurantRepository(get_restaurants_path())
     ).build(cart)
 
 
