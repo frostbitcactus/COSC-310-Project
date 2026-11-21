@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in | PAKD Lunch</title>
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./menu-item-form.css">
+</head>
+<body>
+    <main class="menu-editor">
+        <a href="./index.html">PAKD Lunch</a>
+
+        <section id="signed-in" hidden>
+            <h1>You are signed in</h1>
+            <p id="signed-in-as"></p>
+            <button id="sign-out" type="button">Sign out</button>
+        </section>
+
+        <section id="sign-in-section">
+            <h1>Sign in</h1>
+            <p id="login-status" class="auth-status" role="status" aria-live="polite"></p>
+            <form id="login-form" novalidate>
+                <fieldset id="login-fields">
+                    <legend>Your account</legend>
+                    <label for="login-email">Email</label>
+                    <input id="login-email" name="email" type="email" autocomplete="username" required>
+
+                    <label for="login-password">Password</label>
+                    <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+
+                    <button id="login-submit" type="submit">Sign in</button>
+                </fieldset>
+            </form>
+        </section>
+
+        <section id="register-section">
+            <h1>Create a customer account</h1>
+            <p id="register-status" class="auth-status" role="status" aria-live="polite"></p>
+            <form id="register-form" novalidate>
+                <fieldset id="register-fields">
+                    <legend>Your details</legend>
+                    <label for="register-name">Full name</label>
+                    <input id="register-name" name="full_name" autocomplete="name" required>
+
+                    <label for="register-email">Email</label>
+                    <input id="register-email" name="email" type="email" autocomplete="email" required>
+
+                    <label for="register-phone">Phone number</label>
+                    <input id="register-phone" name="phone_number" type="tel" placeholder="250-555-0123" required>
+                    <small>Use the format 250-555-0123.</small>
+
+                    <label for="register-address">Delivery address</label>
+                    <input id="register-address" name="address" autocomplete="street-address" required>
+
+                    <label for="register-password">Password</label>
+                    <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+                    <small>At least 8 characters.</small>
+
+                    <label for="register-confirm">Confirm password</label>
+                    <input id="register-confirm" name="confirm_password" type="password" autocomplete="new-password" required>
+
+                    <button id="register-submit" type="submit">Create account</button>
+                </fieldset>
+            </form>
+        </section>
+    </main>
+    <script type="module" src="./js/login.js"></script>
+</body>
+</html>
