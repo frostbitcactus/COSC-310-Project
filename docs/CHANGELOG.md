@@ -19,18 +19,6 @@ Example entry:
 - repository: Add RestaurantRepository with JSON read support. (#3, @davidibie)
 ```
 
-## [M2] - 2026-11-20
-
-### Changed
-- repository: Preserve stable cart IDs, atomic writes and one active cart per customer. (#125, #161, @xokado)
-- service: Share discounted prices, currency rounding, food tax and delivery totals with checkout. (#126, @xokado)
-- service: Preserve active-cart retrieval and close-after-order operations. (#125, @xokado)
-- service: Validate customer, item, quantity and restaurant rules before cart additions. (#162, @xokado)
-- api: Use real customer authentication and shared menu orderability for cart requests. (#163, @xokado)
-- service: Return current cart prices and authoritative totals. (#166, @xokado)
-- api: Update quantities, remove items and clear carts with persistence and ownership checks. (#169, @xokado)
-- service: Build authoritative cart lines and totals from effective prices and restaurant delivery fees. (#166, @xokado)
-- tests: Cover cart rounding, tax, empty carts, unavailable items, and stale lines. (#166, @xokado)
 
 ## [M1] - 2026-10-16
 

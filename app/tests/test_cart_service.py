@@ -105,3 +105,29 @@ def test_concurrent_adds_preserve_all_quantities(tmp_path):
     cart = CartRepository(path).get_active("customer@example.com")
     assert len(cart.items) == 1
     assert cart.items[0].quantity == 20
+
+
+def test_added_item_persists_after_reopening_storage(tmp_path):
+    service, repo = make_service(tmp_path)
+    added = service.add_item("customer@example.com", "rest-001", "menu-001", 2)
+    reopened = CartRepository(tmp_path / "carts.json")
+    saved = reopened.get_active("customer@example.com")
+    assert saved is not None
+    assert saved.id == added.id
+    assert saved.restaurant_id == "rest-001"
+    assert saved.items[0].menu_item_id == "menu-001"
+    assert saved.items[0].quantity == 2
+
+
+def test_mixed_restaurant_rejection_preserves_saved_file(tmp_path):
+    service, repo = make_service(tmp_path)
+    service.add_item("customer@example.com", "rest-001", "menu-001", 2)
+    path = tmp_path / "carts.json"
+    original = path.read_text(encoding="utf-8")
+    with pytest.raises(CartRuleError, match="another restaurant"):
+        service.add_item("customer@example.com", "rest-002", "menu-002", 1)
+    assert path.read_text(encoding="utf-8") == original
+    saved = CartRepository(path).get_active("customer@example.com")
+    assert saved is not None
+    assert saved.restaurant_id == "rest-001"
+    assert saved.items[0].quantity == 2
