@@ -39,15 +39,3 @@ def get_auth_secret_key() -> str:
 
 def get_access_token_minutes() -> int:
     return int(os.getenv("AUTH_TOKEN_MINUTES", "60"))
-
-def get_customers_paths() -> Path:
-    configured_path = os.getenv("CUSTOMER_DATA_PATH")
-    if configured_path:
-        return Path(configured_path).expanduser().resolve()
-    return PROJECT_ROOT / "data" / "customers.json"
-
-def get_restaurant_managers_path() -> Path:
-    configured_path = os.getenv("RESTAURANT_MANAGERS_DATA_PATH")
-    if configured_path:
-        return Path(configured_path).expanduser().resolve()
-    return PROJECT_ROOT / "data" / "restaurant_managers.json"

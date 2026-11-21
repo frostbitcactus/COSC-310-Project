@@ -1,4 +1,4 @@
-from app.schemas.restaurant_manager import RestaurantManagerReading
+from app.schemas.users import UserReading
 
 class RestaurantAuthenticationRequired(Exception):
     pass
@@ -7,7 +7,7 @@ class RestaurantPermissionDenied(Exception):
     pass
 
 class RestaurantManagerPermissionService:
-    def authorize_create_restaurant(self, restaurant_manager: RestaurantManagerReading | None) -> None:
+    def authorize_create_restaurant(self, restaurant_manager: UserReading | None) -> None:
         if restaurant_manager is None:
             raise RestaurantAuthenticationRequired("Authentication is required.")
 
@@ -20,7 +20,7 @@ class RestaurantManagerPermissionService:
         if restaurant_manager.restaurant_id is not None:
             raise RestaurantPermissionDenied("A restaurant manager can only create one restaurant.")
 
-    def authorize_update_restaurant(self, restaurant_manager: RestaurantManagerReading | None, restaurant_id: str) -> None:
+    def authorize_update_restaurant(self, restaurant_manager: UserReading | None, restaurant_id: str) -> None:
         if restaurant_manager is None:
             raise RestaurantAuthenticationRequired("Authentication is required.")
 

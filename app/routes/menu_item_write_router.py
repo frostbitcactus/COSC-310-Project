@@ -1,6 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, Path, Header
+from fastapi import APIRouter, Depends, HTTPException, Path
 
-from app.core.config import get_menu_items_path, get_restaurants_path, get_restaurant_managers_path
+from app.core.config import get_menu_items_path, get_restaurants_path
 from app.repositories.menu_item_write_repository import MenuItemWriteRepository
 from app.repositories.restaurant_repository import RestaurantRepository
 from app.schemas.menu_item import MenuItemReading, MenuItemWriting
@@ -11,59 +11,15 @@ from app.services.menu_item_write_service import (
 )
 
 from app.services.menu_item_read_service import MenuItemReadService, MenuItemReadRepository
-
-from app.repositories.restaurant_manager_repository import RestaurantManagerRepository
-from app.services.restaurant_manager_service import RestaurantManagerService, RestaurantManagerNotFound
+from app.routes.auth_router import get_current_restaurant_manager
+from app.schemas.users import UserReading
 from app.services.restaurant_manager_permission_service import RestaurantManagerPermissionService, RestaurantAuthenticationRequired, RestaurantPermissionDenied
-from app.schemas.restaurant_manager import RestaurantManagerReading
 
 def _menu_item_read_service() -> MenuItemReadService:
     return MenuItemReadService(MenuItemReadRepository(get_menu_items_path()), RestaurantRepository(get_restaurants_path()))
 
-def _restaurant_manager_service() -> RestaurantManagerService:
-    return RestaurantManagerService(RestaurantManagerRepository(get_restaurant_managers_path()))
-
 def _restaurant_manager_permission_service() -> RestaurantManagerPermissionService:
     return RestaurantManagerPermissionService()
-
-"""Temporary authentication waiting for P1's official authentication implementation.
-   Delete VALID_RESTAURANT_MANAGER_EMAILS once P1 implements authentication.
-"""
-
-VALID_RESTAURANT_MANAGER_EMAILS: set[str] = {
-    "noah.lindqvist.yeg@gmail.com",
-    "maya.deschamps.bc@gmail.com"
-}
-
-"""Temporary authentication waiting for P1's official authentication implementation
-    Change function definition of get_current_restaurant_manager_email once P1 implemented their part"""
-def get_current_restaurant_manager_email(
-    current_user_email: str | None = Header(
-        default=None,
-        alias="Current-User-Email",
-        description="Temporary logged-in restaurant manager email for testing"
-    )
-) -> str:
-
-    if not current_user_email:
-        raise HTTPException(status_code=401, detail="Authentication credentials were not provided.")
-
-    if current_user_email.lower() not in VALID_RESTAURANT_MANAGER_EMAILS:
-        raise HTTPException(status_code=401, detail="Invalid user credentials.")
-
-    return current_user_email.lower()
-
-def _get_current_restaurant_manager(current_user_email: str = Depends(get_current_restaurant_manager_email)) -> RestaurantManagerReading:
-    try:
-        restaurant_manager = _restaurant_manager_service().get_restaurant_manager(current_user_email)
-
-    except RestaurantManagerNotFound:
-        raise HTTPException(status_code=401, detail="Invalid user credentials.")
-
-    if restaurant_manager.role != "restaurant_manager":
-        raise HTTPException(status_code=403, detail="Only restaurant managers can perform this action.")
-
-    return restaurant_manager
 
 router = APIRouter(tags=["Menu"])
 
@@ -87,7 +43,7 @@ def get_menu_item_write_service() -> MenuItemWriteService:
 def create_menu_item(data: MenuItemWriting,
                      restaurant_id: str = Path(description="ID of the restaurant receiving the item."),
                      service: MenuItemWriteService = Depends(get_menu_item_write_service),
-                     current_manager: RestaurantManagerReading = Depends(_get_current_restaurant_manager)):
+                     current_manager: UserReading = Depends(get_current_restaurant_manager)):
 
     permission_service : RestaurantManagerPermissionService = _restaurant_manager_permission_service()
 
@@ -123,7 +79,7 @@ def create_menu_item(data: MenuItemWriting,
 def update_menu_item(data: MenuItemUpdating,
                      restaurant_id: str = Path(description="ID of the restaurant that owns the item."),
                      item_id: str = Path(description="ID of the menu item to update."),
-                     service: MenuItemWriteService = Depends(get_menu_item_write_service),current_manager: RestaurantManagerReading = Depends(_get_current_restaurant_manager)):
+                     service: MenuItemWriteService = Depends(get_menu_item_write_service),current_manager: UserReading = Depends(get_current_restaurant_manager)):
 
     permission_service : RestaurantManagerPermissionService = _restaurant_manager_permission_service()
 

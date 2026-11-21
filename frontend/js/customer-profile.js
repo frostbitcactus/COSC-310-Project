@@ -1,5 +1,4 @@
-    // Temporary customer information for testing. Replace this with the authenticated user's information, still waiting for P1's authentication system.
-    const CUSTOMER_EMAIL = "chloe.macleod.yyc@gmail.com"
+    import {apiRequest, logout} from "./api.js"
     let currentCustomer = null;
 
     function navigationTab()
@@ -30,11 +29,9 @@
         document.getElementById("address").value = customer.address
     }
 
-    // Temporary customer signout for testing. Replace this with the authenticated user's information, still waiting for P1's authentication system.
-    // Keep function signature but change function definition while keeping setTimeout(() => {window.location.href ="./index.html"}, 2000)
     function signOutCustomer()
     {
-        setTimeout(() => {window.location.href ="./index.html"}, 2000)
+        setTimeout(() => {logout()}, 2000)
     }
 
     async function getCustomerInformation()
@@ -42,15 +39,7 @@
         const messageResponse = document.getElementById("message-response")
         try
         {
-            const response = await fetch(
-                `/customers/${encodeURIComponent(CUSTOMER_EMAIL)}`,
-                {
-                    method: "GET",
-                    headers: {
-                        "Current-User-Email": CUSTOMER_EMAIL
-                    }
-                }
-            )
+            const response = await apiRequest("/customers/me")
 
             if(response.ok)
             {
@@ -105,17 +94,10 @@
         messageResponse.textContent = "Saving Changes..."
         try
         {
-            const response = await fetch(
-                `/customers/${encodeURIComponent(CUSTOMER_EMAIL)}`,
-                {
-                    method: "PATCH",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Current-User-Email": CUSTOMER_EMAIL
-                    },
-                    body: JSON.stringify(customer)
-                }
-            )
+            const response = await apiRequest("/customers/me", {
+                method: "PATCH",
+                body: customer
+            })
 
             if(response.ok)
             {
@@ -175,15 +157,7 @@
 
         try
         {
-            const response = await fetch(
-                `/customers/${encodeURIComponent(CUSTOMER_EMAIL)}/deactivate`,
-                {
-                    method: "POST",
-                    headers: {
-                        "Current-User-Email": CUSTOMER_EMAIL
-                    }
-                }
-            )
+            const response = await apiRequest("/customers/me/deactivate", {method: "POST"})
 
             if(response.ok)
             {

@@ -12,14 +12,18 @@ REST_ID = "rest-111111111111111"
 OTHER_REST_ID = "rest-222222222222222"
 ITEM_ID = "menu-aaaaaaaaaaaaaaa"
 
-def _assign_manager_to_restaurant(restaurant_managers_path, restaurant_id: str):
-    with open(restaurant_managers_path, "r") as file:
-        managers = json.load(file)
+MANAGER_EMAIL = "noah.lindqvist.yeg@gmail.com"
 
-    managers[0]["restaurant_id"] = restaurant_id
+def _assign_manager_to_restaurant(users_path, restaurant_id: str):
+    with open(users_path, "r") as file:
+        users = json.load(file)
 
-    with open(restaurant_managers_path, "w") as file:
-        json.dump(managers, file, indent=4)
+    for user in users:
+        if user["email"] == MANAGER_EMAIL:
+            user["restaurant_id"] = restaurant_id
+
+    with open(users_path, "w") as file:
+        json.dump(users, file, indent=4)
 
 
 @pytest.fixture
@@ -30,7 +34,7 @@ def item_payload():
 
 
 @pytest.fixture
-def isolated_menu_data(tmp_path, monkeypatch, item_payload, restaurant_managers_path):
+def isolated_menu_data(tmp_path, monkeypatch, item_payload, users_path):
     restaurants = tmp_path / "restaurants.json"
     menu = tmp_path / "menu_items.json"
     base = {"name": "Pizza Place", "cuisine": "Italian", "rating": 4.5, "review_count": 10,
@@ -40,9 +44,8 @@ def isolated_menu_data(tmp_path, monkeypatch, item_payload, restaurant_managers_
     menu.write_text(json.dumps([{**item_payload, "id": ITEM_ID, "restaurant_id": REST_ID}]))
     monkeypatch.setenv("RESTAURANTS_DATA_PATH", str(restaurants))
     monkeypatch.setenv("MENU_ITEMS_DATA_PATH", str(menu))
-    monkeypatch.setenv("RESTAURANT_MANAGERS_DATA_PATH",str(restaurant_managers_path))
 
-    _assign_manager_to_restaurant(restaurant_managers_path, REST_ID)
+    _assign_manager_to_restaurant(users_path, REST_ID)
     
     return restaurants, menu
 
@@ -54,7 +57,7 @@ def write_service(isolated_menu_data):
 
 
 @pytest.fixture
-def menu_client(isolated_menu_data):
+def menu_client(isolated_menu_data, auth_headers):
     with TestClient(app) as client:
-        client.headers.update({"Current-User-Email": "noah.lindqvist.yeg@gmail.com"})
+        client.headers.update(auth_headers(MANAGER_EMAIL))
         yield client

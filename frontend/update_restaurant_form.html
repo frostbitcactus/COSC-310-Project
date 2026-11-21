@@ -86,12 +86,8 @@
     <hr>
     <p id="message-response", style="font-size: 20px; text-align: center;"></p>
 </body>
-<script>
-
-    // Temporary restaurant manager information for testing. Replace this with P1's authenticated user's information.
-    const RESTAURANT_MANAGER_EMAIL = "noah.lindqvist.yeg@gmail.com"
-    // Temporary restaurant ID for testing. Replace this with the restaurant ID associated with the authenticated manager.
-    const RESTAURANT_ID = "rest-69dccb8159c94eb"
+<script type="module">
+    import {apiRequest} from "./js/api.js";
 
     function updateRestaurantDictionary()
     {
@@ -146,15 +142,21 @@
 
         try
         {
-            const response = await fetch(
-                `/restaurants/${encodeURIComponent(RESTAURANT_ID)}`,
-                {
-                    method: "GET",
-                    headers: {
-                        "Current-User-Email": RESTAURANT_MANAGER_EMAIL
-                    }
-                }
-            )
+            const signedIn = await apiRequest("/auth/me")
+            if(!signedIn.ok)
+            {
+                messageResponse.textContent = "You must log in to view your restaurant."
+                return
+            }
+
+            const manager = await signedIn.json()
+            if(!manager.restaurant_id)
+            {
+                messageResponse.textContent = "You do not manage a restaurant yet."
+                return
+            }
+
+            const response = await apiRequest(`/restaurants/${encodeURIComponent(manager.restaurant_id)}`)
 
             if(response.ok)
             {
@@ -185,7 +187,6 @@
         }
     }
 
-    // Temporary restaurant manager sign-out for testing. Waiting for P1's authentication system is integrated. Keep function but change the definition
     function signOutRestaurantManager()
     {
         setTimeout(() => {window.location.href ="./index.html"}, 2000)
@@ -229,13 +230,9 @@
 
         try 
         {
-            const response = await fetch(`/restaurants/${encodeURIComponent(restaurantID)}`, {
-            method: "PATCH",
-                headers : {
-                    "Content-Type" : "application/json",
-                    "Current-User-Email": RESTAURANT_MANAGER_EMAIL
-                },
-                body: JSON.stringify(restaurant)
+            const response = await apiRequest(`/restaurants/${encodeURIComponent(restaurantID)}`, {
+                method: "PATCH",
+                body: restaurant
             })
 
             if(response.ok)

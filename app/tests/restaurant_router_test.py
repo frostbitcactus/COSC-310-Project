@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 from app import main
 
 @pytest.fixture(autouse = True)
-def test_client_writing_updating(tmp_path, monkeypatch, restaurant_managers_path):
+def test_client_writing_updating(tmp_path, monkeypatch, users_path, auth_headers):
     restaurants_json = tmp_path / "restaurants.json"
     menu_item_json = tmp_path / "menu_items.json"
 
@@ -70,29 +70,28 @@ def test_client_writing_updating(tmp_path, monkeypatch, restaurant_managers_path
     with open(menu_item_json, "w") as file:
             json.dump(menu_items, file, indent = 4)
 
-    with open(restaurant_managers_path, "r") as file:
-        managers = json.load(file)
-
-    managers[0]["restaurant_id"] = None
-
-    with open(restaurant_managers_path, "w") as file:
-        json.dump(managers, file, indent=4)
+    _assign_manager_to_restaurant(users_path, None)
 
     monkeypatch.setenv("RESTAURANTS_DATA_PATH", str(restaurants_json))
 
     monkeypatch.setenv("MENU_ITEMS_DATA_PATH", str(menu_item_json))
-    monkeypatch.setenv("RESTAURANT_MANAGERS_DATA_PATH",str(restaurant_managers_path))
 
-def _assign_manager_to_restaurant(restaurant_managers_path, restaurant_id: str):
-    with open(restaurant_managers_path, "r") as file:
-        managers = json.load(file)
+    MANAGER_HEADERS.clear()
+    MANAGER_HEADERS.update(auth_headers(MANAGER_EMAIL))
 
-    managers[0]["restaurant_id"] = restaurant_id
+def _assign_manager_to_restaurant(users_path, restaurant_id: str | None):
+    with open(users_path, "r") as file:
+        users = json.load(file)
 
-    with open(restaurant_managers_path, "w") as file:
-        json.dump(managers, file, indent=4)
+    for user in users:
+        if user["email"] == MANAGER_EMAIL:
+            user["restaurant_id"] = restaurant_id
 
-MANAGER_HEADERS = {"Current-User-Email": "noah.lindqvist.yeg@gmail.com"}
+    with open(users_path, "w") as file:
+        json.dump(users, file, indent=4)
+
+MANAGER_EMAIL = "noah.lindqvist.yeg@gmail.com"
+MANAGER_HEADERS: dict[str, str] = {}
 client = TestClient(main.app)
 
 def _create_restaurant_dict() -> dict:
@@ -365,8 +364,8 @@ def test_update_restaurant_invalid_cuisine_router():
     assert restaurant["cuisine"] == "Italian"
 
 
-def test_update_restaurant_cannot_remove_category_in_use_router(restaurant_managers_path):
-    _assign_manager_to_restaurant(restaurant_managers_path, "rest-69dccb8159c94eb")
+def test_update_restaurant_cannot_remove_category_in_use_router(users_path):
+    _assign_manager_to_restaurant(users_path, "rest-69dccb8159c94eb")
 
     response = client.get("/restaurants/rest-69dccb8159c94eb")
     restaurant = response.json()

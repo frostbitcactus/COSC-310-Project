@@ -78,9 +78,8 @@
     <hr>
     <p id="message-response", style="font-size: 20px; text-align: center;"></p>
 </body>
-<script>
-    // Temporary email until P1 authentication is integrated.
-    const RESTAURANT_MANAGER_EMAIL = "noah.lindqvist.yeg@gmail.com";
+<script type="module">
+    import {apiRequest} from "./js/api.js";
 
     function createRestaurantDictionary()
     {
@@ -122,13 +121,9 @@
 
         try 
         {
-            const response = await fetch("/restaurants", {
-            method: "POST",
-            headers : {
-                    "Content-Type" : "application/json",
-                    "Current-User-Email": RESTAURANT_MANAGER_EMAIL
-                },
-                body: JSON.stringify(restaurant)
+            const response = await apiRequest("/restaurants", {
+                method: "POST",
+                body: restaurant
             })
 
             if(response.ok)

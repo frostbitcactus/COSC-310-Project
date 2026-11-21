@@ -57,18 +57,16 @@ class TokenResponse(BaseModel):
     expires_in: int
     user: UserReading
 
-class UserWriting(BaseModel):
-    email : EmailStr
-    full_name : str
-    phone_number : str = Field(pattern=r"^\d{3}-\d{3}-\d{4}$")
-    address: str = Field(min_length=1)
-    password_hash : str 
-    active : bool
-    role : str
-
 class UserUpdating(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    full_name : str | None  = None
+    full_name : str | None  = Field(default=None, min_length=1)
     phone_number : str | None =  Field(default=None, pattern=r"^\d{3}-\d{3}-\d{4}$")
     address: str | None = Field(default=None, min_length=1)
+
+    @model_validator(mode="after")
+    def reject_explicit_null(self):
+        for field_name in self.model_fields_set:
+            if getattr(self, field_name) is None:
+                raise ValueError(f"{field_name} cannot be null, leave it out to keep its value")
+        return self
