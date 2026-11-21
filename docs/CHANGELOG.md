@@ -19,11 +19,6 @@ Example entry:
 - repository: Add RestaurantRepository with JSON read support. (#3, @davidibie)
 ```
 
-## [M2] - 2026-11-20
-
-### Changed
-- repository: Preserve stable cart IDs, atomic writes and one active cart per customer. (#125, #161, @xokado)
-- service: Preserve active-cart retrieval and close-after-order operations. (#125, @xokado)
 
 ## [M1] - 2026-10-16
 

@@ -249,4 +249,26 @@
 - **Tool:** ChatGPT (OpenAI)
 - **Use:** ChatGPT helped review the persistent cart repository implementation and generate additional test coverage for the one-active-cart rule.
 - **Scope:** Cart creation, retrieval, updates, persistent JSON storage, and preventing multiple active carts for one customer.
-- **Checks:** 8 repository tests passed. Full suite: [Insert actual result].
+- **Checks:** 8 repository tests passed. Full suite: 252 passed, 1 dependency warning.
+
+## M2 - Issue #125
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/schemas/cart.py`, `app/repositories/cart_repository.py`, `app/services/cart_service.py`, `app/tests/test_cart_retrieval_close.py`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped implement and test the active-cart retrieval and close-after-order operations.
+- **Scope:** Retrieve an active customer cart and persist its closure after an order.
+- **Checks:** 6 targeted retrieval and closure tests passed before integration.
+- **PR:** #227; related to issue #125.
+
+## M2 - Issue #126
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/services/cart_pricing.py`, `app/tests/test_cart_pricing.py`, `docs/Cart-Rules.md`
+- **Label:** AI-ASSISTED
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** ChatGPT helped review and revise the pricing implementation to match our team's float-based money and rounding rules, and generated updated pricing tests.
+- **Scope:** Effective item prices, discounts, quantities, subtotal, tax, delivery fees, and total calculations.
+- **Checks:** Full Python suite: 252 passed, 1 dependency warning.
+
