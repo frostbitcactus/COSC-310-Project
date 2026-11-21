@@ -70,7 +70,6 @@ RESTAURANT_RECORDS: list[dict] = [
     _restaurant_record(EMPTY_MENU_RESTAURANT_ID, "Empty Kitchen"),
 ]
 
-
 @pytest.fixture
 def write_json():
     def write(path, records) -> None:

@@ -30,10 +30,14 @@ export async function setupMenuManager(document, request = fetch) {
         link.removeAttribute("href");
     }
 
-    async function readList(url) {
+    async function readJson(url) {
         const response = await request(url);
         if (!response.ok) throw new Error("The server could not load the data. Please try again.");
-        const data = await response.json();
+        return response.json();
+    }
+
+    async function readList(url) {
+        const data = await readJson(url);
         if (!Array.isArray(data)) throw new Error("The server returned an unexpected response.");
         return data;
     }
@@ -84,13 +88,23 @@ export async function setupMenuManager(document, request = fetch) {
         resetSelect(restaurantSelect, "Choose a restaurant");
         resetSelect(itemSelect, "Choose a menu item");
         reloadButton.disabled = true;
-        status.textContent = "Loading restaurants...";
+        status.textContent = "Loading your restaurant...";
         try {
-            restaurants = await readList("/restaurants");
-            for (const restaurant of restaurants) addOption(restaurantSelect, restaurant);
-            restaurantSelect.disabled = restaurants.length === 0;
-            status.textContent = restaurants.length ? "Choose a restaurant."
-                : "No restaurants found. Create a restaurant first, then reload this list.";
+            const manager = await readJson("/auth/me");
+            if (!manager.restaurant_id) {
+                status.textContent = "You do not manage a restaurant yet. Create a restaurant first, then reload.";
+                return;
+            }
+            restaurants = (await readList("/restaurants"))
+                .filter(restaurant => restaurant.id === manager.restaurant_id);
+            if (!restaurants.length) {
+                status.textContent = "Your restaurant could not be found. Please reload.";
+                return;
+            }
+            addOption(restaurantSelect, restaurants[0]);
+            restaurantSelect.value = restaurants[0].id;
+            restaurantSelect.disabled = false;
+            await loadMenu();
         } catch (error) {
             status.textContent = `Unable to load restaurants. ${error.message}`;
         } finally {
@@ -103,5 +117,6 @@ export async function setupMenuManager(document, request = fetch) {
 }
 
 if (typeof document !== "undefined") {
-    setupMenuManager(document);
+    const {apiRequest} = await import("./api.js");
+    setupMenuManager(document, apiRequest);
 }

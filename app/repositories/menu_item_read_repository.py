@@ -1,1 +1,0 @@
-from app.repositories.menu_item_repository import MenuItemRepository as MenuItemReadRepository

@@ -48,7 +48,7 @@ Reads and writes apply the same storage checks: the file must be a JSON list of 
 
 **Why:** cart, checkout and manager menu editing in M2 all depend on menu items, so one place now defines what a valid stored menu item is. A record that a write would refuse can no longer be read, and a record a write saves can always be read back.
 
-`menu_item_read_repository.py` and `menu_item_read_service.py` only re-export the new classes under their old names so open M2 branches keep importing them; remove them once those branches use `MenuItemRepository` and `MenuItemService`.
+Adding or updating a menu item requires the signed-in restaurant manager of that restaurant (`get_current_restaurant_manager` plus the ownership check in `RestaurantManagerPermissionService`).
 
 ## Work Split
 It is determined on "PAKD Lunch - Milestone 1 Work Split-2.pdf".

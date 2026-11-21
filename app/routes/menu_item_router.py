@@ -5,6 +5,11 @@ from app.repositories.menu_item_repository import MenuItemRepository
 from app.repositories.restaurant_repository import RestaurantRepository
 from app.schemas.menu_item import MenuItemReading, MenuItemWriting
 from app.schemas.menu_item_update import MenuItemUpdating
+from app.routes.auth_router import get_current_restaurant_manager
+from app.schemas.users import UserReading
+from app.services.restaurant_manager_permission_service import (
+    RestaurantManagerPermissionService, RestaurantPermissionDenied,
+)
 from app.services.menu_item_service import (
     InvalidMenuCategoryError,
     MenuItemIdConflictError,
@@ -22,6 +27,19 @@ def get_menu_item_service() -> MenuItemService:
         MenuItemRepository(get_menu_items_path()),
         RestaurantRepository(get_restaurants_path()),
     )
+
+
+def require_menu_owner(
+    restaurant_id: str = Path(description="ID of the restaurant whose menu is being changed."),
+    manager: UserReading = Depends(get_current_restaurant_manager),
+    service: MenuItemService = Depends(get_menu_item_service),
+) -> None:
+    if service.restaurant_repository.get_by_id(restaurant_id) is None:
+        raise HTTPException(status_code=404, detail="Restaurant not found")
+    try:
+        RestaurantManagerPermissionService().authorize_update_restaurant(manager, restaurant_id)
+    except RestaurantPermissionDenied as error:
+        raise HTTPException(status_code=403, detail=str(error)) from error
 
 
 def _not_found(error: LookupError) -> HTTPException:
@@ -94,11 +112,14 @@ def get_menu_item(
     response_model=MenuItemReading,
     status_code=201,
     summary="Add a menu item",
+    dependencies=[Depends(require_menu_owner)],
     description=(
         "Save an item under an existing restaurant and one of its categories. "
         "The server assigns its ID and calculates discount values in the response."
     ),
     responses={
+        401: {"description": "Sign-in required"},
+        403: {"description": "Only the restaurant owner may change its menu"},
         404: {"description": "Restaurant not found"},
         422: {"description": "Invalid item or category"},
         503: {"description": "Unique ID could not be allocated"},
@@ -123,12 +144,15 @@ def create_menu_item(
     "/restaurants/{restaurant_id}/menu/{item_id}",
     response_model=MenuItemReading,
     summary="Update a menu item",
+    dependencies=[Depends(require_menu_owner)],
     description=(
         "Change only supplied fields on an item belonging to the restaurant. "
         "Keep its ID and restaurant association. "
         "Reject explicit nulls and categories outside the restaurant's menu categories."
     ),
     responses={
+        401: {"description": "Sign-in required"},
+        403: {"description": "Only the restaurant owner may change its menu"},
         404: {"description": "Restaurant or item not found"},
         422: {"description": "Invalid update or category"},
     },

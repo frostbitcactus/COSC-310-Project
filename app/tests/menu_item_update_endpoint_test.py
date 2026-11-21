@@ -68,14 +68,14 @@ def test_update_endpoint_persists_partial_changes(menu_client, isolated_menu_dat
     assert MenuItemRepository(menu).get_by_id(ITEM_ID, REST_ID).model_dump(mode="json") == stored
 
 
-@pytest.mark.parametrize("restaurant_id,item_id", [
-    ("rest-333333333333333", ITEM_ID), (REST_ID, "menu-bbbbbbbbbbbbbbb"), (OTHER_REST_ID, ITEM_ID),
+@pytest.mark.parametrize("restaurant_id,item_id,status", [
+    ("rest-333333333333333", ITEM_ID, 404), (REST_ID, "menu-bbbbbbbbbbbbbbb", 404), (OTHER_REST_ID, ITEM_ID, 403),
 ])
-def test_update_missing_or_wrong_parent_does_not_write(menu_client, isolated_menu_data, restaurant_id, item_id):
+def test_update_missing_or_wrong_parent_does_not_write(menu_client, isolated_menu_data, restaurant_id, item_id, status):
     _, menu = isolated_menu_data
     before = menu.read_bytes()
     response = menu_client.patch(f"/restaurants/{restaurant_id}/menu/{item_id}", json={"name": "Changed"})
-    assert response.status_code == 404
+    assert response.status_code == status
     assert menu.read_bytes() == before
 
 
