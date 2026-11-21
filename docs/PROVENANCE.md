@@ -240,3 +240,16 @@
 - **Use:** I gathered all the relevant information from our team's Discord messages and what I remembered from our weekly Saturday meetings. I used ChatGPT to help organize the information, draft the Scrum report, and improve its wording and formatting.
 - **Scope:** Documented our sprint planning, team progress, blockers, dependencies, PR reviews, and retrospective using the information I collected.
 - **Checks:** Reviewed the report against our Discord conversations to make sure the information was accurate and relevant. The report was prepared for teammate review.
+
+
+## M2 - Issue #126
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/services/cart_pricing.py`, `app/tests/test_cart_pricing.py`, `docs/Cart-Rules.md`
+- **Label:** AI-ASSISTED
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** ChatGPT helped review and revise the pricing implementation to match our team's float-based money and rounding rules, and generated updated pricing tests.
+- **Scope:** Effective item prices, discounts, quantities, subtotal, tax, delivery fees, and total calculations.
+- **Checks:** [Add actual pytest results after testing.]
+
+
