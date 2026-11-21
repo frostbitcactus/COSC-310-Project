@@ -4,6 +4,7 @@ from app.repositories.menu_item_write_repository import MenuItemWriteRepository
 from app.repositories.restaurant_repository import RestaurantRepository
 from app.schemas.menu_item import MenuItemReading, MenuItemWriting
 from app.schemas.menu_item_update import MenuItemUpdating
+from app.services.menu_item_response import to_menu_item_reading
 
 
 class MenuItemNotFoundError(LookupError):
@@ -16,15 +17,6 @@ class InvalidMenuCategoryError(ValueError):
 
 class MenuItemIdConflictError(RuntimeError):
     pass
-
-
-def to_menu_item_reading(item: dict) -> MenuItemReading:
-    discounted_price = round(item["original_price"] * (1 - item["discount_fraction"]), 2)
-    return MenuItemReading(
-        **item,
-        discounted_price=discounted_price,
-        is_discounted=item["discount_fraction"] > 0,
-    )
 
 
 class MenuItemWriteService:
