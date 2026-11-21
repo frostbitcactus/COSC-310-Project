@@ -4,7 +4,9 @@
 
 ## Requirements
 
-Python 3.14 is required. Node.js is needed only to run the frontend JavaScript tests.
+Use Python 3.14. Node.js is needed to run the frontend JavaScript tests.
+
+Check Python with `python3.14 --version` on Mac/Linux or `py -3.14 --version` on Windows.
 
 ## Setup
 
@@ -13,7 +15,7 @@ git clone https://github.com/frostbitcactus/COSC-310-Project.git
 cd COSC-310-Project
 ```
 
-Create and activate a virtual environment.
+Create and activate a virtual environment from the repository root.
 
 **Mac/Linux:**
 
@@ -29,7 +31,7 @@ py -3.14 -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-Install dependencies from the repository root:
+Install the dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
@@ -45,131 +47,203 @@ python -m uvicorn app.main:app --reload
 - Interactive API documentation: http://127.0.0.1:8000/docs
 - Health check: http://127.0.0.1:8000/health
 
-The bare http://127.0.0.1:8000/ address has no page and returns 404.
+The bare http://127.0.0.1:8000/ address returns 404 because no page is registered there.
+Stop the server with Ctrl+C. Changes saved to the selected JSON files remain after a restart.
+
+## Customer workflow
+
+1. Open `/app/login.html` and register or sign in as an active customer.
+2. Open `/app/`, find a restaurant, and open its menu.
+3. Add an available item. The item details page also lets you choose a quantity.
+4. Open `/app/cart.html` to view backend totals, change quantities, remove items or clear the cart.
+5. Choose Continue to checkout. `/app/checkout.html` previews the current total and lets you place the order.
+6. The confirmation page displays the saved order. `/app/order-history.html` lists your own orders.
+
+A cart holds items from one restaurant. To order from another restaurant, clear the existing cart first.
+An empty cart or a cart with unavailable items cannot be checked out. The backend checks again on submission.
+
+Checkout accepts the recalculated total if a price changes after the preview. The confirmation shows the amount saved.
+The backend ignores totals supplied by the browser, saves the order, and only then closes the cart.
+
+## Authentication
+
+- `POST /auth/register` creates an active customer and returns 201. Duplicate emails return 409 and invalid input returns 422.
+- `POST /auth/login` accepts email and password and returns a bearer token and safe user information.
+- `GET /auth/me` returns the signed-in account.
+
+Use `Authorization: Bearer <access_token>` on protected requests. In `/docs`, execute login,
+copy the access token, then paste it into Authorize. A missing, invalid or expired token,
+or a token for a deactivated account, returns 401. A valid account with the wrong role returns 403.
+Signing out clears the saved browser session. Passwords are stored as hashes and are never returned by the API.
+
+Demo accounts are in `data/users.json`. These passwords are for the representative demo data only:
+
+- Active customer: `liam.vance.kelowna@gmail.com`, password `Cedar-Forest`.
+- Restaurant manager: `noah.lindqvist.yeg@gmail.com`, password `Maple-Harbour`.
+- Another active customer: `chloe.macleod.yyc@gmail.com`, password `Prairie-Chinook`.
+
+`AUTH_SECRET_KEY` sets the token-signing secret. Without it, a new secret is generated on startup,
+so users must sign in again after restarting. `AUTH_TOKEN_MINUTES` defaults to 60.
+Never commit a real secret key. Use the same configured secret if running multiple workers.
 
 ## API endpoints
 
-- `GET /health` checks whether the app is running.
-- `GET /restaurants` lists restaurants. Optional `name` and `cuisine` query parameters filter the results without case sensitivity. For example: `/restaurants?name=pizza&cuisine=Italian`. No matches returns an empty list.
-- `GET /restaurants/{restaurant_id}` returns one restaurant, or 404 if it does not exist.
-- `POST /restaurants` creates a restaurant and returns 201 with a generated ID.
-- `PATCH /restaurants/{restaurant_id}` updates submitted restaurant fields. It returns 400 if a required field is explicitly null or a removed category is still used by a menu item, and 404 if the restaurant does not exist.
-- `GET /restaurants/{restaurant_id}/menu` lists that restaurant's menu, including unavailable items. An empty menu returns an empty list. An unknown restaurant returns 404.
-- `GET /restaurants/{restaurant_id}/menu/{item_id}` returns one menu item. An unknown restaurant, missing item, or item belonging to another restaurant returns 404.
+### Restaurants and menus
+
+- `GET /health` checks application health.
+- `GET /restaurants` lists restaurants. Optional name and cuisine filters ignore case. No matches returns an empty list.
+- `GET /restaurants/{restaurant_id}` returns a restaurant or 404.
+- `GET /restaurants/{restaurant_id}/menu` lists its menu, including unavailable items. An empty menu returns an empty list; an unknown restaurant returns 404.
+- `GET /restaurants/{restaurant_id}/menu/{item_id}` returns one item. A missing item or wrong restaurant returns 404.
+- `POST /restaurants` creates a restaurant and returns 201.
+- `PATCH /restaurants/{restaurant_id}` updates supplied fields.
 - `POST /restaurants/{restaurant_id}/menu` creates a menu item and returns 201.
-- `PATCH /restaurants/{restaurant_id}/menu/{item_id}` updates submitted item fields and returns 200. Missing items and items belonging to another restaurant return 404.
+- `PATCH /restaurants/{restaurant_id}/menu/{item_id}` updates supplied item fields.
 
-For menu item writes, names and categories cannot be blank. Prices cannot be negative and are rounded to two decimal places. `discount_fraction` is between 0 and 1. Categories must belong to the item's restaurant. Invalid input returns 422. IDs are generated by the service and cannot be changed by clients. Omitted PATCH fields remain unchanged; explicit null values are rejected for menu item updates.
+For example, `/restaurants?name=pizza&cuisine=Italian` applies both filters.
+Restaurant and menu writes require an active restaurant manager. Managers can update only their own restaurant
+and its menu items. A manager without a restaurant can create one, which is then linked to their account.
+A manager already linked to a restaurant cannot create another one. Signed-out writes return 401;
+a signed-in user with the wrong role or ownership returns 403.
 
-The service calculates `discounted_price` and `is_discounted` for responses rather than storing them separately.
+Menu prices cannot be negative. Discount fractions range from 0 to 1, and an item's category must belong to its restaurant.
+The service calculates discounted_price and is_discounted for responses. IDs cannot be changed by clients.
+Omitted PATCH fields remain unchanged. Explicit nulls in menu updates and invalid field values return 422.
 
-### Authentication
+### Customer profile
 
-- `POST /auth/register` creates an active customer account and returns 201. A duplicate email returns 409; invalid input, or sending fields such as `id`, `role` or `active`, returns 422.
-- `POST /auth/login` takes `{"email": ..., "password": ...}` and returns 200 with an `access_token`, its lifetime in seconds and the signed-in user. A wrong email or password returns 401 without saying which was wrong; a deactivated account returns 403.
-- `GET /auth/me` returns the signed-in user, or 401.
+- `GET /customers/me` returns the signed-in customer's profile.
+- `PATCH /customers/me` updates full_name, phone_number and address. Omitted fields stay unchanged.
+- `POST /customers/me/deactivate` permanently deactivates the account.
 
-Protected endpoints expect the header `Authorization: Bearer <access_token>`. In `/docs`, sign in with `POST /auth/login`, copy the `access_token`, then use the **Authorize** button. Missing, invalid or expired tokens, and tokens for deactivated accounts, return 401. A signed-in user whose role is not allowed returns 403. Signing out discards the token in the browser. The full contract is in `scrum/api_contract.md`.
+These routes require an active customer. Missing or rejected credentials return 401 and other roles return 403.
+Email, role and active cannot be changed through the profile update. Explicit nulls, empty required fields,
+invalid phone numbers and protected fields return 422. Phone numbers use the format 250-555-0148.
+Deactivation updates the shared users.json record, blocks future login and rejects existing tokens.
+Use a disposable registered account when demonstrating deactivation.
 
-Demo accounts in `data/users.json` (demonstration passwords only):
+### Cart
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Customer | liam.vance.kelowna@gmail.com | Cedar-Forest |
-| Customer | chloe.macleod.yyc@gmail.com | Prairie-Chinook |
-| Customer | marcus.chen.vic@gmail.com | Ocean-Ferry |
-| Restaurant manager | noah.lindqvist.yeg@gmail.com | Maple-Harbour |
-| Restaurant manager | maya.deschamps.bc@gmail.com | River-Canyon |
-| Admin | pakd.admin@example.com | Summit-Admin |
+All cart endpoints use the signed-in customer's identity from the bearer token.
+
+- `GET /cart` returns the active cart and current totals, or 404 if no active cart exists.
+- `POST /cart/items` accepts restaurant_id, menu_item_id and quantity, returning 201.
+- `PATCH /cart/items/{menu_item_id}` changes quantity. Zero removes the item; positive quantities must be integers from 1 to 50.
+- `DELETE /cart/items/{menu_item_id}` removes one item.
+- `DELETE /cart` clears the cart and its restaurant association.
+
+Invalid quantities, unavailable or missing items, and attempts to mix restaurants return 422 when adding.
+Missing carts or missing cart lines return 404 for editing operations. Rejected requests keep the saved cart unchanged.
+
+### Checkout and orders
+
+- `GET /checkout` previews the cart using current prices and availability.
+- `POST /checkout` saves an order and returns 201, then closes the cart.
+- `GET /orders` returns only the signed-in customer's orders, newest saved record first. No orders returns an empty list.
+- `GET /orders/{order_id}` returns a saved order, 404 for an unknown order, or 403 for another customer's order.
+
+Checkout rejects an invalid cart, unavailable item, invalid quantity or subtotal below the delivery minimum with 400.
+A missing menu item returns 404. A failed order save returns 503 and keeps the cart.
+If the order saves but closing the cart fails, 503 includes the saved order_id and the page offers its receipt.
+Checking out that same cart again is blocked to avoid a duplicate order.
+
+Totals include the current discounted food prices, 12% food tax and the restaurant's delivery fee.
+Cart amounts are returned as decimal strings such as "32.00". Checkout and order prices are JSON numbers such as 32.0.
+Orders save the purchased item ID, name, quantity and unit price, so later menu changes do not change the saved order.
+See `docs/checkout-design.md` for the checkout sequence, evidence and consistency limits.
 
 ## Frontend pages
 
-- `/app/` lists restaurants and provides search/filter controls.
-- `/app/login.html` signs in, registers a customer account and signs out.
-- `/app/restaurant.html?restaurant_id=ID` shows a selected restaurant.
-- `/app/menu.html?restaurant_id=ID` shows its menu.
-- `/app/menu-item.html?restaurant_id=ID&item_id=ITEM_ID` shows one menu item.
-- `/app/create_restaurant_form.html` creates a restaurant.
-- `/app/update_restaurant_form.html` updates a restaurant using its ID.
-- `/app/menu-item-form.html?restaurant_id=ID` adds a menu item.
-- `/app/menu-item-form.html?restaurant_id=ID&item_id=ITEM_ID` edits a menu item.
+- `/app/` provides restaurant discovery and search.
+- `/app/login.html` provides registration, login and logout.
+- `/app/restaurant.html?restaurant_id=ID` displays restaurant details.
+- `/app/menu.html?restaurant_id=ID` displays its menu.
+- `/app/menu-item.html?restaurant_id=ID&item_id=ITEM_ID` displays one item.
+- `/app/customer-profile.html` displays and edits the signed-in customer profile and offers account deactivation.
+- `/app/cart.html` displays and edits the active cart.
+- `/app/checkout.html` previews and submits checkout.
+- `/app/order-confirmation.html?order_id=ORDER_ID` displays the saved order.
+- `/app/order-history.html` lists the signed-in customer's orders.
+- `/app/restaurant_manager_interface.html` links the restaurant and menu management screens.
+- `/app/create_restaurant_form.html` and `/app/update_restaurant_form.html` provide restaurant forms.
+- `/app/menu-item-form.html?restaurant_id=ID` adds an item; adding `&item_id=ITEM_ID` edits one.
 
-Open `/app/restaurant_manager_interface.html` from the homepage's Restaurant Manager link. Under Manage menu items, select a restaurant, then use Add menu item or select an existing item and use Edit selected item. The links supply the IDs automatically. An empty menu still allows adding its first item. Reload restaurants after creating a new restaurant.
-
-Replace ID and ITEM_ID with real IDs from API responses or representative data. These pages use the running API. Use the links on the restaurant and menu pages to navigate between screens.
+Replace the example IDs with values from the representative JSON files or API responses.
+The running API supplies the pages' data. The shared authentication helper attaches the token to protected requests.
 
 ## Data and configuration
 
-Representative data is stored in `data/restaurants.json`, `data/menu_items.json` and `data/users.json`. Each menu item references an existing restaurant ID and a category from that restaurant. Each restaurant manager in `data/users.json` references one existing restaurant ID.
+Representative restaurants, menu items and users are in `data/restaurants.json`, `data/menu_items.json`
+and `data/users.json`. Cart and order files are created when the first cart and order are saved.
+Customer profile changes and deactivation are saved in the same users.json used for login.
+All files contain JSON lists. Customer references use the permanent lowercase email; restaurant, menu,
+cart and order records use stable IDs.
 
-By default, `app/core/config.py` locates these files relative to the project root. To use separate data, set `RESTAURANTS_DATA_PATH`, `MENU_ITEMS_DATA_PATH` and `USERS_DATA_PATH` before starting the app. Use paths to JSON files containing lists of records. The menu file's parent directory must already exist, and the restaurant file must already exist.
+Data paths default to files under the project's `data/` directory:
+
+- `RESTAURANTS_DATA_PATH` selects restaurants.json.
+- `MENU_ITEMS_DATA_PATH` selects menu_items.json.
+- `USERS_DATA_PATH` selects users.json.
+- `CART_DATA_PATH` selects carts.json. `CARTS_DATA_PATH` is also supported; CART_DATA_PATH takes priority if both are set.
+- `ORDERS_DATA_PATH` selects orders.json.
+
+Set overrides before starting the server. The selected restaurant/menu/user files must contain valid representative records.
+Create their parent directories first. Cart and order repositories can create their parent directories and initially missing files.
 
 **Mac/Linux example:**
 
 ```bash
-export RESTAURANTS_DATA_PATH="/absolute/path/restaurants.json"
-export MENU_ITEMS_DATA_PATH="/absolute/path/menu_items.json"
+export ORDERS_DATA_PATH="/absolute/path/demo/orders.json"
+export CART_DATA_PATH="/absolute/path/demo/carts.json"
 python -m uvicorn app.main:app --reload
 ```
 
 **Windows PowerShell example:**
 
 ```powershell
-$env:RESTAURANTS_DATA_PATH = "C:\path\restaurants.json"
-$env:MENU_ITEMS_DATA_PATH = "C:\path\menu_items.json"
+$env:ORDERS_DATA_PATH = "C:\path\demo\orders.json"
+$env:CART_DATA_PATH = "C:\path\demo\carts.json"
 python -m uvicorn app.main:app --reload
 ```
 
-Stop the server with Ctrl+C. Saved changes remain in the selected files when the app restarts.
-
-Sign-in tokens are signed with `AUTH_SECRET_KEY`. If it is not set, a random key is generated when the app starts, so signed-in users must sign in again after a restart. Tokens last `AUTH_TOKEN_MINUTES` minutes (default 60). Never commit a real secret key.
+Use isolated copies for demo changes you do not want saved to the representative data.
+Tests select temporary data automatically.
 
 ## Run the tests
 
-From the repository root with the virtual environment active:
+From the repository root, with the virtual environment active:
 
 ```bash
 python -m pytest
 ```
 
-The tests are in `app/tests/` and use temporary data for isolated checks. The server does not need to run for these tests.
-
+The server does not need to be running. Python tests are under `app/tests/` and use isolated data.
 Run the frontend JavaScript tests with Node.js:
 
 ```bash
-node --test frontend/tests/menu-item-logic.test.mjs frontend/tests/menu-item-form.test.mjs frontend/tests/menu-manager.test.mjs frontend/tests/auth-session.test.mjs
+node --test frontend/tests/*.test.mjs
 ```
 
-GitHub Actions runs the Python suite on pull requests and pushes to main. The JavaScript tests are run separately.
+Run the checkout workflow on its own with:
+
+```bash
+python -m pytest app/tests/order_workflow_test.py
+```
+
+GitHub Actions runs the Python suite on pull requests and pushes to main.
+Record the final test result from the submitted commit in `docs/milestones/M2.md`.
 
 ## Repository structure
 
-- `app/main.py` creates the app, registers routers, and serves the frontend.
-- `app/routes/` receives API requests and returns HTTP responses.
-- `app/services/` handles business rules and calculated values.
-- `app/repositories/` reads and writes persistent JSON data.
-- `app/schemas/` defines and validates request, stored, and response data.
-- `app/core/` provides data-file configuration.
-- `app/tests/` contains Python tests.
-- `frontend/` contains the pages, styles, and JavaScript.
-- `frontend/tests/` contains menu item form JavaScript tests.
+- `app/main.py` creates FastAPI, registers routes and serves the frontend.
+- `app/routes/` handles HTTP requests and responses.
+- `app/services/` owns business rules, shared calculations, manager permissions and checkout coordination.
+- `app/services/menu_item_service.py` and `app/repositories/menu_item_repository.py` handle both menu reads and writes.
+- `app/repositories/` loads and saves JSON records.
+- `app/schemas/` defines request, stored and response models.
+- `app/core/` holds data paths and authentication settings.
+- `app/tests/` contains the Python tests.
+- `frontend/` contains HTML, CSS and JavaScript; `frontend/tests/` contains its automated tests.
 - `data/` contains representative JSON records and image assets.
-- `docs/` contains provenance, changelog, and validation notes.
-- `scrum/` contains team agreements, contracts, and project records.
-
-## Checkout and orders
-
-After signing in as a customer, open /app/checkout.html to preview and place an
-order from your active cart. /app/order-history.html lists your saved orders and
-links to /app/order-confirmation.html?order_id=ORDER_ID.
-
-- GET /checkout checks the cart and returns the current total.
-- POST /checkout saves an order using current menu prices, then closes the cart.
-- GET /orders lists your orders.
-- GET /orders/{order_id} retrieves one saved order.
-
-ORDERS_DATA_PATH and CARTS_DATA_PATH select isolated order and cart JSON files.
-Checkout uses the shared cart calculation, including 12% tax on food and the
-restaurant delivery fee. The saved order retains its purchased item details.
-
-The current checkout/cart-page integration limits are in docs/checkout-design.md.
+- `docs/` contains milestone documentation, provenance and validation evidence.
+- `scrum/` contains the team agreement, API/storage contracts and project records.

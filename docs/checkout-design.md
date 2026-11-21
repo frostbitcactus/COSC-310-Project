@@ -6,9 +6,9 @@ following the November 19 team discussion. The shared authentication token ident
 
 The checkout service reads CartService.get_active_cart(email), retrieves each current
 menu item through MenuItemService.get_orderable_menu_item, and passes the menu
-prices and quantities to the shared cart_pricing functions. The menu helper rounds discounted unit prices with
-ROUND_HALF_UP. Shared cart pricing functions calculate the subtotal, 12% food tax
-and restaurant delivery fee. Checkout saves the returned amounts as floats. The food
+prices and quantities to the shared cart_pricing functions. The shared menu helper rounds discounted unit prices with
+ROUND_HALF_UP. Cart pricing calculates the food subtotal, 12% food tax and
+restaurant delivery fee using its shared rounding functions. Checkout saves the returned amounts as floats. The food
 subtotal must meet the restaurant delivery minimum.
 
 The order snapshot copies purchased IDs, names, quantities and unit prices. Read
@@ -45,23 +45,22 @@ reopens order storage, and retrieves the saved order. Page route tests verify th
 cart links and that all three order pages are served. JavaScript tests cover cart
 link visibility and checkout states. A manual browser walkthrough remains useful.
 
-Local dependencies used for integration come from the team branches
-feature/m2-auth-request-helper, feature/162-cart-add-rules,
-feature/126-cart-pricing-totals, and features/milestone-2/menu_availability.
-The cart and email authentication integration also uses commit a84f51b from
-feature/171-real-cart-integration. These team changes require review and merge
-coordination before this integration can merge into main.
+## Integration and verification
 
-## Verification
+The authentication, cart, checkout, order and customer/manager integration is now
+merged into main. Menu reads and writes use the shared MenuItemService and
+MenuItemRepository. The active menu router checks manager ownership before writes;
+profile operations use the same user records and bearer dependency as login.
 
-The integrated branch passed 437 Python tests with one existing TestClient
-dependency warning, plus 85 JavaScript tests. The Python run used the requirements
-from Ammaar's authentication branch in an isolated environment. The tests include
-failed order serialization preserving an existing file, concurrent order saves,
-and two concurrent checkout calls creating one order.
+Main commit f1a508e821ec8e03f3caf76397d401ae28679198 passed 503 Python tests
+with one existing TestClient dependency warning and 86 JavaScript tests.
+The Python environment was created from requirements.txt. Tests include order
+save failures, concurrent saves/checkouts, reopened storage, real authenticated
+cart-to-order requests, and rejected menu writes preserving stored data.
 
 Run Python checks with python -m pytest. Run frontend checks with
-node --test frontend/tests/*.test.mjs.
+node --test frontend/tests/*.test.mjs. Rerun both against the final submitted
+commit and record that commit and result in docs/milestones/M2.md before tagging.
 
 ## Issue status
 
@@ -77,8 +76,8 @@ node --test frontend/tests/*.test.mjs.
 
 Order total_price, item unit_price and CheckoutPreview amounts use float in Python
 and JSON numbers in storage and responses. The shared pricing helpers round
-amounts to cents. The frontend formats these strings
+amounts to cents. The frontend formats these values
 for display without calculating the amount charged.
 
-The workflow PR includes the checkout, confirmation and history branches so its
-page and API checks run together. Merge those feature PRs first when preparing main.
+The workflow test exercises the merged checkout, confirmation and history
+implementation alongside the real shared authentication and cart dependencies.

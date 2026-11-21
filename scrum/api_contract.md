@@ -204,3 +204,32 @@ The fields agreed in the "Milestone 2 - API Contracts" document:
     - A manager cannot deactivate a restaurant.
 - Admin: signs in only. Admin features and permissions will be agreed in M3.
 - Customer self-deactivation is permanent; a deactivated account cannot sign in or use existing tokens.
+
+
+## M2 Checkout and Order Contract
+
+Owner: P4. Related issues: #120, #175-#179, #181-#183.
+
+- Checkout and order routes use get_active_customer from app/routes/auth_router.py.
+- customer_id in saved orders is the signed-in account's permanent lowercase email.
+- GET /checkout returns cart_id, customer_id, restaurant_id, purchased item previews, subtotal and total_price.
+- POST /checkout returns 201 with the saved Order. The server reads the active cart; client totals are ignored.
+- A price change is accepted at the recalculated total. The confirmation displays that saved total.
+- The total uses the shared cart pricing functions, including 12% food tax and the restaurant delivery fee.
+- An order has order_id (order- plus 15 lowercase hex characters), customer_id, restaurant_id,
+  creation_time (UTC), total_price, order_status (initially placed) and a nonempty items list.
+- Each purchased item stores item_id, name, quantity and unit_price. These are snapshots, not live menu references.
+- Order prices use float in Python and numbers in JSON. Checkout uses the shared pricing helpers
+  to round amounts to cents before saving the snapshot.
+- GET /orders returns only the signed-in customer's saved records, newest saved record first; no records returns [].
+- GET /orders/{order_id} returns 200 for the customer's order, 403 for another customer's order and 404 if missing.
+- Protected requests return 401 for missing/rejected credentials and 403 for a wrong role.
+- Checkout returns 400 for an invalid/empty cart, unavailable item, invalid quantity or unmet delivery minimum;
+  missing menu resources return 404. No order is saved for a validation failure.
+- Saving occurs before CartService.close_cart(cart_id). A save error returns 503 without clearing the cart.
+- If saving succeeds but closing fails, 503 includes detail.message and detail.order_id. The stored cart_id
+  blocks another order for that same cart. There is no atomic transaction across the order and cart files.
+- M2 excludes payments, delivery integration, a complete order lifecycle and full multi-process recovery.
+
+The concrete implementation and test evidence are in docs/checkout-design.md. Final release checks must
+run against the submitted main commit; earlier branch-local passes do not prove the final submission.
