@@ -42,7 +42,6 @@ def get_cart_path() -> Path:
 def get_carts_path() -> Path:
     return get_cart_path()
 
-
 def get_orders_path() -> Path:
     configured_path = os.getenv("ORDERS_DATA_PATH")
     if configured_path:
