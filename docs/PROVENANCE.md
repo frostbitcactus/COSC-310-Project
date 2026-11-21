@@ -440,6 +440,22 @@
 - **Tool:** OpenAI Codex
 - **Use:** AI wrote the tests and helped explain them.
 
+## M2 - Issue #179 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** app/tests/order_workflow_test.py
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
+
+## M2 - Cart checkout integration follow-up
+
+- **Student:** David Ibie (@davidibie)
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Files:** `app/tests/order_workflow_test.py`
+- **Use:** AI wrote the full API workflow test.
+
 ## M2 - Issue #183 tests
 
 - **Student:** David Ibie (@davidibie)
@@ -459,6 +475,26 @@
 ## M2 - Order frontend
 
 - **Student:** David Ibie (@davidibie)
+- **Files:** `frontend/checkout.html`, `frontend/js/checkout.js`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the pages and JavaScript.
+
+## M2 - Issue #182 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** frontend/tests/order-confirmation.test.mjs
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
+
+## M2 - Issue #183 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** frontend/tests/order-history.test.mjs
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
 - **Files:** `frontend/order-history.html`, `frontend/js/order-history.js`
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
