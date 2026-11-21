@@ -1,10 +1,10 @@
 import pytest
 
-from app.repositories.menu_item_read_repository import MenuItemReadRepository
+from app.repositories.menu_item_repository import MenuItemRepository
 from app.repositories.restaurant_repository import RestaurantRepository
-from app.services.menu_item_read_service import (
+from app.services.menu_item_service import (
     MenuItemNotFoundError,
-    MenuItemReadService,
+    MenuItemService,
     RestaurantNotFoundError,
     MenuItemUnavailableError
 )
@@ -12,7 +12,7 @@ from app.services.menu_item_read_service import (
 
 @pytest.fixture
 def service(menu_path, restaurants_path):
-    return MenuItemReadService(MenuItemReadRepository(menu_path), RestaurantRepository(restaurants_path))
+    return MenuItemService(MenuItemRepository(menu_path), RestaurantRepository(restaurants_path))
 
 
 def test_service_returns_empty_list_for_existing_restaurant_without_items(service, empty_menu_restaurant_id):

@@ -29,14 +29,26 @@ The suffix is prefixed with `rest-` for restaurant IDs and `menu-` for menu item
 - `create_restaurant(restaurant_id : str, data : RestaurantWriting) -> RestaurantReading`
 - `update_restaurant(restaurant_id : str, data : RestaurantUpdating) -> RestaurantReading | None`
 
-## Menu Item Repository Layer Function Names (In Progress)
+## Menu Item Repository Layer Function Names
 
-Reads live in `menu_item_read_repository` and writes in `menu_item_write_repository`. Repositories return the stored `MenuItem` model; the service layer adds the calculated fields to build `MenuItemReading`.
+All menu item reads and writes go through one `MenuItemRepository` (`app/repositories/menu_item_repository.py`), used by one `MenuItemService` and one menu router. Every method returns the stored `MenuItem` model; the service adds the calculated fields to build `MenuItemReading`.
 
-- `get_all(restaurant_id : str) -> list[MenuItem]` (`MenuItemReadRepository`; an empty list when the restaurant has no items or the menu file does not exist; invalid stored records raise a validation error)
-- `get_by_id(menu_item_id : str, restaurant_id : str) -> MenuItem | None` (`MenuItemReadRepository`; `None` when the item does not exist or belongs to another restaurant)
-- `create_menu_item(data : MenuItemWriting, restaurant_id :str) -> MenuItemReading`
-- `update_menu_item(data : MenuItemUpdating, menu_item_id : str, restaurant_id : str,) -> MenuItemReading | None`
+- `get_all(restaurant_id : str) -> list[MenuItem]` (an empty list when the restaurant has no items or the menu file does not exist)
+- `get_by_id(menu_item_id : str, restaurant_id : str) -> MenuItem | None` (`None` when the item does not exist or belongs to another restaurant)
+- `create_menu_item(data : MenuItemWriting, restaurant_id : str, menu_item_id : str) -> MenuItem` (raises `DuplicateMenuItemIdError` when the ID is taken)
+- `update_menu_item(data : MenuItemUpdating, menu_item_id : str, restaurant_id : str) -> MenuItem | None`
+
+Reads and writes apply the same storage checks: the file must be a JSON list of objects, every record must be a valid `MenuItem`, and IDs must be unique. Invalid storage raises an error instead of being read or overwritten. Writes hold a shared lock and replace the file atomically.
+
+### M2 design change: one menu item component instead of separate read and write stacks
+
+**Before (M1):** menu items had a read stack (`MenuItemReadRepository`, `MenuItemReadService`, `menu_item_router`) and a write stack (`MenuItemWriteRepository`, `MenuItemWriteService`, `menu_item_write_router`) over the same `menu_items.json`. The two repositories applied different rules to the same file: writes checked the file shape, unique IDs and locked while saving, while reads loaded the file with none of those checks. Reads returned `MenuItem` models and writes returned raw dictionaries, and the two services had separate, conflicting `MenuItemNotFoundError` classes (a missing restaurant was reported as a missing menu item on writes).
+
+**After (M2):** one repository, one service and one router own menu items. Every operation uses the same validation, lock and atomic save, returns `MenuItem`, and raises one set of errors (`RestaurantNotFoundError`, `MenuItemNotFoundError`, `MenuItemUnavailableError`, `InvalidMenuCategoryError`, `MenuItemIdConflictError`). The endpoints, status codes and response shapes are unchanged.
+
+**Why:** cart, checkout and manager menu editing in M2 all depend on menu items, so one place now defines what a valid stored menu item is. A record that a write would refuse can no longer be read, and a record a write saves can always be read back.
+
+`menu_item_read_repository.py` and `menu_item_read_service.py` only re-export the new classes under their old names so open M2 branches keep importing them; remove them once those branches use `MenuItemRepository` and `MenuItemService`.
 
 ## Work Split
 It is determined on "PAKD Lunch - Milestone 1 Work Split-2.pdf".

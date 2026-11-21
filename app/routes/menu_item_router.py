@@ -1,12 +1,15 @@
-from fastapi import APIRouter, HTTPException, Path
+from fastapi import APIRouter, Depends, HTTPException, Path
 
 from app.core.config import get_menu_items_path, get_restaurants_path
-from app.repositories.menu_item_read_repository import MenuItemReadRepository
+from app.repositories.menu_item_repository import MenuItemRepository
 from app.repositories.restaurant_repository import RestaurantRepository
-from app.schemas.menu_item import MenuItemReading
-from app.services.menu_item_read_service import (
+from app.schemas.menu_item import MenuItemReading, MenuItemWriting
+from app.schemas.menu_item_update import MenuItemUpdating
+from app.services.menu_item_service import (
+    InvalidMenuCategoryError,
+    MenuItemIdConflictError,
     MenuItemNotFoundError,
-    MenuItemReadService,
+    MenuItemService,
     RestaurantNotFoundError,
 )
 
@@ -14,11 +17,17 @@ from app.services.menu_item_read_service import (
 router = APIRouter(tags=["Menu"])
 
 
-def _menu_item_read_service() -> MenuItemReadService:
-    return MenuItemReadService(
-        MenuItemReadRepository(get_menu_items_path()),
+def get_menu_item_service() -> MenuItemService:
+    return MenuItemService(
+        MenuItemRepository(get_menu_items_path()),
         RestaurantRepository(get_restaurants_path()),
     )
+
+
+def _not_found(error: LookupError) -> HTTPException:
+    if isinstance(error, RestaurantNotFoundError):
+        return HTTPException(status_code=404, detail="Restaurant not found")
+    return HTTPException(status_code=404, detail="Menu item not found")
 
 
 @router.get(
@@ -39,11 +48,12 @@ def _menu_item_read_service() -> MenuItemReadService:
 )
 def get_menu(
     restaurant_id: str = Path(description="ID of the restaurant whose menu to return, e.g. rest-69dccb8159c94eb."),
+    service: MenuItemService = Depends(get_menu_item_service),
 ) -> list[MenuItemReading]:
     try:
-        return _menu_item_read_service().get_menu(restaurant_id)
-    except RestaurantNotFoundError:
-        raise HTTPException(status_code=404, detail="Restaurant not found")
+        return service.get_menu(restaurant_id)
+    except RestaurantNotFoundError as error:
+        raise _not_found(error) from error
 
 
 @router.get(
@@ -71,10 +81,67 @@ def get_menu(
 def get_menu_item(
     restaurant_id: str = Path(description="ID of the restaurant the item belongs to, e.g. rest-69dccb8159c94eb."),
     item_id: str = Path(description="ID of the menu item to return, e.g. menu-8bad2fa32f89415."),
+    service: MenuItemService = Depends(get_menu_item_service),
 ) -> MenuItemReading:
     try:
-        return _menu_item_read_service().get_menu_item(restaurant_id, item_id)
-    except RestaurantNotFoundError:
-        raise HTTPException(status_code=404, detail="Restaurant not found")
-    except MenuItemNotFoundError:
-        raise HTTPException(status_code=404, detail="Menu item not found")
+        return service.get_menu_item(restaurant_id, item_id)
+    except (RestaurantNotFoundError, MenuItemNotFoundError) as error:
+        raise _not_found(error) from error
+
+
+@router.post(
+    "/restaurants/{restaurant_id}/menu",
+    response_model=MenuItemReading,
+    status_code=201,
+    summary="Add a menu item",
+    description=(
+        "Save an item under an existing restaurant and one of its categories. "
+        "The server assigns its ID and calculates discount values in the response."
+    ),
+    responses={
+        404: {"description": "Restaurant not found"},
+        422: {"description": "Invalid item or category"},
+        503: {"description": "Unique ID could not be allocated"},
+    },
+)
+def create_menu_item(
+    data: MenuItemWriting,
+    restaurant_id: str = Path(description="ID of the restaurant receiving the item."),
+    service: MenuItemService = Depends(get_menu_item_service),
+) -> MenuItemReading:
+    try:
+        return service.create_menu_item(restaurant_id, data)
+    except RestaurantNotFoundError as error:
+        raise _not_found(error) from error
+    except InvalidMenuCategoryError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except MenuItemIdConflictError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+
+
+@router.patch(
+    "/restaurants/{restaurant_id}/menu/{item_id}",
+    response_model=MenuItemReading,
+    summary="Update a menu item",
+    description=(
+        "Change only supplied fields on an item belonging to the restaurant. "
+        "Keep its ID and restaurant association. "
+        "Reject explicit nulls and categories outside the restaurant's menu categories."
+    ),
+    responses={
+        404: {"description": "Restaurant or item not found"},
+        422: {"description": "Invalid update or category"},
+    },
+)
+def update_menu_item(
+    data: MenuItemUpdating,
+    restaurant_id: str = Path(description="ID of the restaurant that owns the item."),
+    item_id: str = Path(description="ID of the menu item to update."),
+    service: MenuItemService = Depends(get_menu_item_service),
+) -> MenuItemReading:
+    try:
+        return service.update_menu_item(restaurant_id, item_id, data)
+    except (RestaurantNotFoundError, MenuItemNotFoundError) as error:
+        raise _not_found(error) from error
+    except InvalidMenuCategoryError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
