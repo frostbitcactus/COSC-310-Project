@@ -1,0 +1,110 @@
+from datetime import datetime, timezone
+from threading import Lock
+from uuid import uuid4
+
+from app.repositories.cart_repository import CartRepository
+from app.repositories.order_repository import OrderRepository
+from app.repositories.restaurant_repository import RestaurantRepository
+from app.schemas.order import Order
+from app.schemas.users import UserReading
+from app.services.menu_item_service import MenuItemService
+from app.services.order_snapshot import snapshot_order
+from app.services.cart_service import CartService
+
+
+class InvalidCheckout(ValueError):
+    pass
+
+
+class OrderSaveFailed(Exception):
+    pass
+
+
+class CartCloseFailed(Exception):
+    def __init__(self, order_id: str):
+        self.order_id = order_id
+        super().__init__("The order was saved, but the cart could not be closed")
+
+
+class CheckoutService:
+    # Serializes checkout requests handled by this server process.
+    _checkout_lock = Lock()
+
+    def __init__(
+        self,
+        cart_repository: CartRepository,
+        order_repository: OrderRepository,
+        restaurant_repository: RestaurantRepository,
+        menu_service: MenuItemService,
+    ):
+        self.cart_repository = cart_repository
+        self.cart_service = CartService(cart_repository)
+        self.order_repository = order_repository
+        self.restaurant_repository = restaurant_repository
+        self.menu_service = menu_service
+
+    def preview(self, customer: UserReading) -> dict:
+        if not customer.active or customer.role != "customer":
+            raise InvalidCheckout("An active customer is required")
+        # The team uses the account email as the cart and order customer_id.
+        cart = self.cart_service.get_active_cart(str(customer.email).lower())
+        if cart is None or cart.status != "active":
+            raise InvalidCheckout("Active cart not found")
+        if not cart.items:
+            raise InvalidCheckout("Cart is empty")
+
+        restaurant = self.restaurant_repository.get_by_id(cart.restaurant_id)
+        if restaurant is None:
+            raise InvalidCheckout("Cart restaurant not found")
+
+        current_items = []
+        item_ids = set()
+        for line in cart.items:
+            if type(line.quantity) is not int or not 1 <= line.quantity <= 50:
+                raise InvalidCheckout("Quantity must be between 1 and 50")
+            if line.menu_item_id in item_ids:
+                raise InvalidCheckout("Cart contains duplicate item records")
+            item_ids.add(line.menu_item_id)
+            item = self.menu_service.get_orderable_menu_item(restaurant.id, line.menu_item_id)
+            current_items.append((item, line.quantity))
+
+        snapshot = snapshot_order(current_items, restaurant.delivery_fee)
+        if snapshot.subtotal < restaurant.order_min_allowed_to_deliver:
+            raise InvalidCheckout("Food subtotal is below the delivery minimum")
+
+        return {
+            "cart_id": cart.id,
+            "customer_id": str(customer.email).lower(),
+            "restaurant_id": restaurant.id,
+            "items": snapshot.items,
+            "subtotal": snapshot.subtotal,
+            "total_price": snapshot.total,
+        }
+
+    def create_order(self, customer: UserReading) -> Order:
+        with self._checkout_lock, self.cart_repository.transaction():
+            preview = self.preview(customer)
+            order = Order(
+                order_id="order-" + uuid4().hex[:15],
+                customer_id=preview["customer_id"],
+                restaurant_id=preview["restaurant_id"],
+                creation_time=datetime.now(timezone.utc),
+                total_price=preview["total_price"],
+                items=preview["items"],
+            )
+            previous = self.order_repository.load_orders()
+            if any(record.get("cart_id") == preview["cart_id"] for record in previous):
+                raise InvalidCheckout("This cart already has a saved order")
+
+            record = order.model_dump(mode="json")
+            record["cart_id"] = preview["cart_id"]
+            try:
+                self.order_repository.save_orders([record])
+            except (OSError, ValueError, TypeError) as error:
+                raise OrderSaveFailed("Order could not be saved. Your cart was kept.") from error
+
+            try:
+                self.cart_service.close_cart(preview["cart_id"])
+            except (OSError, ValueError) as error:
+                raise CartCloseFailed(order.order_id) from error
+            return order

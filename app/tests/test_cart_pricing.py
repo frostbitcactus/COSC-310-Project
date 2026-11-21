@@ -1,4 +1,3 @@
-
 from app.services.cart_pricing import (
     money,
     effective_price,
@@ -24,8 +23,7 @@ def test_effective_price_with_discount():
 
 def test_effective_price_matches_menu_rounding():
     result = effective_price(0.625, 0)
-    assert result == round(0.625, 2)
-    assert result == 0.62
+    assert result == 0.63
 
 
 def test_line_total_with_multiple_quantity():

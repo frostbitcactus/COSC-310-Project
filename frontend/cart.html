@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <header><h1>PAKD Lunch</h1></header>
+    <main class="cart-page">
+        <a href="./index.html">Back to restaurants</a>
+        <h2>Your cart</h2>
+        <p id="cart-status" role="status">Loading cart...</p>
+        <button id="clear-cart" type="button" hidden>Clear cart</button>
+        <div id="cart-content" hidden>
+            <a id="checkout-link" href="./checkout.html" hidden>Continue to checkout</a>
+            <a href="./order-history.html">View order history</a>
+            <ul id="cart-items" class="cart-items"></ul>
+            <dl class="cart-totals">
+                <dt>Subtotal</dt><dd id="cart-subtotal">$0.00</dd>
+                <dt>Tax</dt><dd id="cart-tax">$0.00</dd>
+                <dt>Delivery</dt><dd id="cart-delivery">$0.00</dd>
+                <dt>Total</dt><dd id="cart-total">$0.00</dd>
+            </dl>
+        </div>
+    </main>
+    <script type="module" src="./js/cart.js"></script>
+</body>
+</html>

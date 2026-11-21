@@ -19,6 +19,11 @@
             margin-block-end: 0.83em;
             box-sizing: border-box;
         }
+        #update-restaurant-button:disabled
+        {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
     </style>
     </head>
 <body>
@@ -41,7 +46,7 @@
     <form style="text-align: center; border: none;", id="update-restaurant-form">
         <fieldset style="border: none;">
             <label for="restaurant-id">Restaurant ID</label><br>
-                <input type="text" id="restaurant-id" name="restaurant-id", required><br>
+                <input type="text" id="restaurant-id" name="restaurant-id", readonly><br>
 
             <label for="restaurant-name">Restaurant Name</label><br>
                 <input type="text" id="restaurant-name" name="restaurant-name"><br>
@@ -81,16 +86,18 @@
     <hr>
     <p id="message-response", style="font-size: 20px; text-align: center;"></p>
 </body>
-<script>
+<script type="module">
+    import {apiRequest} from "./js/api.js";
+
     function updateRestaurantDictionary()
     {
         const restaurant = {}
 
-        const name = document.getElementById("restaurant-name").value
+        const name = document.getElementById("restaurant-name").value.trim()
         if(name != "")
             restaurant.name = name
 
-        const cuisine =  document.getElementById("cuisine").value
+        const cuisine =  document.getElementById("cuisine").value.trim()
         if(cuisine != "")
             restaurant.cuisine = cuisine
 
@@ -129,6 +136,76 @@
         return restaurant
     }
 
+    async function getRestaurantInformation()
+    {
+        const messageResponse = document.getElementById("message-response")
+
+        try
+        {
+            const signedIn = await apiRequest("/auth/me")
+            if(!signedIn.ok)
+            {
+                messageResponse.textContent = "You must log in to view your restaurant."
+                return
+            }
+
+            const manager = await signedIn.json()
+            if(!manager.restaurant_id)
+            {
+                messageResponse.textContent = "You do not manage a restaurant yet."
+                return
+            }
+
+            const response = await apiRequest(`/restaurants/${encodeURIComponent(manager.restaurant_id)}`)
+
+            if(response.ok)
+            {
+                const restaurant = await response.json()
+
+                displayRestaurantInformation(restaurant)
+                messageResponse.textContent = ""
+            }
+
+            else if(response.status === 401)
+                messageResponse.textContent = "You must log in to view your restaurant."
+
+            else if(response.status === 403)
+                messageResponse.textContent = "You are not authorized to view this restaurant."
+
+            else if(response.status === 404)
+
+                messageResponse.textContent = "Restaurant not found."
+
+            else
+                messageResponse.textContent = "Failed to Retrieve Restaurant Information."
+        }
+
+        catch(errorType)
+        {
+            console.error("Response Failed: ", errorType)
+            messageResponse.textContent = "Unable to Connect to Server. Please Try Again."
+        }
+    }
+
+    function signOutRestaurantManager()
+    {
+        setTimeout(() => {window.location.href ="./index.html"}, 2000)
+    }
+
+    function displayRestaurantInformation(restaurant)
+    {
+        document.getElementById("restaurant-id").value = restaurant.id
+        document.getElementById("restaurant-name").value = restaurant.name
+        document.getElementById("cuisine").value = restaurant.cuisine
+        document.getElementById("rating").value = restaurant.rating
+        document.getElementById("review-count").value = restaurant.review_count
+        document.getElementById("delivery-time-min").value = restaurant.delivery_time_min
+        document.getElementById("delivery-time-max").value = restaurant.delivery_time_max
+        document.getElementById("delivery-fee").value = restaurant.delivery_fee
+        document.getElementById("order-min-allowed-to-deliver").value = restaurant.order_min_allowed_to_deliver
+        document.getElementById("address").value = restaurant.address
+        document.getElementById("menu-categories").value = restaurant.menu_categories.join(", ")
+    }
     function updateRestaurantFormEvent(event)
     {
         event.preventDefault()
@@ -137,8 +214,8 @@
 
     function resetRestaurantFormEvent(event)
     {
-        const messageResponse = document.getElementById("message-response")
-        messageResponse.textContent = ""
+        event.preventDefault()
+        getRestaurantInformation()
     }
 
     async function sendData()
@@ -149,43 +226,65 @@
         const messageResponse = document.getElementById("message-response")
         
         updateRestaurantButton.disabled = true
+        messageResponse.textContent = "Saving Changes..."
 
         try 
         {
-            const response = await fetch(`/restaurants/${restaurantID}`, {
-            method: "PATCH",
-                headers : {
-                    "Content-Type" : "application/json"
-                },
-                body: JSON.stringify(restaurant)
+            const response = await apiRequest(`/restaurants/${encodeURIComponent(restaurantID)}`, {
+                method: "PATCH",
+                body: restaurant
             })
 
             if(response.ok)
             {
+                const updatedRestaurant = await response.json()
+                displayRestaurantInformation(updatedRestaurant)
+
                 messageResponse.textContent = "Restaurant Updated Successfully"
-                setTimeout(() => {window.location.href ="./index.html"}, 2000)
+                signOutRestaurantManager()
             }
 
-            else
+            else if(response.status === 401)
+                messageResponse.textContent = "You must log in to update your restaurant."
+
+            else if(response.status === 403)
+                messageResponse.textContent = "You are not authorized to update this restaurant."
+
+            else if(response.status === 404)
+                messageResponse.textContent = "Restaurant not found."
+
+            else if(response.status === 400)
             {
-                messageResponse.textContent = "Failed to Update Restaurant. Please check your fields."    
-                updateRestaurantButton.disabled = false
+                const error = await response.json()
+                messageResponse.textContent = error.detail
             }
+
+            else if(response.status === 422)
+                messageResponse.textContent = "Invalid Information. Please Check Your Fields."
+            
+            else
+                messageResponse.textContent = "Failed to Update Restaurant. Please Try Again."
         }
         catch (errorType)
         {
             console.error("Response Failed: ", errorType)
             messageResponse.textContent = "Unable to Connect to Server. Please Try Again."
+        }
+
+        finally
+        {
             updateRestaurantButton.disabled = false
         }
     }
+
+    getRestaurantInformation()
 
     const updateRestaurantForm = document.getElementById("update-restaurant-form")
 
     if(updateRestaurantForm)
     {
-        updateRestaurantForm.addEventListener("submit", async (event) => { updateRestaurantFormEvent(event) })
-        updateRestaurantForm.addEventListener("reset", async (event) => {  resetRestaurantFormEvent(event) })
+        updateRestaurantForm.addEventListener("submit", updateRestaurantFormEvent)
+        updateRestaurantForm.addEventListener("reset", resetRestaurantFormEvent)
     }
 </script>
 </html>

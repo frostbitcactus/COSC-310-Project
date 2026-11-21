@@ -1,7 +1,12 @@
 import json
 
 import pytest
+from fastapi.testclient import TestClient
 from pwdlib import PasswordHash
+
+from app.main import app
+from app.routes.auth_router import get_current_user
+from app.schemas.users import UserReading
 
 
 MENU_ITEM_RECORDS: list[dict] = [
@@ -64,7 +69,6 @@ RESTAURANT_RECORDS: list[dict] = [
     _restaurant_record("rest-12512ce6e8ed402", "Rosa's Pasta"),
     _restaurant_record(EMPTY_MENU_RESTAURANT_ID, "Empty Kitchen"),
 ]
-
 
 @pytest.fixture
 def write_json():
@@ -136,3 +140,40 @@ def users_path(tmp_path, user_records, write_json, monkeypatch):
     write_json(path, user_records)
     monkeypatch.setenv("USERS_DATA_PATH", str(path))
     return path
+
+
+@pytest.fixture
+def fake_user():
+    def build(role: str = "customer", **overrides) -> UserReading:
+        fields = {
+            "email": f"fake.{role}@example.com",
+            "full_name": f"Fake {role}",
+            "phone_number": "250-555-0101",
+            "address": "1 Test St, Kelowna, BC",
+            "active": True,
+            "role": role,
+            "restaurant_id": "rest-69dccb8159c94eb" if role == "restaurant_manager" else None,
+        }
+        return UserReading(**{**fields, **overrides})
+
+    return build
+
+
+@pytest.fixture
+def sign_in_as():
+    def sign_in(user: UserReading) -> UserReading:
+        app.dependency_overrides[get_current_user] = lambda: user
+        return user
+
+    yield sign_in
+    app.dependency_overrides.pop(get_current_user, None)
+
+
+@pytest.fixture
+def auth_headers(users_path):
+    def headers_for(email: str) -> dict[str, str]:
+        response = TestClient(app).post("/auth/login", json={"email": email, "password": USER_PASSWORDS[email]})
+        assert response.status_code == 200, response.text
+        return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+    return headers_for

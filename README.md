@@ -101,12 +101,26 @@ Never commit a real secret key. Use the same configured secret if running multip
 - `PATCH /restaurants/{restaurant_id}/menu/{item_id}` updates supplied item fields.
 
 For example, `/restaurants?name=pizza&cuisine=Italian` applies both filters.
-Restaurant and menu writes are intended for the manager who owns the restaurant, as defined in the M2 permission contract.
-Their final authentication and profile integration must be verified before the submission tag is created.
+Restaurant and menu writes require an active restaurant manager. Managers can update only their own restaurant
+and its menu items. A manager without a restaurant can create one, which is then linked to their account.
+A manager already linked to a restaurant cannot create another one. Signed-out writes return 401;
+a signed-in user with the wrong role or ownership returns 403.
 
 Menu prices cannot be negative. Discount fractions range from 0 to 1, and an item's category must belong to its restaurant.
 The service calculates discounted_price and is_discounted for responses. IDs cannot be changed by clients.
 Omitted PATCH fields remain unchanged. Explicit nulls in menu updates and invalid field values return 422.
+
+### Customer profile
+
+- `GET /customers/me` returns the signed-in customer's profile.
+- `PATCH /customers/me` updates full_name, phone_number and address. Omitted fields stay unchanged.
+- `POST /customers/me/deactivate` permanently deactivates the account.
+
+These routes require an active customer. Missing or rejected credentials return 401 and other roles return 403.
+Email, role and active cannot be changed through the profile update. Explicit nulls, empty required fields,
+invalid phone numbers and protected fields return 422. Phone numbers use the format 250-555-0148.
+Deactivation updates the shared users.json record, blocks future login and rejects existing tokens.
+Use a disposable registered account when demonstrating deactivation.
 
 ### Cart
 
@@ -145,6 +159,7 @@ See `docs/checkout-design.md` for the checkout sequence, evidence and consistenc
 - `/app/restaurant.html?restaurant_id=ID` displays restaurant details.
 - `/app/menu.html?restaurant_id=ID` displays its menu.
 - `/app/menu-item.html?restaurant_id=ID&item_id=ITEM_ID` displays one item.
+- `/app/customer-profile.html` displays and edits the signed-in customer profile and offers account deactivation.
 - `/app/cart.html` displays and edits the active cart.
 - `/app/checkout.html` previews and submits checkout.
 - `/app/order-confirmation.html?order_id=ORDER_ID` displays the saved order.
@@ -160,6 +175,7 @@ The running API supplies the pages' data. The shared authentication helper attac
 
 Representative restaurants, menu items and users are in `data/restaurants.json`, `data/menu_items.json`
 and `data/users.json`. Cart and order files are created when the first cart and order are saved.
+Customer profile changes and deactivation are saved in the same users.json used for login.
 All files contain JSON lists. Customer references use the permanent lowercase email; restaurant, menu,
 cart and order records use stable IDs.
 
@@ -221,7 +237,8 @@ Record the final test result from the submitted commit in `docs/milestones/M2.md
 
 - `app/main.py` creates FastAPI, registers routes and serves the frontend.
 - `app/routes/` handles HTTP requests and responses.
-- `app/services/` owns business rules, shared calculations and checkout coordination.
+- `app/services/` owns business rules, shared calculations, manager permissions and checkout coordination.
+- `app/services/menu_item_service.py` and `app/repositories/menu_item_repository.py` handle both menu reads and writes.
 - `app/repositories/` loads and saves JSON records.
 - `app/schemas/` defines request, stored and response models.
 - `app/core/` holds data paths and authentication settings.

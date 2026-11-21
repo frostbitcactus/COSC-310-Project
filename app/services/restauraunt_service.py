@@ -2,7 +2,7 @@ import uuid
 from app.schemas.restaurant import RestaurantReading, RestaurantWriting, RestaurantUpdating
 from app.schemas.menu_item import MenuItem
 from app.repositories.restaurant_repository import RestaurantRepository
-from app.repositories.menu_item_read_repository import MenuItemReadRepository
+from app.repositories.menu_item_repository import MenuItemRepository
 from app.core.config import get_menu_items_path
 
 class RestaurantService:
@@ -56,7 +56,7 @@ class RestaurantService:
 
             if restaurant is not None:
                 removed_menu_categories = (set(restaurant.menu_categories) - set(data.menu_categories))
-                menu_items : list[MenuItem] = MenuItemReadRepository(get_menu_items_path()).get_all(restaurant_id)
+                menu_items : list[MenuItem] = MenuItemRepository(get_menu_items_path()).get_all(restaurant_id)
 
                 for menu_item in menu_items:
                     if menu_item.menu_category in removed_menu_categories:

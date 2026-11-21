@@ -73,3 +73,30 @@ def test_save_orders_rejects_duplicate_id_without_changing_file(tmp_path):
         repository.save_orders([new_order, duplicate_order])
 
     assert path.read_text(encoding="utf-8") == original_contents
+
+
+def test_failed_serialization_preserves_existing_file(tmp_path):
+    path = tmp_path / "orders.json"
+    repository = OrderRepository(path)
+    repository.save_orders([{"order_id": "first"}])
+    before = path.read_bytes()
+
+    with pytest.raises(TypeError):
+        repository.save_orders([{"order_id": "second", "invalid": object()}])
+
+    assert path.read_bytes() == before
+    assert len(list(tmp_path.iterdir())) == 1
+
+
+def test_concurrent_saves_preserve_every_order(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    path = tmp_path / "orders.json"
+
+    def save(number):
+        OrderRepository(path).save_orders([{"order_id": str(number)}])
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(save, range(12)))
+
+    assert {order["order_id"] for order in OrderRepository(path).load_orders()} == {str(n) for n in range(12)}

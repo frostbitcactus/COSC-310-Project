@@ -4,10 +4,11 @@ from unittest.mock import Mock
 
 import pytest
 
-from app.repositories.menu_item_write_repository import MenuItemWriteRepository
+from app.repositories.menu_item_repository import DuplicateMenuItemIdError, MenuItemRepository
+from app.schemas.menu_item import MenuItem
 from app.schemas.menu_item_update import MenuItemUpdating
-from app.services.menu_item_write_service import (
-    InvalidMenuCategoryError, MenuItemNotFoundError, MenuItemWriteService,
+from app.services.menu_item_service import (
+    InvalidMenuCategoryError, MenuItemNotFoundError, MenuItemService, RestaurantNotFoundError,
 )
 from app.tests.menu_write_fixtures import (
     REST_ID, OTHER_REST_ID, ITEM_ID, item_payload, isolated_menu_data, write_service, menu_client,
@@ -17,11 +18,11 @@ from app.tests.menu_write_fixtures import (
 def test_update_service_passes_only_requested_fields(item_payload):
     restaurants = Mock()
     restaurants.get_by_id.return_value = SimpleNamespace(menu_categories=["Pizza", "Sides"])
-    menu = Mock(spec=MenuItemWriteRepository)
-    menu.update_menu_item.return_value = {**item_payload, "id": ITEM_ID, "restaurant_id": REST_ID,
-                                        "original_price": 0, "available": False}
+    menu = Mock(spec=MenuItemRepository)
+    menu.update_menu_item.return_value = MenuItem(**{**item_payload, "id": ITEM_ID, "restaurant_id": REST_ID,
+                                                      "original_price": 0, "available": False})
     data = MenuItemUpdating(original_price=0, available=False)
-    saved = MenuItemWriteService(menu, restaurants).update_menu_item(REST_ID, ITEM_ID, data)
+    saved = MenuItemService(menu, restaurants).update_menu_item(REST_ID, ITEM_ID, data)
     menu.update_menu_item.assert_called_once_with(data, ITEM_ID, REST_ID)
     assert saved.id == ITEM_ID
     assert saved.discounted_price == 0
@@ -29,24 +30,24 @@ def test_update_service_passes_only_requested_fields(item_payload):
 
 
 @pytest.mark.parametrize("exists,category,error", [
-    (False, "Pizza", MenuItemNotFoundError), (True, "Dessert", InvalidMenuCategoryError),
+    (False, "Pizza", RestaurantNotFoundError), (True, "Dessert", InvalidMenuCategoryError),
 ])
 def test_update_service_rejects_before_writing(exists, category, error):
     restaurants = Mock()
     restaurants.get_by_id.return_value = SimpleNamespace(menu_categories=["Pizza"]) if exists else None
-    menu = Mock(spec=MenuItemWriteRepository)
+    menu = Mock(spec=MenuItemRepository)
     with pytest.raises(error):
-        MenuItemWriteService(menu, restaurants).update_menu_item(REST_ID, ITEM_ID, MenuItemUpdating(menu_category=category))
+        MenuItemService(menu, restaurants).update_menu_item(REST_ID, ITEM_ID, MenuItemUpdating(menu_category=category))
     menu.update_menu_item.assert_not_called()
 
 
 def test_update_service_rejects_missing_item():
     restaurants = Mock()
     restaurants.get_by_id.return_value = SimpleNamespace(menu_categories=["Pizza"])
-    menu = Mock(spec=MenuItemWriteRepository)
+    menu = Mock(spec=MenuItemRepository)
     menu.update_menu_item.return_value = None
     with pytest.raises(MenuItemNotFoundError):
-        MenuItemWriteService(menu, restaurants).update_menu_item(REST_ID, ITEM_ID, MenuItemUpdating(name="New name"))
+        MenuItemService(menu, restaurants).update_menu_item(REST_ID, ITEM_ID, MenuItemUpdating(name="New name"))
 
 
 def test_update_endpoint_persists_partial_changes(menu_client, isolated_menu_data):
@@ -64,17 +65,17 @@ def test_update_endpoint_persists_partial_changes(menu_client, isolated_menu_dat
     assert saved["is_discounted"] is False
     stored = json.loads(menu.read_text())[0]
     assert stored == {**before, **changes, "original_price": 4.24}
-    assert MenuItemWriteRepository(menu)._read_items() == [stored]
+    assert MenuItemRepository(menu).get_by_id(ITEM_ID, REST_ID).model_dump(mode="json") == stored
 
 
-@pytest.mark.parametrize("restaurant_id,item_id", [
-    ("rest-333333333333333", ITEM_ID), (REST_ID, "menu-bbbbbbbbbbbbbbb"), (OTHER_REST_ID, ITEM_ID),
+@pytest.mark.parametrize("restaurant_id,item_id,status", [
+    ("rest-333333333333333", ITEM_ID, 404), (REST_ID, "menu-bbbbbbbbbbbbbbb", 404), (OTHER_REST_ID, ITEM_ID, 403),
 ])
-def test_update_missing_or_wrong_parent_does_not_write(menu_client, isolated_menu_data, restaurant_id, item_id):
+def test_update_missing_or_wrong_parent_does_not_write(menu_client, isolated_menu_data, restaurant_id, item_id, status):
     _, menu = isolated_menu_data
     before = menu.read_bytes()
     response = menu_client.patch(f"/restaurants/{restaurant_id}/menu/{item_id}", json={"name": "Changed"})
-    assert response.status_code == 404
+    assert response.status_code == status
     assert menu.read_bytes() == before
 
 

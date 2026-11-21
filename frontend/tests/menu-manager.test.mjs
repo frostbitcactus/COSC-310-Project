@@ -22,21 +22,24 @@ const item = {id: "i/1", restaurant_id: "r&1", name: "Pizza"};
 const response = data => ({ok: true, json: async () => data});
 const control = (document, id) => document.getElementById(id);
 
-async function chooseRestaurant(document, id) {
-    control(document, "manager-restaurant").value = id;
-    await control(document, "manager-restaurant").listeners.change();
+function server({restaurantId = "r&1", menu = [item]} = {}) {
+    const urls = [];
+    const request = async url => {
+        urls.push(url);
+        if (url === "/auth/me") return response({role: "restaurant_manager", restaurant_id: restaurantId});
+        if (url === "/restaurants") return response(restaurants);
+        return response(menu);
+    };
+    return {urls, request};
 }
 
-test("manager builds add/edit links from the selected restaurant and item", async () => {
+test("manager sees only their own restaurant and builds add/edit links for it", async () => {
     const document = makeDocument();
-    const urls = [];
-    await setupMenuManager(document, async url => {
-        urls.push(url);
-        return response(url === "/restaurants" ? restaurants : [item]);
-    });
-    assert.equal(control(document, "add-menu-item").hidden, true);
-    await chooseRestaurant(document, "r&1");
-    assert.deepEqual(urls, ["/restaurants", "/restaurants/r%261/menu"]);
+    const {urls, request} = server();
+    await setupMenuManager(document, request);
+    assert.deepEqual(urls, ["/auth/me", "/restaurants", "/restaurants/r%261/menu"]);
+    assert.deepEqual(control(document, "manager-restaurant").options.map(option => option.value), ["", "r&1"]);
+    assert.equal(control(document, "manager-restaurant").value, "r&1");
     const add = new URL(control(document, "add-menu-item").href, "http://localhost/app/");
     assert.equal(add.pathname, "/app/menu-item-form.html");
     assert.equal(add.searchParams.get("restaurant_id"), "r&1");
@@ -52,47 +55,37 @@ test("manager builds add/edit links from the selected restaurant and item", asyn
 
 test("empty menu allows creation and keeps editing unavailable", async () => {
     const document = makeDocument();
-    await setupMenuManager(document, async url => response(url === "/restaurants" ? restaurants : []));
-    await chooseRestaurant(document, "r2");
+    await setupMenuManager(document, server({restaurantId: "r2", menu: []}).request);
     assert.equal(control(document, "add-menu-item").hidden, false);
     assert.equal(control(document, "manager-item").disabled, true);
     assert.equal(control(document, "edit-menu-item").hidden, true);
     assert.match(control(document, "manager-status").textContent, /no menu items/);
 });
 
-test("changing restaurants clears the previous edit link and ignores foreign items", async () => {
+test("items from another restaurant are not offered for editing", async () => {
     const document = makeDocument();
-    await setupMenuManager(document, async url => response(url === "/restaurants" ? restaurants : [item]));
-    await chooseRestaurant(document, "r&1");
-    control(document, "manager-item").value = item.id;
-    control(document, "manager-item").listeners.change();
-    await chooseRestaurant(document, "r2");
-    assert.equal(control(document, "edit-menu-item").hidden, true);
-    assert.equal(control(document, "edit-menu-item").href, undefined);
+    await setupMenuManager(document, server({restaurantId: "r2"}).request);
     assert.equal(control(document, "manager-item").disabled, true);
+    assert.equal(control(document, "edit-menu-item").hidden, true);
 });
 
-test("an older menu response cannot replace the newly selected restaurant's items", async () => {
+test("a manager without a restaurant is told to create one and cannot add items", async () => {
     const document = makeDocument();
-    let finishOld;
-    await setupMenuManager(document, url => {
-        if (url === "/restaurants") return Promise.resolve(response(restaurants));
-        if (url.includes("r%261")) return new Promise(resolve => {finishOld = resolve;});
-        return Promise.resolve(response([{id: "new", restaurant_id: "r2", name: "Coffee"}]));
-    });
-    const oldRequest = chooseRestaurant(document, "r&1");
-    await chooseRestaurant(document, "r2");
-    finishOld(response([item]));
-    await oldRequest;
-    assert.deepEqual(control(document, "manager-item").options.map(option => option.value), ["", "new"]);
+    const {urls, request} = server({restaurantId: null});
+    await setupMenuManager(document, request);
+    assert.deepEqual(urls, ["/auth/me"]);
+    assert.match(control(document, "manager-status").textContent, /do not manage a restaurant/);
+    assert.equal(control(document, "manager-restaurant").disabled, true);
+    assert.equal(control(document, "add-menu-item").hidden, true);
 });
 
 test("failed restaurant load shows feedback and can be retried", async () => {
     const document = makeDocument();
+    const {request} = server();
     let calls = 0;
-    await setupMenuManager(document, async () => {
+    await setupMenuManager(document, async url => {
         if (++calls === 1) throw new Error("Network unavailable");
-        return response(restaurants);
+        return request(url);
     });
     assert.match(control(document, "manager-status").textContent, /Network unavailable/);
     assert.equal(control(document, "manager-restaurant").disabled, true);
@@ -101,15 +94,10 @@ test("failed restaurant load shows feedback and can be retried", async () => {
     assert.equal(control(document, "manager-restaurant").disabled, false);
 });
 
-test("empty restaurant list and failed menu requests keep editing unavailable", async () => {
-    const empty = makeDocument();
-    await setupMenuManager(empty, async () => response([]));
-    assert.match(control(empty, "manager-status").textContent, /No restaurants/);
-    assert.equal(control(empty, "add-menu-item").hidden, true);
+test("a failed menu request keeps editing unavailable", async () => {
     const document = makeDocument();
-    await setupMenuManager(document, async url => url === "/restaurants"
-        ? response(restaurants) : {ok: false});
-    await chooseRestaurant(document, "r2");
+    const {request} = server();
+    await setupMenuManager(document, async url => url.endsWith("/menu") ? {ok: false} : request(url));
     assert.match(control(document, "manager-status").textContent, /Unable to load menu items/);
     assert.equal(control(document, "edit-menu-item").hidden, true);
 });
