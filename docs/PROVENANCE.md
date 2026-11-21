@@ -253,128 +253,82 @@
 - **Checks:** 388 Python tests passed, 1 existing warning. Manually confirmed the cart page loads, displays the signed-out message, and the Back to restaurants link works. JavaScript tests not run because Node.js is unavailable. Authenticated cart display still requires testing.
 - **PR:** #225; related to issue #167.
 
-## M2 - Issue #164
-
-- **Student:** Kamso Dozie (@xokado)
-- **Files:** `frontend/menu.html`, `frontend/menu-item.html`, `frontend/js/api.js`, `frontend/js/menu.js`, `frontend/js/menu-item.js`, `frontend/styles.css`, `frontend/tests/cart-controls.test.mjs`
-- **Label:** AI-ASSISTED
-- **Tool:** GitHub Copilot
-- **Use:** AI helped add signed-in cart request controls, unavailable and signed-out states, quantity validation, error feedback, and frontend tests.
-- **Scope:** Add add-to-cart controls to existing menu and item detail pages.
-- **Checks:** 227 Python tests passed, 1 existing dependency warning. Node.js is not available in the current environment, so Node tests could not be executed.
-## M2 - Issue #163
-
-- **Student:** Kamso Dozie (@xokado)
-- **Files:** `app/routes/cart_router.py`, `app/main.py`, `app/core/config.py`, `app/schemas/cart.py`, `app/repositories/cart_repository.py`, `app/services/cart_service.py`, `app/tests/test_cart_router.py`
-- **Label:** AI-ASSISTED
-- **Tool:** GitHub Copilot
-- **Use:** AI helped explain FastAPI router structure, authenticated request headers, repository integration, response models, and endpoint test setup.
-- **Scope:** Add cart retrieval and add-item endpoints with anonymous request rejection and orderable-item validation.
-- **Checks:** 4 focused cart endpoint tests passed. Full suite: 231 passed, 1 existing dependency warning.
 
 ## M2 - Issue #169
 
 - **Student:** Kamso Dozie (@xokado)
-- **Files:** `app/repositories/cart_repository.py`, `app/services/cart_service.py`, `app/routes/cart_router.py`, `app/schemas/cart.py`, `app/tests/test_cart_operations.py`
+- **Files:** `app/services/cart_service.py`, `app/routes/cart_router.py`, `app/repositories/cart_repository.py`, `app/schemas/cart.py`, `app/tests/test_cart_operations.py`
 - **Label:** AI-ASSISTED
-- **Tool:** GitHub Copilot
-- **Use:** AI helped implement customer-scoped quantity changes, zero-quantity removal, explicit removal, cart clearing, and persistence/error tests.
-- **Scope:** Add cart quantity, remove, and clear operations.
-- **Checks:** 4 focused operation tests and the OpenAPI documentation test passed. Full suite: 235 passed, 1 existing dependency warning.
-## M2 - Issue #166
+- **Tool:** OpenAI Codex, ChatGPT (OpenAI)
+- **Use:** AI assisted with implementing and reviewing the cart editing operations and generating additional regression tests. I reviewed the code and verified the behaviour using automated tests.
+- **Scope:** Quantity updates, removing items, clearing carts, validation, persistence, and recalculating totals.
+- **Checks:** 6 cart operations tests passed. Full Python suite: 364 passed, 1 existing warning. Verified that clearing the cart removes its restaurant association.
+- **PR:** #226; related to issue #169.
 
-- **Student:** Kamso Dozie (@xokado)
-- **Files:** `app/schemas/cart.py`, `app/services/cart_pricing.py`, `app/services/cart_response_service.py`, `app/tests/test_cart_pricing.py`, `app/tests/test_cart_response_service.py`
-- **Label:** AI-ASSISTED
-- **Tool:** GitHub Copilot
-- **Use:** AI helped separate pricing arithmetic from persistence, build authoritative cart response lines, and test rounding, tax, delivery, empty, unavailable, and missing items.
-- **Scope:** Return cart lines and totals from the backend using effective prices and restaurant delivery fees.
-- **Checks:** 6 focused pricing and cart response tests passed. Full suite: 233 passed, 1 existing dependency warning.
-## M2 - Issue 161
+## M2 - Issue #161
+
 - **Student:** Kamso Dozie (@xokado)
 - **Files:** `app/schemas/cart.py`, `app/repositories/cart_repository.py`, `app/tests/test_cart_repository.py`
-- **Label:** AI-Assisted
+- **Label:** AI-ASSISTED
 - **Tool:** ChatGPT (OpenAI)
 - **Use:** AI helped me understand how to structure the persistent cart repository, how one active cart per customer should work, and how to test persistence using temporary files. I reviewed the repository behaviour and verified the implementation through repository tests and the full test suite.
-- **Checks:** 5 cart repository tests passed. Full suite: 232 passed.
+- **Checks:** 8 repository tests passed. Full suite: 252 passed, 1 dependency warning.
 
-## M2 - Issue 162
+## M2 - Issue #162
 
-- **Student:** Kamso Dozie
+- **Student:** Kamso Dozie (@xokado)
 - **Files:** `app/services/cart_service.py`, `app/tests/test_cart_service.py`
-- **Label:** AI-Assisted
-- **Tool:** ChatGPT (OpenAI)
-- **Use:** AI helped explain how to separate cart add business rules from persistence and how to use test doubles for the unfinished customer and orderable-item interfaces. I reviewed the implementation and verified the repeated-add, quantity, restaurant, item, and active-customer behaviour through service tests.
-- **Checks:** 18 targeted cart repository/service tests passed. Full suite: 245 passed, 1 existing dependency warning.
-## P3 follow-up â€” #161
+- **Label:** AI-ASSISTED
+- **Tool:** ChatGPT (OpenAI), Codex where applicable
+- **Use:** AI assisted with implementing and reviewing cart validation rules and generating test cases. I reviewed the code, checked the business rules, and ran the tests locally.
+- **Scope:** Adding items, repeated additions, quantity limits, unavailable items, inactive customers, mixed-restaurant rejection, and cart persistence.
+- **Checks:** 14 cart service tests passed. Full Python suite: 267 passed, 1 existing dependency warning.
 
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Kept close-after-order alongside atomic file replacement and strict stored quantities.
-- **Checks:** See the current PR description for commands and measured results.
+## M2 - Issue #125
 
-## P3 follow-up — #162
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/schemas/cart.py`, `app/repositories/cart_repository.py`, `app/services/cart_service.py`, `app/tests/test_cart_retrieval_close.py`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped implement and test the active-cart retrieval and close-after-order operations.
+- **Scope:** Retrieve an active customer cart and persist its closure after an order.
+- **Checks:** 6 targeted retrieval and closure tests passed before integration.
+- **PR:** #227; related to issue #125.
 
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Serialized the full add operation across repository instances; retained email identity and checkout lifecycle.
-- **Checks:** See the current PR description for commands and measured results.
-
-## P3 follow-up — #163
-
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Uses P1 email-based bearer authentication; rejects spoofed headers and coerced quantities before storage changes.
-- **Checks:** See the current PR description for commands and measured results.
 ## M2 - Issue #126
 
 - **Student:** Kamso Dozie (@xokado)
-- **Files:** `app/services/cart_pricing.py`, `app/tests/test_cart_pricing.py`, `docs/p3-pricing-improvement.md`
-- **Label:** AI-Assisted
+- **Files:** `app/services/cart_pricing.py`, `app/tests/test_cart_pricing.py`, `docs/Cart-Rules.md`
+- **Label:** AI-ASSISTED
 - **Tool:** ChatGPT (OpenAI)
-- **Use:** AI helped me understand how to separate cart pricing logic from persistence, how to use `Decimal` for monetary calculations, and how to structure the reusable pricing functions and tests. I reviewed the implementation, made sure it followed our agreed 12% tax and pricing rules, and verified the calculations and behaviour through testing.
-- **Checks:** 8 cart pricing tests passed. Full suite: 235 passed, 1 dependency warning.
-## P3 follow-up — #126
+- **Use:** ChatGPT helped review and revise the pricing implementation to match our team's float-based money and rounding rules, and generated updated pricing tests.
+- **Scope:** Effective item prices, discounts, quantities, subtotal, tax, delivery fees, and total calculations.
+- **Checks:** Full Python suite: 252 passed, 1 dependency warning.
 
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Kept calculate_subtotal(item dictionaries) and calculate_total(subtotal, delivery_fee), as used by P4.
-- **Checks:** See the current PR description for commands and measured results.
 
-## P3 follow-up — #166
+## M2 - Issue #166
 
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Reused P4-compatible pricing interfaces and added a real endpoint test for changed prices, rounding and availability.
-- **Checks:** See the current PR description for commands and measured results.
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/schemas/cart.py`, `app/services/cart_pricing.py`, `app/services/cart_response_service.py`, `app/services/menu_item_response.py`, `app/routes/cart_router.py`, `app/tests/test_cart_pricing.py`, `app/tests/test_cart_response_service.py`, `app/tests/test_cart_current_prices.py`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot, Codex (OpenAI), ChatGPT (OpenAI)
+- **Use:** AI assisted with implementing the cart pricing calculations, generating authoritative cart responses, and creating test coverage. ChatGPT helped me review the implementation and verify the pricing and rounding behaviour. I inspected the code and ran the automated tests locally.
+- **Scope:** Current menu prices, discounts, quantities, line totals, food subtotal, 12% tax, delivery fees, unavailable items, and backend-calculated totals.
+- **Checks:** 3 cart response tests passed, 2 current-price integration tests passed, and 8 pricing tests passed. Full suite: 351 passed, 1 existing dependency warning.
+- **PR:** #224; related to issue #166.
 
-## P3 follow-up — #169
 
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Connected strict quantity edits, remove and clear to real authentication and authoritative totals; tested a second active customer.
-- **Checks:** See the current PR description for commands and measured results.
+## M2 - Issue #163
 
-## P3 follow-up — #164
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/routes/cart_router.py`, `app/main.py`, `app/tests/test_cart_router.py`, `app/tests/test_cart_api_validation.py`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex, ChatGPT (OpenAI)
+- **Use:** AI was used to help generate and review the cart endpoint implementation and tests. ChatGPT also generated additional tests for empty cart retrieval, unavailable items, and rejecting mixed restaurants. I added the tests, reviewed the behavior, and ran the automated test suite.
+- **Scope:** Authenticated cart retrieval and item additions, quantity validation, menu-item availability, mixed-restaurant rejection, HTTP error responses, and preserving cart data after rejected requests.
+- **Checks:** 7 cart router tests passed, 12 API validation tests passed. Full suite: 341 passed, 1 existing Starlette dependency warning.
+- **PR:** #223; related to issue #163.
 
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Uses P1 session helpers and bearer requests instead of a client email header. Repeated menu adds remain enabled.
-- **Checks:** See the current PR description for commands and measured results.
-
-## P3 follow-up — #167
-
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Connected the cart page to real bearer requests and P1 sign-in screens; exported page loading for behavior tests.
-- **Checks:** See the current PR description for commands and measured results.
-
-## P3 follow-up — #167
-
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Replaced placeholder rendering checks with actual load/render tests; 65 Node tests passed, including loading, empty, unavailable and error states.
-- **Checks:** See the current PR description for commands and measured results.
 ## M2 - Issue #124
 - **Student:** Patrik Dela Cruz (@JPatrikDC)
 - **Files:** `app\services\menu_item_read_service.py`, `app\tests\conftest.py`
@@ -383,3 +337,15 @@
 - **Use:** I asked Google Gemini to explain my team member's code for menu item reading and to make sure I'm not duplicating any code or logic mandated by Milestone 2. I also asked the AI why my team member organized their test suite in that particular manner, which I found interesting because there's less code duplication compared to my restaurant tests. Props to them.
 - **Checks:** 232 passed, 1 warning in 1.67s
 - **PR:** #204 https://github.com/frostbitcactus/COSC-310-Project/pull/204
+
+
+## M2 - Issue #164
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `frontend/js/api.js`, `frontend/js/menu.js`, `frontend/js/menu-item.js`, `frontend/menu.html`, `frontend/menu-item.html`, `frontend/styles.css`, `frontend/tests/cart-controls.test.mjs`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex, ChatGPT (OpenAI)
+- **Use:** AI helped generate and review the add-to-cart controls and frontend tests. I reviewed the implementation, ran the Python tests, and manually tested the menu and individual item pages.
+- **Scope:** Add-to-cart buttons, quantity selection, availability checks, authentication requirements, and API feedback.
+- **Checks:** Python suite: 385 passed, 1 existing warning. Manual browser checks: menu and item pages display correctly, controls appear, and signed-out customers cannot add items. JavaScript tests not run because Node.js is unavailable. Authenticated add-to-cart flow remains unverified.
+- **PR:** #222; related to issue #164.
