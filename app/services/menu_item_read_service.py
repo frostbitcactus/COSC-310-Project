@@ -1,6 +1,7 @@
 from app.repositories.menu_item_read_repository import MenuItemReadRepository
 from app.repositories.restaurant_repository import RestaurantRepository
-from app.schemas.menu_item import MenuItem, MenuItemReading
+from app.schemas.menu_item import MenuItemReading
+from app.services.menu_item_response import to_menu_item_reading
 
 
 class RestaurantNotFoundError(Exception):
@@ -24,7 +25,10 @@ class MenuItemReadService:
         if self.restaurant_repository.get_by_id(restaurant_id) is None:
             raise RestaurantNotFoundError(restaurant_id)
 
-        return [to_reading(item) for item in self.menu_item_repository.get_all(restaurant_id)]
+        return [
+            to_menu_item_reading(item.model_dump())
+            for item in self.menu_item_repository.get_all(restaurant_id)
+        ]
 
     def get_menu_item(self, restaurant_id: str, menu_item_id: str) -> MenuItemReading:
         if self.restaurant_repository.get_by_id(restaurant_id) is None:
@@ -35,14 +39,4 @@ class MenuItemReadService:
         if item is None:
             raise MenuItemNotFoundError(menu_item_id)
 
-        return to_reading(item)
-
-
-def to_reading(item: MenuItem) -> MenuItemReading:
-    discounted_price = round(item.original_price * (1 - item.discount_fraction), 2)
-
-    return MenuItemReading(
-        **item.model_dump(),
-        discounted_price=discounted_price,
-        is_discounted=item.discount_fraction > 0,
-    )
+        return to_menu_item_reading(item.model_dump())

@@ -1,6 +1,7 @@
 import json
 
 import pytest
+from pwdlib import PasswordHash
 
 
 MENU_ITEM_RECORDS: list[dict] = [
@@ -90,4 +91,48 @@ def menu_path(tmp_path, menu_item_records, write_json):
 def restaurants_path(tmp_path, write_json):
     path = tmp_path / "restaurants.json"
     write_json(path, [dict(record) for record in RESTAURANT_RECORDS])
+    return path
+
+
+USER_PASSWORDS: dict[str, str] = {
+    "liam.vance.kelowna@gmail.com": "Cedar-Forest",
+    "chloe.macleod.yyc@gmail.com": "Prairie-Chinook",
+    "noah.lindqvist.yeg@gmail.com": "Maple-Harbour",
+    "pakd.admin@example.com": "Summit-Admin",
+}
+
+
+def _user_record(email: str, full_name: str, role: str,
+                 restaurant_id: str | None = None, active: bool = True) -> dict:
+    return {
+        "email": email,
+        "full_name": full_name,
+        "phone_number": "250-555-0148",
+        "address": "1420 Lakeshore Rd, Kelowna, BC V1W 3G4",
+        "password_hash": PasswordHash.recommended().hash(USER_PASSWORDS[email]),
+        "active": active,
+        "role": role,
+        "restaurant_id": restaurant_id,
+    }
+
+
+USER_RECORDS: list[dict] = [
+    _user_record("liam.vance.kelowna@gmail.com", "Liam Vance", "customer"),
+    _user_record("chloe.macleod.yyc@gmail.com", "Chloe MacLeod", "customer", active=False),
+    _user_record("noah.lindqvist.yeg@gmail.com", "Noah Lindqvist",
+                 "restaurant_manager", restaurant_id="rest-69dccb8159c94eb"),
+    _user_record("pakd.admin@example.com", "PAKD Admin", "admin"),
+]
+
+
+@pytest.fixture
+def user_records() -> list[dict]:
+    return [dict(record) for record in USER_RECORDS]
+
+
+@pytest.fixture
+def users_path(tmp_path, user_records, write_json, monkeypatch):
+    path = tmp_path / "users.json"
+    write_json(path, user_records)
+    monkeypatch.setenv("USERS_DATA_PATH", str(path))
     return path
