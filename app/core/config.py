@@ -29,3 +29,16 @@ def get_restaurant_managers_path() -> Path:
     if configured_path:
         return Path(configured_path).expanduser().resolve()
     return PROJECT_ROOT / "data" / "restaurant_managers.json"
+
+def get_orders_path() -> Path:
+    configured_path = os.getenv("ORDERS_DATA_PATH")
+    if configured_path:
+        return Path(configured_path).expanduser().resolve()
+    return PROJECT_ROOT / "data" / "orders.json"
+
+
+def get_users_path() -> Path:
+    configured_path = os.getenv("USERS_DATA_PATH")
+    if configured_path:
+        return Path(configured_path).expanduser().resolve()
+    return PROJECT_ROOT / "data" / "users.json"

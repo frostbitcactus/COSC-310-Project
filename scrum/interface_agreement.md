@@ -6,7 +6,7 @@ Provides the currently authenticated and active customer.
 
 ### Contract
 ```
-get_active_customer(user_email : str) -> Customer
+get_active_customer() -> Customer
 ```
 
 ### Customer Schema
@@ -14,9 +14,9 @@ get_active_customer(user_email : str) -> Customer
 - full name : str
 - phone number : str
 - address : str
-- password hash : str
 - active : bool
 - role : str
+
 
 ### Possible Failure Condition
 - User does not exist
@@ -69,7 +69,15 @@ get_active_cart(customer_email: str) -> Cart
 ```
 
 ### Cart Schema
-*Defined by P3*
+id : str
+customer_email : str
+restaurant_id : str | None
+items : list[CartLine]
+status : "active" | "closed"
+
+## Cart Line Schema
+menu_item_id : str
+quantity : int
 
 ### Test Double (Mock Implementation)
 Fake cart fixture
@@ -155,19 +163,31 @@ Owners refer to P1, P2, P3, P4.
 - Changes to existing Milestone 1 shared files require discussion with affected owners before merging.
 
 
-## Cart and Pricing Rules
-Refer to Pull Request #201 in Github
+# Cart and Pricing Rules
 
-### Money
+## Money
 - All prices are in CAD.
 - Use Decimal for monetary calculations.
+- Round monetary values to 2 decimal places using normal currency rounding.
 
-### Cart
+## Cart
 - Each customer can have one active cart.
 - Adding an existing item increases its quantity.
 - Customers cannot mix items from different restaurants.
+- If a customer tries to add an item from another restaurant, the backend rejects the request and keeps the current cart unchanged.
+- Unavailable menu items cannot be added to the cart.
 
-### Pricing
+If an item already in the cart becomes unavailable, the item stays in the cart but checkout is blocked until it is removed.
+
+## Pricing
 - The backend calculates the cart subtotal.
 - Delivery fees come from the restaurant data.
 - Minimum delivery amounts are checked against the food subtotal.
+- The current item price uses the existing discount rule: effective_price = original_price * (1 - discount_fraction)
+- The subtotal is the sum of each item's effective price multiplied by its quantity.
+- Tax is 12% of the food subtotal.
+- Tax is rounded to 2 decimal places.
+- Delivery fees come from the restaurant data.
+- Minimum delivery amounts are checked against the food subtotal before tax and delivery fees.
+- Meeting the minimum delivery amount does not remove the delivery fee.
+- The final total is: total = subtotal + tax + delivery_fee
