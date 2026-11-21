@@ -415,3 +415,11 @@
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
 - **Use:** AI wrote the tests and helped explain them.
+
+## M2 - Issue #176 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** app/tests/checkout_service_test.py, app/tests/order_flow_fixtures.py
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
