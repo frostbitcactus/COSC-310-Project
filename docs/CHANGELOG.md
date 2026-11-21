@@ -26,6 +26,7 @@ Example entry:
 ## [M2] - 2026-11-20
 
 ### Changed
+- architecture: Combine the menu item read and write repositories, services and routers into one MenuItemRepository, MenuItemService and menu router that share validation, locking and errors. (@frostbitcactus)
 - service: Share discounted prices, currency rounding, food tax and delivery totals with checkout. (#126, @xokado)
 
 ## [M1] - 2026-10-16

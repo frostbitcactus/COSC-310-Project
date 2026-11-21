@@ -6,10 +6,10 @@ from unittest.mock import Mock
 import pytest
 
 from app.core.config import PROJECT_ROOT, get_menu_items_path
-from app.repositories.menu_item_write_repository import MenuItemWriteRepository
-from app.schemas.menu_item import MenuItemWriting
-from app.services.menu_item_write_service import (
-    InvalidMenuCategoryError, MenuItemIdConflictError, MenuItemNotFoundError, MenuItemWriteService,
+from app.repositories.menu_item_repository import DuplicateMenuItemIdError, MenuItemRepository
+from app.schemas.menu_item import MenuItem, MenuItemWriting
+from app.services.menu_item_service import (
+    InvalidMenuCategoryError, MenuItemIdConflictError, MenuItemNotFoundError, MenuItemService, RestaurantNotFoundError,
 )
 from app.tests.menu_write_fixtures import (
     REST_ID, OTHER_REST_ID, ITEM_ID, item_payload, isolated_menu_data, write_service, menu_client,
@@ -19,11 +19,11 @@ from app.tests.menu_write_fixtures import (
 def test_create_service_passes_validated_fields_and_generates_id(item_payload):
     restaurants = Mock()
     restaurants.get_by_id.return_value = SimpleNamespace(menu_categories=["Pizza"])
-    menu = Mock(spec=MenuItemWriteRepository)
-    menu.create_menu_item.side_effect = lambda data, restaurant_id, item_id: {
-        **data.model_dump(mode="json"), "id": item_id, "restaurant_id": restaurant_id,
-    }
-    saved = MenuItemWriteService(menu, restaurants).create_menu_item(REST_ID, MenuItemWriting(**item_payload))
+    menu = Mock(spec=MenuItemRepository)
+    menu.create_menu_item.side_effect = lambda data, restaurant_id, item_id: MenuItem(
+        **data.model_dump(), id=item_id, restaurant_id=restaurant_id,
+    )
+    saved = MenuItemService(menu, restaurants).create_menu_item(REST_ID, MenuItemWriting(**item_payload))
     assert re.fullmatch(r"menu-[0-9a-f]{15}", saved.id)
     assert saved.restaurant_id == REST_ID
     assert saved.discounted_price == 10
@@ -32,14 +32,14 @@ def test_create_service_passes_validated_fields_and_generates_id(item_payload):
 
 
 @pytest.mark.parametrize("exists,category,error", [
-    (False, "Pizza", MenuItemNotFoundError), (True, "Dessert", InvalidMenuCategoryError),
+    (False, "Pizza", RestaurantNotFoundError), (True, "Dessert", InvalidMenuCategoryError),
 ])
 def test_create_service_rejects_before_writing(item_payload, exists, category, error):
     restaurants = Mock()
     restaurants.get_by_id.return_value = SimpleNamespace(menu_categories=["Pizza"]) if exists else None
-    menu = Mock(spec=MenuItemWriteRepository)
+    menu = Mock(spec=MenuItemRepository)
     with pytest.raises(error):
-        MenuItemWriteService(menu, restaurants).create_menu_item(
+        MenuItemService(menu, restaurants).create_menu_item(
             REST_ID, MenuItemWriting(**{**item_payload, "menu_category": category}))
     menu.create_menu_item.assert_not_called()
 
@@ -47,13 +47,13 @@ def test_create_service_rejects_before_writing(item_payload, exists, category, e
 def test_create_service_retries_id_collision(item_payload):
     restaurants = Mock()
     restaurants.get_by_id.return_value = SimpleNamespace(menu_categories=["Pizza"])
-    menu = Mock(spec=MenuItemWriteRepository)
+    menu = Mock(spec=MenuItemRepository)
     def create(data, restaurant_id, item_id):
         if menu.create_menu_item.call_count == 1:
-            raise ValueError("Menu item ID already exists")
-        return {**data.model_dump(mode="json"), "id": item_id, "restaurant_id": restaurant_id}
+            raise DuplicateMenuItemIdError("Menu item ID already exists")
+        return MenuItem(**data.model_dump(), id=item_id, restaurant_id=restaurant_id)
     menu.create_menu_item.side_effect = create
-    saved = MenuItemWriteService(menu, restaurants).create_menu_item(REST_ID, MenuItemWriting(**item_payload))
+    saved = MenuItemService(menu, restaurants).create_menu_item(REST_ID, MenuItemWriting(**item_payload))
     assert saved.id
     assert menu.create_menu_item.call_count == 2
 
@@ -61,10 +61,10 @@ def test_create_service_retries_id_collision(item_payload):
 def test_create_service_limits_collision_retries(item_payload):
     restaurants = Mock()
     restaurants.get_by_id.return_value = SimpleNamespace(menu_categories=["Pizza"])
-    menu = Mock(spec=MenuItemWriteRepository)
-    menu.create_menu_item.side_effect = ValueError("Menu item ID already exists")
+    menu = Mock(spec=MenuItemRepository)
+    menu.create_menu_item.side_effect = DuplicateMenuItemIdError("Menu item ID already exists")
     with pytest.raises(MenuItemIdConflictError):
-        MenuItemWriteService(menu, restaurants).create_menu_item(REST_ID, MenuItemWriting(**item_payload))
+        MenuItemService(menu, restaurants).create_menu_item(REST_ID, MenuItemWriting(**item_payload))
     assert menu.create_menu_item.call_count == 3
 
 
@@ -84,7 +84,7 @@ def test_create_endpoint_persists_and_returns_calculated_values(menu_client, iso
     assert stored[-1]["id"] == saved["id"]
     assert "discounted_price" not in stored[-1]
     assert "is_discounted" not in stored[-1]
-    assert MenuItemWriteRepository(menu)._read_items() == stored
+    assert [item.model_dump(mode="json") for item in MenuItemRepository(menu).get_all(REST_ID)] == stored
 
 
 @pytest.mark.parametrize("field,value", [

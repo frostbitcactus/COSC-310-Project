@@ -4,9 +4,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.repositories.menu_item_write_repository import MenuItemWriteRepository
+from app.repositories.menu_item_repository import MenuItemRepository
 from app.repositories.restaurant_repository import RestaurantRepository
-from app.services.menu_item_write_service import MenuItemWriteService
+from app.services.menu_item_service import MenuItemService
 
 REST_ID = "rest-111111111111111"
 OTHER_REST_ID = "rest-222222222222222"
@@ -53,7 +53,7 @@ def isolated_menu_data(tmp_path, monkeypatch, item_payload, users_path):
 @pytest.fixture
 def write_service(isolated_menu_data):
     restaurants, menu = isolated_menu_data
-    return MenuItemWriteService(MenuItemWriteRepository(menu), RestaurantRepository(restaurants))
+    return MenuItemService(MenuItemRepository(menu), RestaurantRepository(restaurants))
 
 
 @pytest.fixture

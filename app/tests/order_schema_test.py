@@ -1,4 +1,3 @@
-from decimal import Decimal
 
 import pytest
 from pydantic import ValidationError
@@ -75,15 +74,15 @@ def test_order_item_rejects_invalid_fields(order_data, field, value):
     assert error.value.errors()[0]["loc"] == (field,)
 
 
-def test_order_prices_keep_decimal_precision_in_json(order_data):
+def test_order_prices_are_float_numbers_in_json(order_data):
     order_data["total_price"] = "0.30"
     order_data["items"][0]["unit_price"] = "0.10"
     order = Order(**order_data)
 
-    assert isinstance(order.total_price, Decimal)
-    assert isinstance(order.items[0].unit_price, Decimal)
-    assert order.items[0].unit_price * 3 == order.total_price
+    assert isinstance(order.total_price, float)
+    assert isinstance(order.items[0].unit_price, float)
+    assert order.items[0].unit_price * 3 == pytest.approx(order.total_price)
     saved = order.model_dump(mode="json")
-    assert saved["total_price"] == "0.30"
-    assert saved["items"][0]["unit_price"] == "0.10"
+    assert saved["total_price"] == 0.30
+    assert saved["items"][0]["unit_price"] == 0.10
     assert Order.model_validate(saved) == order

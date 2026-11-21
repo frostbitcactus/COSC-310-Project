@@ -258,6 +258,7 @@
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI Codex
 - **Use:** Helped with models, saving orders, paths and code explanations.
+
 ## M2 - Issue #124
 - **Student:** Patrik Dela Cruz (@JPatrikDC)
 - **Files:** `app\services\menu_item_read_service.py`, `app\tests\conftest.py`
@@ -267,6 +268,91 @@
 - **Checks:** 232 passed, 1 warning in 1.67s
 - **PR:** #204 https://github.com/frostbitcactus/COSC-310-Project/pull/204
 
+## M2 - Issue #167
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/js/api.js`, `frontend/tests/cart-page.test.mjs`, `frontend/tests/cart-fixtures.mjs`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex, ChatGPT (OpenAI)
+- **Use:** AI assisted with implementing and reviewing the cart page and frontend tests. I reviewed the code, ran the Python tests, and manually tested the cart page in my browser.
+- **Scope:** Cart item display, quantities, unavailable items, backend-provided prices and totals, loading states, and empty/error handling.
+- **Checks:** 388 Python tests passed, 1 existing warning. Manually confirmed the cart page loads, displays the signed-out message, and the Back to restaurants link works. JavaScript tests not run because Node.js is unavailable. Authenticated cart display still requires testing.
+- **PR:** #225; related to issue #167.
+
+## M2 - Issue #170
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/js/api.js`, `frontend/tests/cart-edit.test.mjs`
+- **Label:** AI-ASSISTED
+
+- **Tool:** GitHub Copilot, OpenAI Codex, ChatGPT (OpenAI)
+- **Use:** AI assisted with implementing and reviewing cart editing controls, connecting them to backend endpoints, and creating frontend tests. I reviewed the implementation and ran the Python tests.
+- **Scope:** Updating quantities, removing individual items, clearing the cart, displaying recalculated totals, input validation, and error handling.
+- **Checks:** Earlier focused endpoint/documentation checks passed (10 tests). Later full Python suite: 388 passed, 1 warning. JavaScript tests were not run locally because Node.js was unavailable.
+- **PR:** #228; related to issue #170.
+
+## M2 - Issue #171
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/routes/cart_router.py`, `app/tests/test_cart_router.py`, `app/tests/test_cart_operations.py`, `frontend/js/api.js`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot, ChatGPT (OpenAI)
+- **Use:** AI assisted with authenticated cart integration and automated tests. I reviewed the real login, cart editing, persistence, and backend-calculated totals.
+- **Scope:** Verify that an authenticated customer can retrieve a menu item, add it to a cart, update quantities, persist changes, and retrieve current totals.
+- **Checks:** Earlier targeted run: 11 passed; full suite: 304 passed. Later targeted run: 9 passed; full suite: 389 passed, 1 warning. Frontend JavaScript tests were not executed locally.
+- **PR:** #229; related to issue #171.
+
+## M2 - Issue #158
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/tests/test_cart_orderability_integration.py`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot, ChatGPT (OpenAI)
+- **Use:** AI assisted with creating and reviewing integration tests for cart orderability. I reviewed the tests and verified their coverage.
+- **Scope:** Reject unavailable items, mixed-restaurant additions, and deactivated customers while preserving existing cart data.
+- **Checks:** 4 cart orderability integration tests passed. Full Python suite: 393 passed, 1 existing warning.
+
+## M2 - Issue #169
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/services/cart_service.py`, `app/routes/cart_router.py`, `app/repositories/cart_repository.py`, `app/schemas/cart.py`, `app/tests/test_cart_operations.py`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex, ChatGPT (OpenAI)
+- **Use:** AI assisted with implementing and reviewing the cart editing operations and generating additional regression tests. I reviewed the code and verified the behaviour using automated tests.
+- **Scope:** Quantity updates, removing items, clearing carts, validation, persistence, and recalculating totals.
+- **Checks:** 6 cart operations tests passed. Full Python suite: 364 passed, 1 existing warning. Verified that clearing the cart removes its restaurant association.
+- **PR:** #226; related to issue #169.
+
+## M2 - Issue #161
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/schemas/cart.py`, `app/repositories/cart_repository.py`, `app/tests/test_cart_repository.py`
+- **Label:** AI-ASSISTED
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** AI helped me understand how to structure the persistent cart repository, how one active cart per customer should work, and how to test persistence using temporary files. I reviewed the repository behaviour and verified the implementation through repository tests and the full test suite.
+- **Checks:** 8 repository tests passed. Full suite: 252 passed, 1 dependency warning.
+
+## M2 - Issue #162
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/services/cart_service.py`, `app/tests/test_cart_service.py`
+- **Label:** AI-ASSISTED
+- **Tool:** ChatGPT (OpenAI), Codex where applicable
+- **Use:** AI assisted with implementing and reviewing cart validation rules and generating test cases. I reviewed the code, checked the business rules, and ran the tests locally.
+- **Scope:** Adding items, repeated additions, quantity limits, unavailable items, inactive customers, mixed-restaurant rejection, and cart persistence.
+- **Checks:** 14 cart service tests passed. Full Python suite: 267 passed, 1 existing dependency warning.
+
+## M2 - Issue #125
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/schemas/cart.py`, `app/repositories/cart_repository.py`, `app/services/cart_service.py`, `app/tests/test_cart_retrieval_close.py`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot
+- **Use:** AI helped implement and test the active-cart retrieval and close-after-order operations.
+- **Scope:** Retrieve an active customer cart and persist its closure after an order.
+- **Checks:** 6 targeted retrieval and closure tests passed before integration.
+- **PR:** #227; related to issue #125.
+
 ## M2 - Issue #126
 
 - **Student:** Kamso Dozie (@xokado)
@@ -275,6 +361,157 @@
 - **Tool:** ChatGPT (OpenAI)
 - **Use:** ChatGPT helped review and revise the pricing implementation to match our team's float-based money and rounding rules, and generated updated pricing tests.
 - **Scope:** Effective item prices, discounts, quantities, subtotal, tax, delivery fees, and total calculations.
-- **Checks:** [Add actual pytest results after testing.]
+- **Checks:** Full Python suite: 252 passed, 1 dependency warning.
 
 
+## M2 - Issue #166
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/schemas/cart.py`, `app/services/cart_pricing.py`, `app/services/cart_response_service.py`, `app/services/menu_item_response.py`, `app/routes/cart_router.py`, `app/tests/test_cart_pricing.py`, `app/tests/test_cart_response_service.py`, `app/tests/test_cart_current_prices.py`
+- **Label:** AI-ASSISTED
+- **Tool:** GitHub Copilot, Codex (OpenAI), ChatGPT (OpenAI)
+- **Use:** AI assisted with implementing the cart pricing calculations, generating authoritative cart responses, and creating test coverage. ChatGPT helped me review the implementation and verify the pricing and rounding behaviour. I inspected the code and ran the automated tests locally.
+- **Scope:** Current menu prices, discounts, quantities, line totals, food subtotal, 12% tax, delivery fees, unavailable items, and backend-calculated totals.
+- **Checks:** 3 cart response tests passed, 2 current-price integration tests passed, and 8 pricing tests passed. Full suite: 351 passed, 1 existing dependency warning.
+- **PR:** #224; related to issue #166.
+
+
+## M2 - Issue #163
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/routes/cart_router.py`, `app/main.py`, `app/tests/test_cart_router.py`, `app/tests/test_cart_api_validation.py`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex, ChatGPT (OpenAI)
+- **Use:** AI was used to help generate and review the cart endpoint implementation and tests. ChatGPT also generated additional tests for empty cart retrieval, unavailable items, and rejecting mixed restaurants. I added the tests, reviewed the behavior, and ran the automated test suite.
+- **Scope:** Authenticated cart retrieval and item additions, quantity validation, menu-item availability, mixed-restaurant rejection, HTTP error responses, and preserving cart data after rejected requests.
+- **Checks:** 7 cart router tests passed, 12 API validation tests passed. Full suite: 341 passed, 1 existing Starlette dependency warning.
+- **PR:** #223; related to issue #163.
+
+## M2 - Issue #124
+- **Student:** Patrik Dela Cruz (@JPatrikDC)
+- **Files:** `app\services\menu_item_read_service.py`, `app\tests\conftest.py`
+- **Label:** AI Assisted 
+- **Tool:** Google Gemini
+- **Use:** I asked Google Gemini to explain my team member's code for menu item reading and to make sure I'm not duplicating any code or logic mandated by Milestone 2. I also asked the AI why my team member organized their test suite in that particular manner, which I found interesting because there's less code duplication compared to my restaurant tests. Props to them.
+- **Checks:** 232 passed, 1 warning in 1.67s
+- **PR:** #204 https://github.com/frostbitcactus/COSC-310-Project/pull/204
+
+
+## M2 - Issue #164
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `frontend/js/api.js`, `frontend/js/menu.js`, `frontend/js/menu-item.js`, `frontend/menu.html`, `frontend/menu-item.html`, `frontend/styles.css`, `frontend/tests/cart-controls.test.mjs`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex, ChatGPT (OpenAI)
+- **Use:** AI helped generate and review the add-to-cart controls and frontend tests. I reviewed the implementation, ran the Python tests, and manually tested the menu and individual item pages.
+- **Scope:** Add-to-cart buttons, quantity selection, availability checks, authentication requirements, and API feedback.
+- **Checks:** Python suite: 385 passed, 1 existing warning. Manual browser checks: menu and item pages display correctly, controls appear, and signed-out customers cannot add items. JavaScript tests not run because Node.js is unavailable. Authenticated add-to-cart flow remains unverified.
+- **PR:** #222; related to issue #164.
+
+## M2 - Issue #175 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** app/tests/order_snapshot_test.py
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
+
+## M2 - Issue #176 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** app/tests/checkout_service_test.py, app/tests/order_flow_fixtures.py
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
+
+## M2 - Issue #177 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** app/tests/order_repository_test.py, app/tests/checkout_endpoint_test.py
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
+
+## M2 - Issue #181 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** app/tests/order_router_test.py
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
+
+## M2 - Issue #179 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** app/tests/order_workflow_test.py
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
+
+## M2 - Cart checkout integration follow-up
+
+- **Student:** David Ibie (@davidibie)
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Files:** `app/tests/order_workflow_test.py`
+- **Use:** AI wrote the full API workflow test.
+
+## M2 - Issue #183 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** frontend/tests/order-history.test.mjs
+## M2 - Issue #182 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** frontend/tests/order-confirmation.test.mjs
+## M2 - Issue #178 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** frontend/tests/checkout.test.mjs
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
+
+## M2 - Order frontend
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** `frontend/checkout.html`, `frontend/js/checkout.js`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the pages and JavaScript.
+
+## M2 - Issue #182 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** frontend/tests/order-confirmation.test.mjs
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
+
+## M2 - Issue #183 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** frontend/tests/order-history.test.mjs
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
+- **Files:** `frontend/order-history.html`, `frontend/js/order-history.js`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the pages and JavaScript.
+- **Files:** `frontend/order-confirmation.html`, `frontend/js/order-confirmation.js`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the pages and JavaScript.
+- **Files:** `frontend/checkout.html`, `frontend/js/checkout.js`
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the pages and JavaScript.
+
+## M2 - Cart checkout integration follow-up
+
+- **Student:** David Ibie (@davidibie)
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/tests/cart-checkout.test.mjs`
+- **Use:** AI added checkout navigation and its tests.
