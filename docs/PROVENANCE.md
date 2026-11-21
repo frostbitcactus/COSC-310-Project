@@ -241,6 +241,14 @@
 - **Scope:** Documented our sprint planning, team progress, blockers, dependencies, PR reviews, and retrospective using the information I collected.
 - **Checks:** Reviewed the report against our Discord conversations to make sure the information was accurate and relevant. The report was prepared for teammate review.
 
+## M2 - Issue #124
+- **Student:** Patrik Dela Cruz (@JPatrikDC)
+- **Files:** `app\services\menu_item_read_service.py`, `app\tests\conftest.py`
+- **Label:** AI Assisted 
+- **Tool:** Google Gemini
+- **Use:** I asked Google Gemini to explain my team member's code for menu item reading and to make sure I'm not duplicating any code or logic mandated by Milestone 2. I also asked the AI why my team member organized their test suite in that particular manner, which I found interesting because there's less code duplication compared to my restaurant tests. Props to them.
+- **Checks:** 232 passed, 1 warning in 1.67s
+- **PR:** #204 https://github.com/frostbitcactus/COSC-310-Project/pull/204
 
 ## M2 - Issue #126
 
