@@ -1,5 +1,4 @@
 from datetime import datetime, timezone
-from decimal import Decimal
 from threading import Lock
 from uuid import uuid4
 
@@ -69,8 +68,8 @@ class CheckoutService:
             item = self.menu_service.get_orderable_menu_item(restaurant.id, line.menu_item_id)
             current_items.append((item, line.quantity))
 
-        snapshot = snapshot_order(current_items, Decimal(str(restaurant.delivery_fee)))
-        if snapshot.subtotal < Decimal(str(restaurant.order_min_allowed_to_deliver)):
+        snapshot = snapshot_order(current_items, restaurant.delivery_fee)
+        if snapshot.subtotal < restaurant.order_min_allowed_to_deliver:
             raise InvalidCheckout("Food subtotal is below the delivery minimum")
 
         return {

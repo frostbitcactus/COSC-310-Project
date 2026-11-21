@@ -1,4 +1,3 @@
-from decimal import Decimal
 from datetime import datetime
 from pydantic import BaseModel, Field
 
@@ -14,6 +13,6 @@ class Order(BaseModel):
     customer_id: str
     restaurant_id: str = Field(pattern=RESTAURANT_ID_PATTERN)
     creation_time: datetime
-    total_price: Decimal = Field(ge=0, allow_inf_nan=False)
+    total_price: float = Field(ge=0, allow_inf_nan=False)
     order_status: str = Field(default="placed", pattern="^(placed|confirmed|delivered|cancelled)$")
     items: list[OrderItem] = Field(min_length=1)
