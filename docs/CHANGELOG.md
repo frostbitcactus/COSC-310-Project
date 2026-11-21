@@ -23,6 +23,10 @@ Example entry:
 
 ### Added
 - schema: Add order and order item models with validation tests. (#127, @davidibie)
+## [M2] - 2026-11-20
+
+### Changed
+- service: Share discounted prices, currency rounding, food tax and delivery totals with checkout. (#126, @xokado)
 
 ## [M1] - 2026-10-16
 

@@ -258,3 +258,23 @@
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI Codex
 - **Use:** Helped with models, saving orders, paths and code explanations.
+## M2 - Issue #124
+- **Student:** Patrik Dela Cruz (@JPatrikDC)
+- **Files:** `app\services\menu_item_read_service.py`, `app\tests\conftest.py`
+- **Label:** AI Assisted 
+- **Tool:** Google Gemini
+- **Use:** I asked Google Gemini to explain my team member's code for menu item reading and to make sure I'm not duplicating any code or logic mandated by Milestone 2. I also asked the AI why my team member organized their test suite in that particular manner, which I found interesting because there's less code duplication compared to my restaurant tests. Props to them.
+- **Checks:** 232 passed, 1 warning in 1.67s
+- **PR:** #204 https://github.com/frostbitcactus/COSC-310-Project/pull/204
+
+## M2 - Issue #126
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/services/cart_pricing.py`, `app/tests/test_cart_pricing.py`, `docs/Cart-Rules.md`
+- **Label:** AI-ASSISTED
+- **Tool:** ChatGPT (OpenAI)
+- **Use:** ChatGPT helped review and revise the pricing implementation to match our team's float-based money and rounding rules, and generated updated pricing tests.
+- **Scope:** Effective item prices, discounts, quantities, subtotal, tax, delivery fees, and total calculations.
+- **Checks:** [Add actual pytest results after testing.]
+
+
