@@ -14,7 +14,7 @@ Kamso's improvement was moving restaurant search and filtering from the frontend
 
 ## Patrik (@JPatrikDC): Shared manager authorization checks
 
-My design improvement removed repeated authorization checks in `restaurant_manager_permission_service.py`. Before, both methods separately checked whether the user existed, was active and had the restaurant manager role. I moved these checks into `_require_active_manager()`, while keeping the creation and ownership rules in their respective methods. The alternative was keeping both copies. This gives us one place to maintain the shared rules, with the small cost of another method call. The existing permission service tests can verify that the allowed and rejected operations behave the same.
+My design improvement removed repeated authorization checks in `restaurant_manager_permission_service.py`. Before, both methods separately checked whether the user existed, was active and had the restaurant manager role. In PR #245, I moved these checks into `_require_active_manager()`, while keeping the creation and ownership rules in their respective methods. The alternative was keeping both copies. This gives us one place to maintain the shared rules, with the small cost of another method call. David approved the PR, and it's merged. Tests in `app/tests/restaurant_manager_permission_service_test.py`, such as `test_authorize_create_restaurant_inactive`, `test_authorize_update_restaurant_wrong_role` and `test_authorize_update_restaurant_not_owner`, check that the allowed and rejected operations behave the same. The recorded test run was 503 passed with one warning.
 
 ## David (@davidibie): One menu item discount calculation
 
