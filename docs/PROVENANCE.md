@@ -281,15 +281,18 @@
 - **Scope:** Add cart editing controls that update from backend responses and report rejected changes.
 - **Checks:** 10 focused Python endpoint/documentation tests passed. Full suite: 235 passed, 1 existing dependency warning. Node.js is not available in the current environment, so frontend tests could not be executed.
 
+
 ## M2 - Issue #171
 
 - **Student:** Kamso Dozie (@xokado)
 - **Files:** `app/routes/cart_router.py`, `app/tests/test_cart_router.py`, `app/tests/test_cart_operations.py`, `frontend/js/api.js`
 - **Label:** AI-ASSISTED
-- **Tool:** GitHub Copilot
-- **Use:** AI helped replace the client-supplied customer email with bearer-token authentication and add a real sign-in, cart-edit, and persistence integration test.
-- **Scope:** Verify that an authenticated customer's cart can be built from real menu data, edited, persisted, and reopened with backend-calculated totals.
-- **Checks:** `python -m pytest app/tests/test_cart_router.py app/tests/test_cart_operations.py app/tests/openapi_documentation_test.py -q` — 11 passed. `python -m pytest -q` — 304 passed, 1 dependency warning. Node.js is not available in the current environment, so frontend tests could not be executed.
+- **Tool:** GitHub Copilot, ChatGPT (OpenAI)
+- **Use:** GitHub Copilot assisted with implementing authenticated cart integration and automated tests. ChatGPT helped review the test coverage and verify the real login, cart editing, and persistence flow. I reviewed the code and ran the tests locally.
+- **Scope:** Verify that an authenticated customer can retrieve a menu item, add it to a cart, update its quantity, persist the changes, and retrieve backend-calculated totals.
+- **Checks:** 9 cart router and operations tests passed. Full Python suite: 389 passed, 1 existing dependency warning. Authentication uses the real `/auth/login` endpoint. Frontend JavaScript tests were not executed because Node.js is unavailable.
+- **PR:** #229; related to issue #171.
+
 ## M2 - Issue #164
 
 - **Student:** Kamso Dozie (@xokado)
@@ -394,12 +397,7 @@
 - **Use:** Assisted with auditing, implementation fixes and test coverage. Retained authenticated cart dependencies and added real event-handler tests with a DOM fixture that clears replaced children.
 - **Checks:** See the current PR description for commands and measured results.
 
-## P3 follow-up — #171
 
-- **Label:** AI-assisted
-- **Tool:** Codex (OpenAI), Git, Python/pytest and Node.js where applicable.
-- **Use:** Assisted with auditing, implementation fixes and test coverage. Uses real P1 email login, real menu reads, cart edits and reopening file storage; retains earlier backend and frontend fixes.
-- **Checks:** See the current PR description for commands and measured results.
 ## M2 - Issue #124
 - **Student:** Patrik Dela Cruz (@JPatrikDC)
 - **Files:** `app\services\menu_item_read_service.py`, `app\tests\conftest.py`
