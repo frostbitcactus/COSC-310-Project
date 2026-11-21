@@ -1,4 +1,4 @@
-
+from app.services.menu_item_response import effective_menu_price
 TAX_RATE = 0.12
 
 
@@ -7,8 +7,7 @@ def money(value) -> float:
 
 
 def effective_price(original_price, discount_fraction) -> float:
-    return round(float(original_price) * (1 - float(discount_fraction)), 2)
-
+    return float(effective_menu_price(original_price, discount_fraction))
 
 def line_total(original_price, discount_fraction, quantity) -> float:
     price = effective_price(original_price, discount_fraction)
@@ -18,7 +17,11 @@ def line_total(original_price, discount_fraction, quantity) -> float:
 def calculate_subtotal(items) -> float:
     total = 0.0
     for item in items:
-        total += line_total(item["original_price"], item["discount_fraction"], item["quantity"])
+        total += line_total(
+            item["original_price"],
+            item["discount_fraction"],
+            item["quantity"],
+        )
     return money(total)
 
 
