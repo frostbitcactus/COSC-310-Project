@@ -563,6 +563,9 @@ nav a:hover {
 
 .menu-item {
     border-bottom: 1px solid #dddddd;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
 }
 
 
@@ -583,6 +586,21 @@ nav a:hover {
 
 .menu-item-link:hover {
     background-color: #eef5f0;
+}
+
+.menu-add-button {
+    grid-column: 2;
+    border: 0;
+    margin-right: 5px;
+    padding: 7px 10px;
+    background: #52735c;
+    color: white;
+    cursor: pointer;
+}
+
+.menu-add-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 
@@ -687,6 +705,150 @@ nav a:hover {
 
 .item-description {
     margin: 14px 0 0;
+}
+
+.cart-controls {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cart-controls input {
+    width: 64px;
+}
+
+.cart-controls button {
+    border: 0;
+    padding: 8px 12px;
+    cursor: pointer;
+    background: #52735c;
+    color: white;
+}
+
+.cart-controls button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+#cart-status {
+    flex-basis: 100%;
+    margin: 4px 0 0;
+    color: #8a3b3b;
+
+    line-height: 1.6;
+
+    font-size: 14px;
+}
+
+
+/* ----------------------------------
+   FOOTER
+---------------------------------- */
+
+footer {
+    text-align: center;
+
+    padding: 25px;
+
+    background-color: #f5f5f5;
+
+    color: #999;
+
+    font-size: 11px;
+}
+
+
+/* ----------------------------------
+   TABLET
+---------------------------------- */
+
+@media (max-width: 850px) {
+
+    .restaurant-grid {
+        grid-template-columns:
+            repeat(2, 1fr);
+    }
+
+
+    .hero-header {
+        height: 280px;
+    }
+
+}
+
+
+/* ----------------------------------
+   MOBILE
+---------------------------------- */
+
+@media (max-width: 550px) {
+
+    .restaurant-grid {
+        grid-template-columns: 1fr;
+    }
+
+
+    .top-nav {
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 15px;
+    }
+
+
+    .hero-text h1 {
+        font-size: 36px;
+    }
+
+
+    .hero-header {
+        height: 300px;
+    }
+
+
+    nav {
+        gap: 15px;
+    }
+
+}
+.cart-page {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.cart-items {
+    list-style: none;
+    padding: 0;
+}
+
+.cart-line {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.cart-line.unavailable {
+    color: #8a3b3b;
+}
+
+.cart-line p {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.cart-totals {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    margin-top: 16px;
+}
+
+.cart-totals dd {
+    margin: 4px 0;
 
     line-height: 1.6;
 

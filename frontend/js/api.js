@@ -1,6 +1,6 @@
 const API_BASE_URL = "";
 
-const params = new URLSearchParams(window.location.search);
+const params = new URLSearchParams(globalThis.window?.location?.search ?? "");
 const USE_MOCKS = params.get("mock") === "true";
 
 
@@ -183,7 +183,7 @@ export function saveSession(tokenResponse, now = Date.now()) {
 
 
 export function clearSession() {
-    localStorage.removeItem(SESSION_KEY);
+    globalThis.localStorage?.removeItem(SESSION_KEY);
 }
 
 
@@ -306,4 +306,100 @@ export async function registerCustomer(details) {
 export function logout() {
     clearSession();
     signedOutHandler();
+}
+
+
+
+
+export function getSignedInEmail() {
+
+    const user = getSignedInUser();
+
+    return user?.role === "customer" ? user.email : "";
+
+}
+
+
+
+export async function addCartItem(restaurantId, itemId, quantity = 1) {
+
+    if (!getSignedInEmail()) {
+
+        throw new Error("Sign in as a customer to add items to your cart.");
+
+    }
+
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) {
+
+        throw new Error("Choose a quantity from 1 to 50.");
+
+    }
+
+    const response = await apiRequest("/cart/items", {
+
+        method: "POST",
+
+        body: {restaurant_id: restaurantId, menu_item_id: itemId, quantity}
+
+    });
+
+    if (!response.ok) {
+
+        throw new ApiError(await errorMessage(response, "Could not add the item to the cart."), response.status);
+
+    }
+
+    return await response.json();
+
+}
+
+
+export async function getCart() {
+    if (!getSignedInEmail()) {
+        throw new Error("Sign in as a customer to view your cart.");
+    }
+    const response = await apiRequest("/cart");
+    if (response.status === 404) {
+        return {cart_id: null, restaurant_id: null, items: [], subtotal: "0.00",
+            tax: "0.00", delivery_fee: "0.00", total: "0.00"};
+    }
+    if (!response.ok) {
+        throw new ApiError(await errorMessage(response, "Could not load your cart."), response.status);
+    }
+    return await response.json();
+}
+
+
+async function updateCart(path, method, body) {
+    if (!getSignedInEmail()) {
+        throw new Error("Sign in as a customer to change your cart.");
+    }
+
+    const response = await apiRequest(path, {method, body});
+    if (!response.ok) {
+        throw new ApiError(await errorMessage(response, "Could not update your cart."), response.status);
+    }
+    return await response.json();
+}
+
+
+export async function updateCartItem(itemId, quantity) {
+    return updateCart(
+        `/cart/items/${encodeURIComponent(itemId)}`,
+        "PATCH",
+        { quantity }
+    );
+}
+
+
+export async function removeCartItem(itemId) {
+    return updateCart(
+        `/cart/items/${encodeURIComponent(itemId)}`,
+        "DELETE"
+    );
+}
+
+
+export async function clearCart() {
+    return updateCart("/cart", "DELETE");
 }

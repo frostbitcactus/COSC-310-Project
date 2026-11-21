@@ -20,14 +20,6 @@ def get_menu_items_path() -> Path:
         return Path(configured_path).expanduser().resolve()
     return PROJECT_ROOT / "data" / "menu_items.json"
 
-
-def get_orders_path() -> Path:
-    configured_path = os.getenv("ORDERS_DATA_PATH")
-    if configured_path:
-        return Path(configured_path).expanduser().resolve()
-    return PROJECT_ROOT / "data" / "orders.json"
-
-
 def get_users_path() -> Path:
     configured_path = os.getenv("USERS_DATA_PATH")
     if configured_path:
@@ -39,3 +31,19 @@ def get_auth_secret_key() -> str:
 
 def get_access_token_minutes() -> int:
     return int(os.getenv("AUTH_TOKEN_MINUTES", "60"))
+
+def get_cart_path() -> Path:
+    configured_path = os.getenv("CART_DATA_PATH") or os.getenv("CARTS_DATA_PATH")
+    if configured_path:
+        return Path(configured_path).expanduser().resolve()
+    return PROJECT_ROOT / "data" / "carts.json"
+
+
+def get_carts_path() -> Path:
+    return get_cart_path()
+
+def get_orders_path() -> Path:
+    configured_path = os.getenv("ORDERS_DATA_PATH")
+    if configured_path:
+        return Path(configured_path).expanduser().resolve()
+    return PROJECT_ROOT / "data" / "orders.json"
