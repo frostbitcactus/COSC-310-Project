@@ -60,8 +60,8 @@ get_current_admin = require_role("admin", "admins")
 @router.post(
     "/register", response_model=UserReading, status_code=201,
     summary="Register a customer",
-    description="Create an active customer account with a server-generated ID. The password is stored only as an "
-                "Argon2 hash and is never returned. Clients cannot choose the ID, role or active state.",
+    description="Create an active customer account with their email as the unique identifier. The password is stored only as an "
+                "Argon2 hash and is never returned. Clients cannot role or active state.",
     responses={
         409: {"description": "The email is already registered; no account is created",
               "content": {"application/json": {"example": {"detail": "Email is already registered"}}}},
