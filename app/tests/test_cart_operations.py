@@ -141,7 +141,46 @@ def test_remove_clear_unknown_and_persistence(monkeypatch, tmp_path, users_path,
     cleared = client.delete("/cart", headers=headers)
     assert cleared.status_code == 200
     assert cleared.json()["items"] == []
+    assert cleared.json()["restaurant_id"] is None
 
     reopened = client.get("/cart", headers=headers)
     assert reopened.status_code == 200
     assert reopened.json()["items"] == []
+
+
+def test_quantity_change_updates_totals_and_persists(monkeypatch, tmp_path, users_path, auth_headers):
+    setup_cart_files(monkeypatch, tmp_path)
+    headers = auth_headers("liam.vance.kelowna@gmail.com")
+    assert add_item(headers, quantity=2).status_code == 201
+
+    response = client.patch(
+        f"/cart/items/{ITEM_ID}",
+        json={"quantity": 4},
+        headers=headers,
+    )
+    assert response.status_code == 200
+    assert response.json()["items"][0]["quantity"] == 4
+    assert response.json()["subtotal"] == "74.00"
+    assert response.json()["tax"] == "8.88"
+    assert response.json()["delivery_fee"] == "3.00"
+    assert response.json()["total"] == "85.88"
+
+    saved = client.get("/cart", headers=headers)
+    assert saved.status_code == 200
+    assert saved.json()["items"][0]["quantity"] == 4
+    assert saved.json()["total"] == "85.88"
+
+
+def test_invalid_quantity_preserves_saved_cart(monkeypatch, tmp_path, users_path, auth_headers):
+    cart_path = setup_cart_files(monkeypatch, tmp_path)
+    headers = auth_headers("liam.vance.kelowna@gmail.com")
+    assert add_item(headers, quantity=2).status_code == 201
+    original = cart_path.read_bytes()
+
+    response = client.patch(
+        f"/cart/items/{ITEM_ID}",
+        json={"quantity": 51},
+        headers=headers,
+    )
+    assert response.status_code == 422
+    assert cart_path.read_bytes() == original
