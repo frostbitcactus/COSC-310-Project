@@ -432,6 +432,13 @@
 - **Tool:** OpenAI Codex
 - **Use:** AI wrote the tests and helped explain them.
 
+## M2 - Issue #181 tests
+
+- **Student:** David Ibie (@davidibie)
+- **Files:** app/tests/order_router_test.py
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the tests and helped explain them.
 ## M2 - Issue #178 tests
 
 - **Student:** David Ibie (@davidibie)
