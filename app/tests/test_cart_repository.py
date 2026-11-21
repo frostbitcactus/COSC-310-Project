@@ -1,8 +1,10 @@
+
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 import pytest
 from app.repositories.cart_repository import CartRepository
-from app.schemas.cart import CartStoredLine
+from app.schemas.cart import CartStored, CartStoredLine
+
 
 
 def test_create_and_read_cart(tmp_path):
@@ -66,6 +68,7 @@ def test_concurrent_get_or_create_returns_one_cart(tmp_path):
 
     with ThreadPoolExecutor(max_workers=8) as executor:
         carts = list(executor.map(lambda _: get_cart(), range(8)))
+
     assert len({cart.id for cart in carts}) == 1
     assert CartRepository(path).get_active("customer-1@example.com").id == carts[0].id
 
@@ -97,3 +100,21 @@ def test_close_preserves_lines_and_allows_new_active_cart(tmp_path):
     assert reopened.get_or_create_active(cart.customer_email).id != cart.id
     with pytest.raises(ValueError, match="Active cart not found"):
         reopened.close_active(cart.id)
+
+
+
+def test_rejects_second_active_cart_on_save(tmp_path):
+    path = tmp_path / "carts.json"
+    repo = CartRepository(path)
+    original = repo.get_or_create_active("customer-1@example.com")
+    saved_data = path.read_text(encoding="utf-8")
+    second = CartStored(id="cart-second", customer_email="customer-1@example.com")
+
+    with pytest.raises(ValueError, match="already has an active cart"):
+        repo.save(second)
+
+    assert path.read_text(encoding="utf-8") == saved_data
+    reopened = CartRepository(path)
+    saved = reopened.get_active("customer-1@example.com")
+    assert saved is not None
+    assert saved.id == original.id
