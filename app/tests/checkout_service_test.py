@@ -21,7 +21,7 @@ def test_checkout_recalculates_current_price_and_keeps_the_snapshot(order_flow):
     records[0]["original_price"] = 90
     flow["paths"]["menu_items"].write_text(json.dumps(records))
     stored = flow["orders"].get_by_id(order.order_id)
-    assert stored["items"][0]["unit_price"] == "20.00"
+    assert stored["items"][0]["unit_price"] == 20.00
     assert stored["items"][0]["name"] == "Margherita Pizza"
 
 
