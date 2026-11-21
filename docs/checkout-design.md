@@ -8,8 +8,7 @@ The checkout service reads CartService.get_active_cart(email), retrieves each cu
 menu item through MenuItemReadService.get_orderable_menu_item, and passes the menu
 prices and quantities to the shared cart_pricing functions. The shared menu helper rounds discounted unit prices with
 ROUND_HALF_UP. Cart pricing calculates the food subtotal, 12% food tax and
-restaurant delivery fee using its shared rounding functions. Checkout converts
-the returned amounts to Decimal cents before saving the snapshot. The food
+restaurant delivery fee using its shared rounding functions. Checkout saves the returned amounts as floats. The food
 subtotal must meet the restaurant delivery minimum.
 
 The order snapshot copies purchased IDs, names, quantities and unit prices. Read
@@ -58,7 +57,7 @@ A fresh Python environment installed requirements.txt successfully and passed
 455 Python tests with one existing TestClient dependency warning. The same
 checkout passed 86 JavaScript tests. Tests include failed order serialization
 preserving an existing file, concurrent order saves, two concurrent checkout
-calls creating one order, and Decimal serialization with shared float totals.
+calls creating one order, and float serialization with shared pricing totals.
 
 Run Python checks with python -m pytest. Run frontend checks with
 node --test frontend/tests/*.test.mjs. Rerun both against the final merged commit
@@ -76,9 +75,9 @@ and record that commit and result in docs/milestones/M2.md before tagging.
 
 ## Money values
 
-Order total_price and item unit_price stay Decimal in Python. JSON storage and
-responses use decimal strings such as "32.00" so serialization keeps their exact
-value. CheckoutPreview uses the same format. The frontend formats these strings
+Order total_price, item unit_price and CheckoutPreview amounts use float in Python
+and JSON numbers in storage and responses. The shared pricing helpers round
+amounts to cents. The frontend formats these strings
 for display without calculating the amount charged.
 
 The workflow PR includes the checkout, confirmation and history branches so its

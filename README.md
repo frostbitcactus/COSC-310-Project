@@ -134,7 +134,7 @@ If the order saves but closing the cart fails, 503 includes the saved order_id a
 Checking out that same cart again is blocked to avoid a duplicate order.
 
 Totals include the current discounted food prices, 12% food tax and the restaurant's delivery fee.
-Cart amounts, order total_price and order item unit_price are returned as decimal strings such as "32.00".
+Cart amounts are returned as decimal strings such as "32.00". Checkout and order prices are JSON numbers such as 32.0.
 Orders save the purchased item ID, name, quantity and unit price, so later menu changes do not change the saved order.
 See `docs/checkout-design.md` for the checkout sequence, evidence and consistency limits.
 

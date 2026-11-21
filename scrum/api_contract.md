@@ -219,8 +219,8 @@ Owner: P4. Related issues: #120, #175-#179, #181-#183.
 - An order has order_id (order- plus 15 lowercase hex characters), customer_id, restaurant_id,
   creation_time (UTC), total_price, order_status (initially placed) and a nonempty items list.
 - Each purchased item stores item_id, name, quantity and unit_price. These are snapshots, not live menu references.
-- Order prices use Decimal in Python and decimal strings in JSON. The snapshot conversion accepts the shared
-  pricing helper's numeric output and normalizes the saved amounts to two decimal places.
+- Order prices use float in Python and numbers in JSON. Checkout uses the shared pricing helpers
+  to round amounts to cents before saving the snapshot.
 - GET /orders returns only the signed-in customer's saved records, newest saved record first; no records returns [].
 - GET /orders/{order_id} returns 200 for the customer's order, 403 for another customer's order and 404 if missing.
 - Protected requests return 401 for missing/rejected credentials and 403 for a wrong role.
