@@ -7,6 +7,7 @@ class CartStoredLine(BaseModel):
     quantity: int = Field(strict=True, ge=1, le=50)
 
 
+
 class CartStored(BaseModel):
     id: str
     customer_email: str
