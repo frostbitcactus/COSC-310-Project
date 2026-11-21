@@ -6,7 +6,7 @@ Provides the currently authenticated and active customer.
 
 ### Contract
 ```
-get_active_customer(user_email : str) -> Customer
+get_active_customer() -> Customer
 ```
 
 ### Customer Schema
@@ -16,6 +16,7 @@ get_active_customer(user_email : str) -> Customer
 - address : str
 - active : bool
 - role : str
+
 
 ### Possible Failure Condition
 - User does not exist
@@ -68,7 +69,15 @@ get_active_cart(customer_email: str) -> Cart
 ```
 
 ### Cart Schema
-*Defined by P3*
+id : str
+customer_email : str
+restaurant_id : str | None
+items : list[CartLine]
+status : "active" | "closed"
+
+## Cart Line Schema
+menu_item_id : str
+quantity : int
 
 ### Test Double (Mock Implementation)
 Fake cart fixture
