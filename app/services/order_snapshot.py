@@ -20,7 +20,7 @@ def snapshot_order(
     items = []
     pricing_lines = []
     for item, quantity in current_items:
-        unit_price = effective_price(item.original_price, item.discount_fraction)
+        unit_price = Decimal(str(effective_price(item.original_price, item.discount_fraction))).quantize(Decimal("0.01"))
         items.append(OrderItem(
             item_id=item.id, name=item.name, quantity=quantity, unit_price=unit_price,
         ))
@@ -30,5 +30,6 @@ def snapshot_order(
             "quantity": quantity,
         })
 
-    subtotal = calculate_subtotal(pricing_lines)
-    return OrderSnapshot(items, subtotal, calculate_total(subtotal, delivery_fee))
+    subtotal = Decimal(str(calculate_subtotal(pricing_lines))).quantize(Decimal("0.01"))
+    total = Decimal(str(calculate_total(subtotal, delivery_fee))).quantize(Decimal("0.01"))
+    return OrderSnapshot(items, subtotal, total)
