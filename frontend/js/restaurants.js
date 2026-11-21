@@ -3,16 +3,25 @@ import { getRestaurants, isMockMode } from "./api.js";
 
 let allRestaurants = [];
 let selectedCuisine = "all";
+let latestRequest = 0;
 
 async function loadRestaurants() {
     const status = document.getElementById("status");
+    const requestId = ++latestRequest;
 
     try {
-        allRestaurants = await getRestaurants();
-        status.textContent = "";
+        const restaurants = await getRestaurants();
+        allRestaurants = restaurants;
+
         createCuisineFilters();
-        filterRestaurants();
+
+        if (requestId !== latestRequest) return;
+
+        status.textContent = "";
+        displayRestaurants(allRestaurants);
     } catch (error) {
+        if (requestId !== latestRequest) return;
+
         status.textContent = "Could not load restaurants.";
         console.error(error);
     }
@@ -231,21 +240,27 @@ function selectCuisine(cuisine, button) {
     filterRestaurants();
 }
 
-function filterRestaurants() {
-    const searchInput = document.getElementById("search-input");
-    const searchText = searchInput.value.toLowerCase().trim();
+async function filterRestaurants() {
+    const name = document.getElementById("search-input").value.trim();
+    const status = document.getElementById("status");
+    const requestId = ++latestRequest;
 
-    const filteredRestaurants = allRestaurants.filter(restaurant => {
-        const name = restaurant.name?.toLowerCase() || "";
-        const cuisine = restaurant.cuisine?.toLowerCase() || "";
+    try {
+        const restaurants = await getRestaurants({
+            name,
+            cuisine: selectedCuisine
+        });
 
-        const matchesSearch = name.includes(searchText) || cuisine.includes(searchText);
-        const matchesCuisine = selectedCuisine === "all" || cuisine === selectedCuisine;
+        if (requestId !== latestRequest) return;
 
-        return matchesSearch && matchesCuisine;
-    });
+        status.textContent = "";
+        displayRestaurants(restaurants);
+    } catch (error) {
+        if (requestId !== latestRequest) return;
 
-    displayRestaurants(filteredRestaurants);
+        status.textContent = "Could not filter restaurants.";
+        console.error(error);
+    }
 }
 
 function capitalize(text) {
@@ -253,6 +268,11 @@ function capitalize(text) {
 }
 
 const searchInput = document.getElementById("search-input");
-searchInput.addEventListener("input", filterRestaurants);
+let searchTimer;
+
+searchInput.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(filterRestaurants, 250);
+});
 
 loadRestaurants();

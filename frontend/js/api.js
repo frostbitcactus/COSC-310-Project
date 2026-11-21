@@ -4,11 +4,20 @@ const params = new URLSearchParams(window.location.search);
 const USE_MOCKS = params.get("mock") === "true";
 
 
-export async function getRestaurants() {
+export async function getRestaurants({ name = "", cuisine = "" } = {}) {
+    const query = new URLSearchParams();
+
+    if (name.trim()) {
+        query.set("name", name.trim());
+    }
+
+    if (cuisine && cuisine !== "all") {
+        query.set("cuisine", cuisine);
+    }
 
     const url = USE_MOCKS
         ? "./mocks/restaurants.json"
-        : `${API_BASE_URL}/restaurants`;
+        : `${API_BASE_URL}/restaurants${query.toString() ? "?" + query.toString() : ""}`;
 
     const response = await fetch(url);
 
@@ -16,7 +25,22 @@ export async function getRestaurants() {
         throw new Error("Failed to load restaurants");
     }
 
-    return await response.json();
+    const restaurants = await response.json();
+
+    if (USE_MOCKS) {
+        return restaurants.filter(restaurant => {
+            const matchesName = restaurant.name
+                ?.toLowerCase()
+                .includes(name.trim().toLowerCase()) ?? false;
+
+            const matchesCuisine = !cuisine || cuisine === "all" ||
+                restaurant.cuisine?.toLowerCase() === cuisine.toLowerCase();
+
+            return matchesName && matchesCuisine;
+        });
+    }
+
+    return restaurants;
 }
 
 
@@ -43,7 +67,7 @@ export async function getRestaurantById(restaurantId) {
 }
 
 
-export class NotFoundError extends Error {}
+export class NotFoundError extends Error { }
 
 
 export async function getMenu(restaurantId) {
@@ -121,4 +145,165 @@ export async function getMenuItem(restaurantId, itemId) {
 
 export function isMockMode() {
     return USE_MOCKS;
+}
+
+const SESSION_KEY = "pakd.session";
+
+let signedOutHandler = () => {
+    window.location.href = "./login.html";
+};
+
+
+export class ApiError extends Error {
+
+    constructor(message, status) {
+        super(message);
+        this.status = status;
+    }
+}
+
+
+export function onSignedOut(handler) {
+    signedOutHandler = handler;
+}
+
+
+export function saveSession(tokenResponse, now = Date.now()) {
+
+    const session = {
+        access_token: tokenResponse.access_token,
+        expires_at: now + tokenResponse.expires_in * 1000,
+        user: tokenResponse.user,
+    };
+
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+
+    return session;
+}
+
+
+export function clearSession() {
+    localStorage.removeItem(SESSION_KEY);
+}
+
+
+export function getSession(now = Date.now()) {
+
+    let session = null;
+
+    try {
+        session = JSON.parse(localStorage.getItem(SESSION_KEY));
+    } catch {
+        session = null;
+    }
+
+    if (!session || !session.access_token || !(session.expires_at > now)) {
+        clearSession();
+        return null;
+    }
+
+    return session;
+}
+
+
+export function getSignedInUser() {
+    return getSession()?.user ?? null;
+}
+
+
+export function getSignedInRole() {
+    return getSignedInUser()?.role ?? null;
+}
+
+
+export function requireSignIn(roles = null) {
+
+    const user = getSignedInUser();
+
+    if (!user || (roles && !roles.includes(user.role))) {
+        signedOutHandler();
+        return null;
+    }
+
+    return user;
+}
+
+
+export async function apiRequest(path, options = {}) {
+
+    const session = getSession();
+    const headers = {...(options.headers ?? {})};
+    let body = options.body;
+
+    if (body !== undefined && typeof body !== "string") {
+        body = JSON.stringify(body);
+        headers["Content-Type"] = "application/json";
+    }
+
+    if (session) {
+        headers.Authorization = `Bearer ${session.access_token}`;
+    }
+
+    const response = await fetch(`${API_BASE_URL}${path}`, {...options, headers, body});
+
+    if (response.status === 401 && session) {
+        clearSession();
+        signedOutHandler();
+    }
+
+    return response;
+}
+
+
+async function errorMessage(response, fallback) {
+
+    const body = await response.json().catch(() => ({}));
+
+    if (typeof body.detail === "string") {
+        return body.detail;
+    }
+
+    if (Array.isArray(body.detail) && body.detail.length > 0) {
+        const [problem] = body.detail;
+        const field = problem.loc?.[problem.loc.length - 1];
+        return field ? `${field}: ${problem.msg}` : problem.msg;
+    }
+
+    return fallback;
+}
+
+
+export async function login(email, password) {
+
+    const response = await apiRequest("/auth/login", {
+        method: "POST",
+        body: {email, password},
+    });
+
+    if (!response.ok) {
+        throw new ApiError(await errorMessage(response, "Could not sign in."), response.status);
+    }
+
+    return saveSession(await response.json()).user;
+}
+
+
+export async function registerCustomer(details) {
+
+    const response = await apiRequest("/auth/register", {
+        method: "POST",
+        body: details,
+    });
+
+    if (!response.ok) {
+        throw new ApiError(await errorMessage(response, "Could not create the account."), response.status);
+    }
+
+    return await response.json();
+}
+
+
+export function logout() {
+    clearSession();
+    signedOutHandler();
 }
