@@ -19,6 +19,10 @@ Example entry:
 - repository: Add RestaurantRepository with JSON read support. (#3, @davidibie)
 ```
 
+## [M2] - 2026-11-09
+
+### Added
+- schema: Add order and order item models with validation tests. (#127, @davidibie)
 ## [M2] - 2026-11-20
 
 ### Changed
