@@ -231,5 +231,5 @@ Owner: P4. Related issues: #120, #175-#179, #181-#183.
   blocks another order for that same cart. There is no atomic transaction across the order and cart files.
 - M2 excludes payments, delivery integration, a complete order lifecycle and full multi-process recovery.
 
-The concrete implementation and test evidence are in docs/checkout-design.md. The final main branch must
-be checked after the authentication, cart and order PRs merge; branch-local passes do not prove the final submission.
+The concrete implementation and test evidence are in docs/checkout-design.md. Final release checks must
+run against the submitted main commit; earlier branch-local passes do not prove the final submission.

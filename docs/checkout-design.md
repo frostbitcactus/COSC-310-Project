@@ -76,7 +76,7 @@ commit and record that commit and result in docs/milestones/M2.md before tagging
 
 Order total_price, item unit_price and CheckoutPreview amounts use float in Python
 and JSON numbers in storage and responses. The shared pricing helpers round
-amounts to cents. The frontend formats these strings
+amounts to cents. The frontend formats these values
 for display without calculating the amount charged.
 
 The workflow test exercises the merged checkout, confirmation and history
