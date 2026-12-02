@@ -515,3 +515,12 @@
 - **Tool:** OpenAI Codex
 - **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/tests/cart-checkout.test.mjs`
 - **Use:** AI added checkout navigation and its tests.
+
+## M3 - Issue #250: explicit task and PR links
+
+- **Student:** Kamso Dozie (@xokado)
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git and the GitHub API.
+- **Use:** Assisted with auditing the M2 issue hierarchy and updating the existing PR template to prompt for completed-task closing keywords, parent links, dependencies and review evidence.
+- **Scope:** `.github/pull_request_template.md`; no runtime behavior changes.
+- **Checks:** Confirmed the existing template headings and two-reviewer requirement remain. Checked closing-keyword behavior against GitHub's documentation. `git diff --check` passed.
