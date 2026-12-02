@@ -7,6 +7,7 @@ from app.main import app
 from app.repositories.user_repository import UserRepository
 from app.routes.auth_router import (
     get_active_customer, get_current_admin, get_current_restaurant_manager, get_current_user,
+    require_roles,
 )
 from app.schemas.users import UserReading
 from app.services.auth_service import AuthService
@@ -37,6 +38,10 @@ def protected_client(users_path):
     @test_app.get("/admin")
     def admin_only(user: UserReading = Depends(get_current_admin)):
         return {"email": user.email}
+
+    @test_app.get("/manager-or-admin")
+    def manager_or_admin(user: UserReading = Depends(require_roles("restaurant_manager", "admin"))):
+        return {"email": user.email, "role": user.role}
 
     return TestClient(test_app)
 
@@ -216,3 +221,71 @@ def test_deactivation_blocks_a_protected_operation_for_a_registered_customer(use
     assert client.get("/auth/me", headers=headers).status_code == 401
     assert _login(NEW_CUSTOMER["email"], NEW_CUSTOMER["password"]).status_code == 403
     assert UserRepository(users_path).get_by_email(registered["email"]).active is False
+
+
+@pytest.mark.parametrize("email, role", [(MANAGER_EMAIL, "restaurant_manager"), (ADMIN_EMAIL, "admin")])
+def test_multiple_allowed_roles_use_real_authentication(protected_client, auth_headers, email, role):
+    response = protected_client.get("/manager-or-admin", headers=auth_headers(email))
+    assert response.status_code == 200
+    assert response.json() == {"email": email, "role": role}
+
+
+def test_multiple_roles_reject_customer_without_changing_users(protected_client, auth_headers, users_path):
+    before = users_path.read_bytes()
+    response = protected_client.get("/manager-or-admin", headers=auth_headers(CUSTOMER_EMAIL))
+    assert response.status_code == 403
+    assert response.json() == {"detail": "Your role does not allow this action"}
+    assert users_path.read_bytes() == before
+
+
+@pytest.mark.parametrize("headers", [{}, {"Authorization": "Bearer invalid"}, {"Authorization": "Basic invalid"}])
+def test_multiple_roles_reject_missing_or_invalid_credentials(protected_client, headers):
+    response = protected_client.get("/manager-or-admin", headers=headers)
+    assert response.status_code == 401
+    assert response.headers["www-authenticate"] == "Bearer"
+
+
+def test_multiple_roles_reject_expired_token(protected_client, users_path):
+    repo = UserRepository(users_path)
+    token = AuthService(repo, get_auth_secret_key(), -1).create_access_token(repo.get_by_email(MANAGER_EMAIL))
+    response = protected_client.get("/manager-or-admin", headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Token has expired"}
+
+
+def test_multiple_roles_reload_account_state(protected_client, auth_headers, users_path):
+    headers = auth_headers(MANAGER_EMAIL)
+    UserRepository(users_path).deactivate_user(MANAGER_EMAIL)
+    before = users_path.read_bytes()
+    response = protected_client.get("/manager-or-admin", headers=headers)
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Account is deactivated"}
+    assert users_path.read_bytes() == before
+
+
+@pytest.mark.parametrize("roles", [(), ("driver",), ("",), ("customer", "driver")])
+def test_multiple_role_configuration_rejects_missing_or_unknown_roles(roles):
+    with pytest.raises(ValueError, match="At least one valid user role"):
+        require_roles(*roles)
+
+
+def test_multiple_roles_support_current_user_override(protected_client, fake_user):
+    manager = fake_user("restaurant_manager")
+    protected_client.app.dependency_overrides[get_current_user] = lambda: manager
+    try:
+        response = protected_client.get("/manager-or-admin")
+        assert response.status_code == 200
+        assert response.json()["email"] == manager.email
+    finally:
+        protected_client.app.dependency_overrides.pop(get_current_user, None)
+
+
+@pytest.mark.parametrize("path, email, detail", [
+    ("/customer", MANAGER_EMAIL, "Only customers can perform this action"),
+    ("/manager", CUSTOMER_EMAIL, "Only restaurant managers can perform this action"),
+    ("/admin", CUSTOMER_EMAIL, "Only admins can perform this action"),
+])
+def test_existing_role_dependencies_keep_forbidden_messages(protected_client, auth_headers, path, email, detail):
+    response = protected_client.get(path, headers=auth_headers(email))
+    assert response.status_code == 403
+    assert response.json() == {"detail": detail}

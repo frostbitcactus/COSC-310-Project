@@ -515,3 +515,16 @@
 - **Tool:** OpenAI Codex
 - **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/tests/cart-checkout.test.mjs`
 - **Use:** AI added checkout navigation and its tests.
+
+## M3 - Issue #251: shared allowed-role dependency
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/routes/auth_router.py`, `app/tests/auth_router_test.py`, `scrum/interface_agreement.md`, `docs/PROVENANCE.md`
+- **Label:** AI-assisted
+- **Tool:** Codex (OpenAI), Git, Python/pytest, Docker and Node.js.
+- **Use:** Assisted with the shared multiple-role dependency, real-authentication tests and interface documentation.
+- **Scope:** Adds `require_roles(*roles)` using existing roles and `get_current_user`. Existing single-role functions and ownership checks are unchanged. Endpoint permissions still require their owners' agreement.
+- **Checks:** `python -m pytest app/tests/auth_router_test.py app/tests/auth_service_test.py -q --tb=short` — 84 passed, 1 dependency warning.
+- **Full regression:** On Windows, `python -m pytest app/tests -q --tb=short` — 517 passed, 2 failed, 1 dependency warning. The two pre-existing menu endpoint failures compare Windows and POSIX picture-path separators; no authentication tests failed.
+- **Linux regression:** With this branch's application source mounted read-only in the existing Python 3.14 test image, `python -m pytest app/tests -q --tb=short -p no:cacheprovider` — 519 passed, 1 dependency warning.
+- **Frontend:** `node --test frontend/tests/*.test.mjs` — 86 passed. `git diff --check` passed. The changelog was not changed.

@@ -191,3 +191,18 @@ If an item already in the cart becomes unavailable, the item stays in the cart b
 - Minimum delivery amounts are checked against the food subtotal before tax and delivery fees.
 - Meeting the minimum delivery amount does not remove the delivery fee.
 - The final total is: total = subtotal + tax + delivery_fee
+
+## M3 shared authorization helper — implementation #251
+
+P1 publishes `require_roles(*roles)` next to the existing authentication dependencies.
+Use `Depends(require_roles("restaurant_manager", "admin"))` when an endpoint's approved
+permission contract allows those roles. The helper returns the current `UserReading`.
+It reuses `get_current_user`, so missing/invalid/expired tokens and deactivated accounts
+return 401; an authenticated account with a disallowed role returns 403.
+
+The allowed role names come from the existing `UserRole` definition. Calling the factory
+without roles or with an unknown role raises `ValueError` during route configuration. Existing
+`get_active_customer`, manager and admin dependencies keep their behavior and messages.
+Tests can still override `get_current_user`. Resource ownership remains a service check;
+this helper does not let a manager access another restaurant or change any endpoint's
+approved policy. Driver-login and new endpoint-permission decisions still need team agreement.
