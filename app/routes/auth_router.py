@@ -1,3 +1,5 @@
+from typing import get_args
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
@@ -41,6 +43,18 @@ def get_current_user(
         return service.get_current_user(credentials.credentials)
     except AuthenticationFailed as error:
         raise _unauthorized(str(error))
+
+
+def require_roles(*roles: UserRole):
+    if not roles or any(role not in get_args(UserRole) for role in roles):
+        raise ValueError("At least one valid user role is required")
+
+    def current_user_with_roles(user: UserReading = Depends(get_current_user)) -> UserReading:
+        if user.role not in roles:
+            raise HTTPException(status_code=403, detail="Your role does not allow this action")
+        return user
+
+    return current_user_with_roles
 
 
 def require_role(role: UserRole, label: str):

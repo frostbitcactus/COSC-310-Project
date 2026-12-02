@@ -515,3 +515,11 @@
 - **Tool:** OpenAI Codex
 - **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/tests/cart-checkout.test.mjs`
 - **Use:** AI added checkout navigation and its tests.
+
+## M3 - Issue #251
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/routes/auth_router.py`, `app/tests/auth_router_test.py`, `scrum/interface_agreement.md`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Use:** AI helped implement the shared role dependency, add authentication tests and document the interface.
