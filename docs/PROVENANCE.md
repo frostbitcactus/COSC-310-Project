@@ -515,3 +515,11 @@
 - **Tool:** OpenAI Codex
 - **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/tests/cart-checkout.test.mjs`
 - **Use:** AI added checkout navigation and its tests.
+
+## M3 - Issue #252
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `docs/milestone3/Dockerfile.backend`, `.dockerignore`, `.gitattributes`, `requirements.txt`, `README.md`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** AI helped package the backend in Docker, normalize the dependency-file encoding and document the build and test commands.
