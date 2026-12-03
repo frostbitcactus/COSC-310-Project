@@ -515,3 +515,11 @@
 - **Tool:** OpenAI Codex
 - **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/tests/cart-checkout.test.mjs`
 - **Use:** AI added checkout navigation and its tests.
+
+## M3 - Issue #270
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/schemas/menu_item.py`, `app/schemas/menu_item_update.py`, `app/tests/menu_item_schema_test.py`, `app/tests/menu_item_update_schema_test.py`, `app/tests/menu_item_update_endpoint_test.py`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** AI helped make menu picture-path JSON portable across platforms and add regression tests for models, storage and API responses.
