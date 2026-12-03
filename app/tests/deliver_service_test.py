@@ -168,9 +168,8 @@ def test_get_by_id(delivery_service, ready_order):
 
 
 def test_get_by_id_not_found(delivery_service):
-    result = delivery_service.get_by_id(DELIVERY_ID)
-
-    assert result is None
+    with pytest.raises(DeliveryNotFound):
+        delivery_service.get_by_id(DELIVERY_ID)
 
 
 def test_get_by_order_id(delivery_service, ready_order):
@@ -182,9 +181,8 @@ def test_get_by_order_id(delivery_service, ready_order):
 
 
 def test_get_by_order_id_not_found(delivery_service):
-    result = delivery_service.get_by_order_id(ORDER_ID_1)
-
-    assert result is None
+    with pytest.raises(DeliveryNotFound):
+        delivery_service.get_by_order_id(ORDER_ID_1)
 
 
 

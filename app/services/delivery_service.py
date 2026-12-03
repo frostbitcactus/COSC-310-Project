@@ -5,7 +5,7 @@ from app.repositories.delivery_repository import DeliveryRepository
 from app.repositories.driver_repository import DriverRepository
 
 """
-    DELETE FakeOrderService. THIS IS ONLY IMPLEMENTED AS A PLACEHOLDER FOR DeliveryService.
+    TODO DELETE FakeOrderService. THIS IS ONLY IMPLEMENTED AS A PLACEHOLDER FOR DeliveryService.
     Still waiting for P2 implementation.
 """
 class FakeOrderService:
@@ -62,7 +62,7 @@ class InvalidDeliveryStatus(Exception):
     pass
 
 """
-    CHANGE type hints of order_service in the constructor of Delivery once the real OrderService is implemented
+    TODO CHANGE type hints of order_service in the constructor of Delivery once the real OrderService is implemented
     Still waiting for P2 implementation.
 """
 class DeliveryService:
@@ -73,29 +73,36 @@ class DeliveryService:
         self.driver_repository = driver_repository
         self.order_service = order_service
 
-    def _update_delivery(self, delivery_id: str, data: DeliveryUpdating) -> DeliveryReading:
-        updated_delivery = self.delivery_repository.update_delivery(delivery_id, data)
+    def _validate_order(self, order: Order | None) -> Order:
+        if order is None:
+            raise OrderNotFound("Order not found.")
 
-        if updated_delivery is None:
+        return order
+
+    def _validate_delivery(self, delivery: DeliveryReading | None) -> DeliveryReading:
+        if delivery is None:
             raise DeliveryNotFound("Delivery not found.")
 
-        return updated_delivery
+        return delivery
+
+    def _update_delivery(self, delivery_id: str, data: DeliveryUpdating) -> DeliveryReading:
+        updated_delivery = self.delivery_repository.update_delivery(delivery_id, data)
+        return self._validate_delivery(updated_delivery)
 
     def get_all(self) -> list[DeliveryReading]:
         return self.delivery_repository.get_all()
 
-    def get_by_id(self, delivery_id: str) -> DeliveryReading | None:
-        return self.delivery_repository.get_by_id(delivery_id)
+    def get_by_id(self, delivery_id: str) -> DeliveryReading:
+        delivery : DeliveryReading | None = self.delivery_repository.get_by_id(delivery_id)
+        return self._validate_delivery(delivery)
 
-    def get_by_order_id(self, order_id: str) -> DeliveryReading | None:
-        return self.delivery_repository.get_by_order_id(order_id)
+    def get_by_order_id(self, order_id: str) -> DeliveryReading:
+        delivery : DeliveryReading | None = self.delivery_repository.get_by_order_id(order_id)
+        return self._validate_delivery(delivery)
 
     def create_delivery(self, order_id: str) -> DeliveryReading:
-        order = self.order_service.get_by_id(order_id)
-
-        if order is None:
-            raise OrderNotFound("Order not found.")
-
+        order =  self._validate_order(self.order_service.get_by_id(order_id))
+    
         if order.order_status != "ready_for_pickup":
             raise OrderNotReadyForPickup("Order must be ready for pickup before creating a delivery.")
 
@@ -110,11 +117,8 @@ class DeliveryService:
         return self.delivery_repository.create_delivery(delivery_id, data)
 
     def assign_driver(self, delivery_id: str, driver_id: str) -> DeliveryReading:
-        delivery : DeliveryReading | None= self.get_by_id(delivery_id)
+        delivery : DeliveryReading = self.get_by_id(delivery_id)
         driver = self.driver_repository.get_by_id(driver_id)
-
-        if delivery is None:
-            raise DeliveryNotFound("Delivery not found.")
 
         if delivery.status not in {DeliveryStatus.PENDING, DeliveryStatus.ASSIGNED}:
             raise InvalidDeliveryStatus("A driver cannot be assigned to this delivery.")
@@ -131,10 +135,7 @@ class DeliveryService:
         return self._update_delivery(delivery_id, data)
 
     def pickup_delivery(self, delivery_id: str, actor) -> DeliveryReading:
-        delivery = self.get_by_id(delivery_id)
-
-        if delivery is None:
-            raise DeliveryNotFound("Delivery not found.")
+        delivery : DeliveryReading = self.get_by_id(delivery_id)
 
         if delivery.status != DeliveryStatus.ASSIGNED:
             raise InvalidDeliveryStatus("Only assigned deliveries can be picked up.")
@@ -142,23 +143,20 @@ class DeliveryService:
         if delivery.driver_id is None:
             raise DriverRequired("A driver must be assigned before pickup.")
 
-        """ MIGHT BREAK SINCE ITS USING THE FakeOrderService because OrderService IS NOT IMPLEMENTED BY P2 YET"""
-        self.order_service.transition(delivery.order_id,"out_for_delivery", actor)
+        """TODO MIGHT BREAK SINCE ITS USING THE FakeOrderService because OrderService IS NOT IMPLEMENTED BY P2 YET"""
+        self._validate_order(self.order_service.transition(delivery.order_id,"out_for_delivery", actor))
 
         data : DeliveryUpdating = DeliveryUpdating(status = DeliveryStatus.PICKED_UP)
         return self._update_delivery(delivery_id, data)
 
     def complete_delivery(self, delivery_id: str, actor) -> DeliveryReading:
-        delivery = self.get_by_id(delivery_id)
-
-        if delivery is None:
-            raise DeliveryNotFound("Delivery not found.")
+        delivery : DeliveryReading = self.get_by_id(delivery_id)
 
         if delivery.status != DeliveryStatus.PICKED_UP:
             raise InvalidDeliveryStatus("Only picked-up deliveries can be completed.")
 
-        """ MIGHT BREAK SINCE ITS USING THE FakeOrderService because OrderService IS NOT IMPLEMENTED BY P2 YET"""
-        self.order_service.transition(delivery.order_id, "delivered", actor)
+        """TODO MIGHT BREAK SINCE ITS USING THE FakeOrderService because OrderService IS NOT IMPLEMENTED BY P2 YET"""
+        self._validate_order(self.order_service.transition(delivery.order_id, "delivered", actor))
 
         data : DeliveryUpdating = DeliveryUpdating(status = DeliveryStatus.DELIVERED)
         return self._update_delivery(delivery_id, data)
