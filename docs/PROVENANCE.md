@@ -515,3 +515,13 @@
 - **Tool:** OpenAI Codex
 - **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/tests/cart-checkout.test.mjs`
 - **Use:** AI added checkout navigation and its tests.
+
+## M3 - Delivery Management Epic and User Story and API Contract
+
+- **Student:** Patrik Dela Cruz (@JPatrikDC)
+- **Label:** AI-ASSISTED
+- **Tool:** Microsoft Co-Pilot
+- **Files:** `scrum\api_contract.md`
+- **Use:** I asked what kind of endpoints and schemas that I might need for the delivery managament . I also asked on what should be the acceptance criteria for the Epic and User story.
+- **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
+- **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
