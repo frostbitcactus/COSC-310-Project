@@ -11,7 +11,7 @@ class DeliveryStatus(StrEnum):
     PICKED_UP = "picked_up"
     DELIVERED = "delivered"
 
-class DeliveryRead(BaseModel):
+class DeliveryReading(BaseModel):
     id : str = Field(pattern = DELIVERY_ID_PATTERN)
     order_id : str = Field(pattern = ORDER_ID_PATTERN)
     driver_id : str | None = Field(default = None, pattern = DRIVER_ID_PATTERN)
@@ -20,6 +20,6 @@ class DeliveryRead(BaseModel):
 class DeliveryWriting(BaseModel):
     order_id : str = Field(pattern = ORDER_ID_PATTERN)
 
-class DeliveryUpdate(BaseModel):
+class DeliveryUpdating(BaseModel):
     driver_id : str | None = Field(default = None, pattern = DRIVER_ID_PATTERN)
     status : DeliveryStatus | None = None
