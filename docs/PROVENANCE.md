@@ -525,3 +525,13 @@
 - **Use:** I asked what kind of endpoints and schemas that I might need for the delivery managament . I also asked on what should be the acceptance criteria for the Epic and User story.
 - **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
 - **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
+
+## M3 - Test for Delivery Repository
+
+- **Student:** Patrik Dela Cruz (@JPatrikDC)
+- **Label:** AI-ASSISTED
+- **Tool:** Microsoft Co-Pilot
+- **Files:** `app\tests\delivery_repository_test.py`
+- **Use:** I asked what one failure case should be implemented.
+- **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
+- **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
