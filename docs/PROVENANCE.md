@@ -515,3 +515,11 @@
 - **Tool:** OpenAI Codex
 - **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/tests/cart-checkout.test.mjs`
 - **Use:** AI added checkout navigation and its tests.
+
+## M3 - Issue #253
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `docs/milestone3/Dockerfile.frontend`, `docs/milestone3/nginx.conf`, `README.md`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** AI helped package the frontend, configure the reverse proxy and document how to run both images.

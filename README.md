@@ -247,3 +247,30 @@ Record the final test result from the submitted commit in `docs/milestones/M2.md
 - `data/` contains representative JSON records and image assets.
 - `docs/` contains milestone documentation, provenance and validation evidence.
 - `scrum/` contains the team agreement, API/storage contracts and project records.
+
+## Frontend Docker image
+
+Build the frontend image from the repository root:
+
+```bash
+docker build --platform linux/amd64 -f docs/milestone3/Dockerfile.frontend -t pakd-lunch-frontend:m3 .
+```
+
+This image serves the existing pages at `/app/`. Other paths are forwarded to
+`backend:8000`, preserving API paths, query parameters and authentication headers.
+The application uses the same browser origin, so the JavaScript API URLs do not change.
+This also forwards future delivery/reporting paths when the backend adds them.
+
+With `pakd-lunch-backend:m3` already built from PR #264, run both images:
+
+```bash
+docker network create pakd-m3
+docker run --detach --rm --name pakd-backend --network pakd-m3 --network-alias backend -e AUTH_SECRET_KEY=pakd-lunch-local-demo-key pakd-lunch-backend:m3
+docker run --rm --network pakd-m3 -p 8080:80 pakd-lunch-frontend:m3
+```
+
+Open http://localhost:8080/app/ or http://localhost:8080/docs. The backend must be
+running before nginx starts. The example key is for local demonstration only.
+After stopping the frontend, stop the test backend with `docker stop pakd-backend`
+and remove the unused test network with `docker network rm pakd-m3`.
+Persistent Compose configuration is tracked separately in issue #254.
