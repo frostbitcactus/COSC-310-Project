@@ -10,6 +10,7 @@ class DeliveryStatus(StrEnum):
     ASSIGNED = "assigned"
     PICKED_UP = "picked_up"
     DELIVERED = "delivered"
+    CANCELLED = "cancelled"
 
 class DeliveryReading(BaseModel):
     id : str = Field(pattern = DELIVERY_ID_PATTERN)
