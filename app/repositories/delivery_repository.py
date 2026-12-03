@@ -52,3 +52,4 @@ class DeliveryRepository:
             deliveries[index] = updated_delivery
             self._save_deliveries(deliveries)
             return updated_delivery
+        return None
