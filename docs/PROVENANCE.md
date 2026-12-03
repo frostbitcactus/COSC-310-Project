@@ -515,3 +515,11 @@
 - **Tool:** OpenAI Codex
 - **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/tests/cart-checkout.test.mjs`
 - **Use:** AI added checkout navigation and its tests.
+
+## M3 - Issue #256
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/core/exception_handlers.py`, `app/main.py`, `app/routes/auth_router.py`, `app/tests/auth_router_test.py`, `scrum/interface_agreement.md`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** AI helped centralize authentication error responses, add regression tests and document the refactor.

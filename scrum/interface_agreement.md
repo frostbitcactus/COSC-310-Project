@@ -191,3 +191,29 @@ If an item already in the cart becomes unavailable, the item stays in the cart b
 - Minimum delivery amounts are checked against the food subtotal before tax and delivery fees.
 - Meeting the minimum delivery amount does not remove the delivery fee.
 - The final total is: total = subtotal + tax + delivery_fee
+
+## M3 authentication error handling — issue #256
+
+This refactor is limited to P1 authentication and shared handler registration.
+Before, registration, login and current-user lookup each translated service exceptions
+inside the router. Now they let the existing domain exceptions reach handlers in
+`app/core/exception_handlers.py`, registered once by `app/main.py`.
+For example, duplicate registration previously caught `EmailAlreadyRegistered` in
+the router and raised `HTTPException(409, ...)`. The route now calls the service
+directly, and the shared handler returns the same 409 detail response.
+
+| Domain error | HTTP response |
+| --- | --- |
+| `AuthenticationFailed` | 401 with `WWW-Authenticate: Bearer` |
+| `AccountInactive` | 403 |
+| `EmailAlreadyRegistered` | 409 |
+
+Each handler returns the existing `{"detail": "message"}` body. Role/ownership
+HTTP exceptions and request-validation responses keep their current behavior.
+Unexpected storage or programming errors are not caught or relabeled as client errors.
+
+A separate FastAPI app using these authentication dependencies must also call
+`register_exception_handlers(app)`, as the protected-route test fixture does.
+The shared multiple-role helper in #251 is related work, not a runtime prerequisite.
+The benefit is one HTTP mapping for each auth domain error; the trade-off is that
+apps reusing the dependencies must register the handlers.
