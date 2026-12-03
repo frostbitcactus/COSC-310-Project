@@ -281,7 +281,7 @@ run against the submitted main commit; earlier branch-local passes do not prove 
 
 - Get Delivery
     - Context : Returns a delivery by delivery id.
-    - GET /delivery/{delivery_id}
+    - GET /deliveries/{delivery_id}
         - Response 200 OK
             - id : str
             - order_id : str
@@ -292,7 +292,7 @@ run against the submitted main commit; earlier branch-local passes do not prove 
 
 - Assign a Driver
     - Context : Assigns a driver to a delivery.
-    - PATCH /delivery/{delivery_id}/driver
+    - PATCH /deliveries/{delivery_id}/driver
         - Request
             driver_id : str
 
@@ -303,7 +303,7 @@ run against the submitted main commit; earlier branch-local passes do not prove 
 
 - Update Delivery Status
     - Context : Update Delivery Status
-    - PATCH /delivery/{delivery_id}/status
+    - PATCH /deliveries/{delivery_id}/status
         - Request 
             status : "picked_up" | "delivered"
 
