@@ -535,3 +535,23 @@
 - **Use:** I asked what one failure case should be implemented.
 - **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
 - **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
+
+## M3 - Test for Delivery Service
+
+- **Student:** Patrik Dela Cruz (@JPatrikDC)
+- **Label:** AI-GENERATED
+- **Tool:** Microsoft Co-Pilot
+- **Files:** `app\tests\delivery_service_test.py`
+- **Use:** The real OrderService is not implemeted yet at this time by my teammate. I am not quite keen on wasting time writing test for a test that might break.
+- **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
+- **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
+
+## M3 - Delivery Service
+
+- **Student:** Patrik Dela Cruz (@JPatrikDC)
+- **Label:** AI-Assisted
+- **Tool:** Microsoft Co-Pilot
+- **Files:** `app\services\delivery_service.py`
+- **Use:** The real OrderService is not implemeted yet at this time by my teammate. I asked AI on to implement the FakeOrderService according to worksplit, and what potential bugs that the delivery service might generate because I am writing the code in isolation.
+- **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
+- **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
