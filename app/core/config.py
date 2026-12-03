@@ -38,7 +38,6 @@ def get_cart_path() -> Path:
         return Path(configured_path).expanduser().resolve()
     return PROJECT_ROOT / "data" / "carts.json"
 
-
 def get_carts_path() -> Path:
     return get_cart_path()
 
@@ -47,3 +46,15 @@ def get_orders_path() -> Path:
     if configured_path:
         return Path(configured_path).expanduser().resolve()
     return PROJECT_ROOT / "data" / "orders.json"
+
+def get_delivery_path() -> Path:
+    configured_path = os.getenv("DELIVERY_DATA_PATH")
+    if configured_path:
+        return Path(configured_path).expanduser().resolve()
+    return PROJECT_ROOT / "data" / "delivery.json"
+
+def get_driver_path() -> Path:
+    configured_path = os.getenv("DRIVER_DATA_PATH")
+    if configured_path:
+        return Path(configured_path).expanduser().resolve()
+    return PROJECT_ROOT / "data" / "driver.json"
