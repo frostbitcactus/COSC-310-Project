@@ -515,3 +515,11 @@
 - **Tool:** OpenAI Codex
 - **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/tests/cart-checkout.test.mjs`
 - **Use:** AI added checkout navigation and its tests.
+
+## M3 - Issue #250
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `.github/pull_request_template.md`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** Helped update the PR template and verify task links and review requirements.
