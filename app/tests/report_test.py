@@ -131,3 +131,10 @@ def test_reports_are_admin_only(orders_path, auth_headers, path, email, status):
     headers = auth_headers(email) if email else {}
 
     assert TestClient(app).get(path, headers=headers).status_code == status
+
+
+def test_reports_page_is_served():
+    page = TestClient(app).get("/app/reports.html")
+
+    assert page.status_code == 200
+    assert "./js/reports.js" in page.text

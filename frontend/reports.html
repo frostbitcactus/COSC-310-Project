@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reports | PAKD Lunch</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <main class="menu-page">
+        <a href="./index.html">Home</a>
+        <h1>Reports</h1>
+        <p id="reports-message" role="status">Loading reports…</p>
+        <section id="reports" hidden>
+            <h2>Revenue by restaurant</h2>
+            <p>Delivered orders only.</p>
+            <table>
+                <thead><tr><th>Restaurant</th><th>Revenue</th></tr></thead>
+                <tbody id="revenue-rows"></tbody>
+            </table>
+            <h2>Most-ordered menu items</h2>
+            <p>Cancelled orders are not counted.</p>
+            <table>
+                <thead><tr><th>Menu item</th><th>Quantity</th></tr></thead>
+                <tbody id="top-item-rows"></tbody>
+            </table>
+            <h2>Orders by status</h2>
+            <table>
+                <thead><tr><th>Status</th><th>Orders</th></tr></thead>
+                <tbody id="status-rows"></tbody>
+            </table>
+        </section>
+    </main>
+    <script type="module">
+        import {apiRequest} from "./js/api.js";
+        import {loadReports} from "./js/reports.js";
+        loadReports(document, apiRequest);
+    </script>
+</body>
+</html>
