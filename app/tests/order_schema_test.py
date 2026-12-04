@@ -41,14 +41,17 @@ def test_valid_order_defaults_to_placed(order_data):
     assert order.items[0].unit_price == 12.00
 
 
-@pytest.mark.parametrize("field", ["restaurant_name", "delivery_address", "subtotal", "tax", "delivery_fee"])
-def test_order_requires_every_snapshot_field(order_data, field):
-    del order_data[field]
+SNAPSHOT_FIELDS = ["restaurant_name", "delivery_address", "subtotal", "tax", "delivery_fee"]
 
-    with pytest.raises(ValidationError) as error:
-        Order(**order_data)
 
-    assert error.value.errors()[0]["loc"] == (field,)
+def test_order_saved_before_the_snapshot_fields_loads_with_them_empty(order_data):
+    for field in SNAPSHOT_FIELDS:
+        del order_data[field]
+
+    order = Order(**order_data)
+
+    assert all(getattr(order, field) is None for field in SNAPSHOT_FIELDS)
+    assert Order.model_validate(order.model_dump(mode="json")) == order
 
 
 def test_order_keeps_the_purchase_snapshot_fields(order_data):

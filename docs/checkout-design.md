@@ -15,7 +15,9 @@ The order snapshot copies purchased IDs, names, quantities and unit prices, plus
 restaurant name, the customer's delivery address, and the subtotal, tax and delivery
 fee that make up total_price. Read requests use saved snapshots rather than querying
 the current menu, restaurant or customer profile, so later changes do not rewrite past
-orders. Every saved order must have these fields. Free menu
+orders. Checkout always records all five. Orders saved before they existed still load,
+with the fields empty (null); their delivery address is never filled in from the
+customer's current profile. Free menu
 items and 100% discounts are accepted by the order schemas.
 
 POST /checkout ignores client-supplied totals, rechecks the cart, generates the
