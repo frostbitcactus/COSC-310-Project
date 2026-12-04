@@ -19,6 +19,11 @@ Example entry:
 - repository: Add RestaurantRepository with JSON read support. (#3, @davidibie)
 ```
 
+## [M3] - 2026-12-04
+
+### Added
+- api: Add admin-only reports for revenue by restaurant (delivered orders only), most-ordered menu items (cancelled orders excluded) and order counts by status. (#290, #291, @frostbitcactus)
+
 ## [M2] - 2026-11-09
 
 ### Added

@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from app.routes import auth_router, customer_router, menu_item_router, restaurant_router
 from fastapi.staticfiles import StaticFiles
 
-from app.routes import order_router
+from app.routes import order_router, report_router
 
 app = FastAPI()
 
@@ -12,6 +12,7 @@ app.include_router(restaurant_router.router)
 app.include_router(menu_item_router.router)
 app.include_router(auth_router.router)
 app.include_router(customer_router.router)
+app.include_router(report_router.router)
 
 
 @app.get(
