@@ -24,6 +24,9 @@ Example entry:
 ### Added
 - schema: Save the restaurant name, delivery address, subtotal, tax and delivery fee with each order at checkout. (#284, #285, @frostbitcactus)
 
+### Changed
+- service: Split checkout validation into named customer, cart, restaurant, item and delivery-minimum steps. (#286, @frostbitcactus)
+
 ## [M2] - 2026-11-09
 
 ### Added

@@ -4,7 +4,9 @@ Checkout uses the shared authentication dependency from app/routes/auth_router.p
 The authenticated email is lowercased and used as customer_id on carts and orders,
 following the November 19 team discussion. The shared authentication token identifies the account by email.
 
-The checkout service reads CartService.get_active_cart(email), retrieves each current
+Checkout validation runs as named steps, in order: check_customer, check_cart,
+check_restaurant, check_items and check_delivery_minimum. Each step raises its own
+error and is tested on its own. The checkout service reads CartService.get_active_cart(email), retrieves each current
 menu item through MenuItemService.get_orderable_menu_item, and passes the menu
 prices and quantities to the shared cart_pricing functions. The shared menu helper rounds discounted unit prices with
 ROUND_HALF_UP. Cart pricing calculates the food subtotal, 12% food tax and

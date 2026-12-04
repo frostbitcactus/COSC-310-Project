@@ -5,7 +5,10 @@ from uuid import uuid4
 from app.repositories.cart_repository import CartRepository
 from app.repositories.order_repository import OrderRepository
 from app.repositories.restaurant_repository import RestaurantRepository
+from app.schemas.cart import CartStored
+from app.schemas.menu_item import MenuItemReading
 from app.schemas.order import Order
+from app.schemas.restaurant import RestaurantReading
 from app.schemas.users import UserReading
 from app.services.menu_item_service import MenuItemService
 from app.services.order_snapshot import snapshot_order
@@ -44,33 +47,12 @@ class CheckoutService:
         self.menu_service = menu_service
 
     def preview(self, customer: UserReading) -> dict:
-        if not customer.active or customer.role != "customer":
-            raise InvalidCheckout("An active customer is required")
-        # The team uses the account email as the cart and order customer_id.
-        cart = self.cart_service.get_active_cart(str(customer.email).lower())
-        if cart is None or cart.status != "active":
-            raise InvalidCheckout("Active cart not found")
-        if not cart.items:
-            raise InvalidCheckout("Cart is empty")
-
-        restaurant = self.restaurant_repository.get_by_id(cart.restaurant_id)
-        if restaurant is None:
-            raise InvalidCheckout("Cart restaurant not found")
-
-        current_items = []
-        item_ids = set()
-        for line in cart.items:
-            if type(line.quantity) is not int or not 1 <= line.quantity <= 50:
-                raise InvalidCheckout("Quantity must be between 1 and 50")
-            if line.menu_item_id in item_ids:
-                raise InvalidCheckout("Cart contains duplicate item records")
-            item_ids.add(line.menu_item_id)
-            item = self.menu_service.get_orderable_menu_item(restaurant.id, line.menu_item_id)
-            current_items.append((item, line.quantity))
-
+        self.check_customer(customer)
+        cart = self.check_cart(customer)
+        restaurant = self.check_restaurant(cart)
+        current_items = self.check_items(cart, restaurant)
         snapshot = snapshot_order(current_items, restaurant.delivery_fee)
-        if snapshot.subtotal < restaurant.order_min_allowed_to_deliver:
-            raise InvalidCheckout("Food subtotal is below the delivery minimum")
+        self.check_delivery_minimum(snapshot.subtotal, restaurant)
 
         return {
             "cart_id": cart.id,
@@ -84,6 +66,41 @@ class CheckoutService:
             "delivery_fee": snapshot.delivery_fee,
             "total_price": snapshot.total,
         }
+
+    def check_customer(self, customer: UserReading) -> None:
+        if not customer.active or customer.role != "customer":
+            raise InvalidCheckout("An active customer is required")
+
+    def check_cart(self, customer: UserReading) -> CartStored:
+        cart = self.cart_service.get_active_cart(str(customer.email).lower())
+        if cart is None or cart.status != "active":
+            raise InvalidCheckout("Active cart not found")
+        if not cart.items:
+            raise InvalidCheckout("Cart is empty")
+        return cart
+
+    def check_restaurant(self, cart: CartStored) -> RestaurantReading:
+        restaurant = self.restaurant_repository.get_by_id(cart.restaurant_id)
+        if restaurant is None:
+            raise InvalidCheckout("Cart restaurant not found")
+        return restaurant
+
+    def check_items(self, cart: CartStored, restaurant: RestaurantReading) -> list[tuple[MenuItemReading, int]]:
+        current_items = []
+        item_ids = set()
+        for line in cart.items:
+            if type(line.quantity) is not int or not 1 <= line.quantity <= 50:
+                raise InvalidCheckout("Quantity must be between 1 and 50")
+            if line.menu_item_id in item_ids:
+                raise InvalidCheckout("Cart contains duplicate item records")
+            item_ids.add(line.menu_item_id)
+            item = self.menu_service.get_orderable_menu_item(restaurant.id, line.menu_item_id)
+            current_items.append((item, line.quantity))
+        return current_items
+
+    def check_delivery_minimum(self, subtotal: float, restaurant: RestaurantReading) -> None:
+        if subtotal < restaurant.order_min_allowed_to_deliver:
+            raise InvalidCheckout("Food subtotal is below the delivery minimum")
 
     def create_order(self, customer: UserReading) -> Order:
         with self._checkout_lock, self.cart_repository.transaction():

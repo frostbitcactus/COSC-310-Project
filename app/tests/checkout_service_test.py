@@ -127,3 +127,68 @@ def test_checkout_uses_the_shared_half_up_rounding(order_flow):
     preview = f["service"].preview(f["customer"])
     assert preview["items"][0].unit_price == 1.13
     assert preview["total_price"] == 5.52
+
+
+@pytest.mark.parametrize("changes", [{"active": False}, {"role": "restaurant_manager"}])
+def test_check_customer_requires_an_active_customer(order_flow, changes):
+    customer = order_flow["customer"].model_copy(update=changes)
+    with pytest.raises(InvalidCheckout, match="active customer"):
+        order_flow["service"].check_customer(customer)
+
+
+def test_check_cart_returns_the_active_cart(order_flow):
+    cart = order_flow["service"].check_cart(order_flow["customer"])
+    assert cart.id == order_flow["cart"].id
+
+
+@pytest.mark.parametrize(("status", "items", "message"), [
+    ("closed", None, "Active cart not found"),
+    ("active", [], "Cart is empty"),
+])
+def test_check_cart_rejects_a_missing_or_empty_cart(order_flow, status, items, message):
+    f = order_flow
+    f["cart"].status = status
+    if items is not None:
+        f["cart"].items = items
+    f["carts"].save(f["cart"])
+    with pytest.raises(InvalidCheckout, match=message):
+        f["service"].check_cart(f["customer"])
+
+
+def test_check_restaurant_rejects_a_missing_restaurant(order_flow):
+    f = order_flow
+    assert f["service"].check_restaurant(f["cart"]).id == f["cart"].restaurant_id
+    f["paths"]["restaurants"].write_text("[]")
+    with pytest.raises(InvalidCheckout, match="restaurant not found"):
+        f["service"].check_restaurant(f["cart"])
+
+
+def test_check_items_returns_current_menu_items_with_quantities(order_flow):
+    f = order_flow
+    restaurant = f["service"].check_restaurant(f["cart"])
+    [(item, quantity)] = f["service"].check_items(f["cart"], restaurant)
+    assert (item.id, quantity) == (f["cart"].items[0].menu_item_id, 2)
+
+
+@pytest.mark.parametrize(("lines", "message"), [
+    ([{"quantity": 51}], "between 1 and 50"),
+    ([{"quantity": 1}, {"quantity": 1}], "duplicate"),
+])
+def test_check_items_rejects_bad_quantities_and_duplicate_lines(order_flow, lines, message):
+    f = order_flow
+    item_id = f["cart"].items[0].menu_item_id
+    cart = f["cart"].model_copy(update={"items": [
+        CartStoredLine.model_construct(menu_item_id=item_id, **line) for line in lines
+    ]})
+    restaurant = f["service"].check_restaurant(cart)
+    with pytest.raises(InvalidCheckout, match=message):
+        f["service"].check_items(cart, restaurant)
+
+
+def test_check_delivery_minimum_allows_exactly_the_minimum(order_flow):
+    f = order_flow
+    restaurant = f["service"].check_restaurant(f["cart"])
+    minimum = restaurant.order_min_allowed_to_deliver
+    f["service"].check_delivery_minimum(minimum, restaurant)
+    with pytest.raises(InvalidCheckout, match="delivery minimum"):
+        f["service"].check_delivery_minimum(minimum - 0.01, restaurant)
