@@ -16,3 +16,8 @@ class Order(BaseModel):
     total_price: float = Field(ge=0, allow_inf_nan=False)
     order_status: str = Field(default="placed", pattern="^(placed|confirmed|delivered|cancelled)$")
     items: list[OrderItem] = Field(min_length=1)
+    restaurant_name: str = Field(min_length=1)
+    delivery_address: str = Field(min_length=1)
+    subtotal: float = Field(ge=0, allow_inf_nan=False)
+    tax: float = Field(ge=0, allow_inf_nan=False)
+    delivery_fee: float = Field(ge=0, allow_inf_nan=False)

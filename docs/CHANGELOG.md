@@ -19,6 +19,11 @@ Example entry:
 - repository: Add RestaurantRepository with JSON read support. (#3, @davidibie)
 ```
 
+## [M3] - 2026-12-04
+
+### Added
+- schema: Save the restaurant name, delivery address, subtotal, tax and delivery fee with each order at checkout. (#284, #285, @frostbitcactus)
+
 ## [M2] - 2026-11-09
 
 ### Added

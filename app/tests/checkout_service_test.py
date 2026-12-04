@@ -25,6 +25,20 @@ def test_checkout_recalculates_current_price_and_keeps_the_snapshot(order_flow):
     assert stored["items"][0]["name"] == "Margherita Pizza"
 
 
+def test_saved_order_records_the_restaurant_address_and_price_breakdown(order_flow):
+    f = order_flow
+    restaurant = json.loads(f["paths"]["restaurants"].read_text())[0]
+    preview = f["service"].preview(f["customer"])
+    order = f["service"].create_order(f["customer"])
+    stored = f["orders"].get_by_id(order.order_id)
+
+    assert stored["restaurant_name"] == restaurant["name"]
+    assert stored["delivery_address"] == "1 Main Street"
+    for field in ["subtotal", "tax", "delivery_fee", "total_price"]:
+        assert stored[field] == preview[field]
+    assert round(stored["subtotal"] + stored["tax"] + stored["delivery_fee"], 2) == stored["total_price"]
+
+
 @pytest.mark.parametrize(("case", "exception"), [
     ("inactive", InvalidCheckout), ("empty", InvalidCheckout), ("missing_cart", InvalidCheckout),
     ("missing_restaurant", InvalidCheckout), ("missing_item", MenuItemNotFoundError),

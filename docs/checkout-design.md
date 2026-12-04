@@ -11,8 +11,11 @@ ROUND_HALF_UP. Cart pricing calculates the food subtotal, 12% food tax and
 restaurant delivery fee using its shared rounding functions. Checkout saves the returned amounts as floats. The food
 subtotal must meet the restaurant delivery minimum.
 
-The order snapshot copies purchased IDs, names, quantities and unit prices. Read
-requests use saved snapshots rather than querying the current menu. Free menu
+The order snapshot copies purchased IDs, names, quantities and unit prices, plus the
+restaurant name, the customer's delivery address, and the subtotal, tax and delivery
+fee that make up total_price. Read requests use saved snapshots rather than querying
+the current menu, restaurant or customer profile, so later changes do not rewrite past
+orders. Every saved order must have these fields. Free menu
 items and 100% discounts are accepted by the order schemas.
 
 POST /checkout ignores client-supplied totals, rechecks the cart, generates the
