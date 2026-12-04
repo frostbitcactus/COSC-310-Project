@@ -1,4 +1,5 @@
 import json, pytest
+from app.schemas.driver import DriverReading
 from app.repositories.driver_repository import DriverRepository
 
 @pytest.fixture
@@ -12,13 +13,15 @@ def test_get_all(driver_repository):
     drivers = driver_repository.get_all()
 
     assert len(drivers) == 1
-    assert drivers[0]["id"] == "driver-123456789abcdef"
+    assert isinstance(drivers[0], DriverReading)
+    assert drivers[0].id == "driver-123456789abcdef"
 
 def test_get_by_id(driver_repository):
     driver = driver_repository.get_by_id("driver-123456789abcdef")
 
     assert driver is not None
-    assert driver["name"] == "John Smith"
+    assert isinstance(driver, DriverReading)
+    assert driver.name == "John Smith"
 
 def test_get_by_id_returns_none(driver_repository):
     driver = driver_repository.get_by_id("driver-does-not-exist")

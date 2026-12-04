@@ -44,6 +44,9 @@ def _ensure_delivery_access(current_user: UserReading, order: Order) -> None:
 )
 
 def get_deliveries(current_manager : UserReading = Depends(get_current_restaurant_manager)) -> list[DeliveryReading]:
+    print("Delivery Path:", get_delivery_path())
+    deliveries = _deliver_service().get_all()
+    print("Deliveries:", deliveries)
     return _deliver_service().get_all()
 
 @router.get(
