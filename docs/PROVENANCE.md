@@ -566,6 +566,7 @@
 - **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
 - **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
 
+
 ## M3 - Test for Delivery Router
 
 - **Student:** Patrik Dela Cruz (@JPatrikDC)
@@ -573,5 +574,16 @@
 - **Tool:** ChatGPT
 - **Files:** `app\tests\delivery_router_test.py`, 
 - **Use:** The real OrderService is not implemeted yet at this time by my teammate. I asked AI on to implement the FakeOrderService according to worksplit, and what potential bugs that the delivery service might generate because I am writing the code in isolation. I asked AI to generate the test for delivery router. I only done this because I don't want to write test that will break because OrderService is not implemnted yet. I am not repeating the same mistake for M2.
+- **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
+- **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
+
+## M3 - Delivery FrontEnd
+
+- **Student:** Patrik Dela Cruz (@JPatrikDC)
+- **Label:** AI-Assisted
+- **Tool:** ChatGPT
+- **Files:** `app\tests\delivery_router_test.py`,  `app\repositories\user_repository.py`, `app\routes\delivery_router.py`,
+`app\schemas\delivery.py`, `app\services\delivery_service.py`, `app\tests\deliver_service_test.py`, `app\tests\delivery_router_test.py`,`frontend\js\delivery-management.js`
+- **Use:** I encountered a bug that I could not fix, and one change leads to another bug eventually I gave up and askeded AI to help me trace the bug.
 - **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
 - **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
