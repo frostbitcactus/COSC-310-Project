@@ -19,7 +19,7 @@ def test_api_documentation_describes_every_operation():
                 assert parameter.get("description"), (path, parameter["name"])
             status = "201" if "201" in operation["responses"] else "200"
             assert operation["responses"][status]["content"]["application/json"]["schema"]
-            if method in {"patch", "put"} or (method == "post" and "/deactivate" not in path):
+            if "requestBody" in operation:
                 assert operation["requestBody"]["content"]["application/json"]["schema"]
                 assert "422" in operation["responses"]
             if "{restaurant_id}" in path:

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Path
 from typing import NoReturn
 
 from app.schemas.delivery import DeliveryReading
@@ -40,7 +40,7 @@ def get_deliveries() -> list[DeliveryReading]:
     summary="Get a delivery",
     description="Returns a delivery.",
 )
-def get_delivery(delivery_id: str) -> DeliveryReading:
+def get_delivery(delivery_id: str = Path(..., description="Unique ID of the delivery to retrieve.")) -> DeliveryReading:
     try:
         return _deliver_service().get_by_id(delivery_id)
 
@@ -55,7 +55,7 @@ def get_delivery(delivery_id: str) -> DeliveryReading:
         status.HTTP_404_NOT_FOUND: {"description": "Order or Delivery Not Found"}
     }
 )
-def get_delivery_by_order_id(order_id: str) -> DeliveryReading:
+def get_delivery_by_order_id(order_id: str = Path(..., description="Unique ID of the order.")) -> DeliveryReading:
     service : DeliveryService = _deliver_service()
 
     try:
@@ -81,7 +81,7 @@ def get_delivery_by_order_id(order_id: str) -> DeliveryReading:
         status.HTTP_409_CONFLICT: {"description": "Order Not Ready or Delivery Already Exists"}
     }
 )
-def create_delivery(order_id: str, current_manager: UserReading = Depends(get_current_restaurant_manager)) -> DeliveryReading:
+def create_delivery(order_id: str = Path(..., description="Unique ID of the order."), current_manager: UserReading = Depends(get_current_restaurant_manager)) -> DeliveryReading:
     try:
         return _deliver_service().create_delivery(order_id)
 
@@ -103,7 +103,7 @@ def create_delivery(order_id: str, current_manager: UserReading = Depends(get_cu
         status.HTTP_409_CONFLICT: {"description": "Driver Already Assigned or Invalid Delivery Status"}
     }
 )
-def assign_driver(delivery_id: str, driver_id: str, current_manager: UserReading = Depends(get_current_restaurant_manager)) -> DeliveryReading:
+def assign_driver(delivery_id: str = Path(..., description="Unique ID of the delivery to retrieve."), driver_id: str = Path(..., description="Unique ID of the driver to assign."), current_manager: UserReading = Depends(get_current_restaurant_manager)) -> DeliveryReading:
     try:
         return _deliver_service().assign_driver(delivery_id, driver_id)
 
@@ -125,7 +125,7 @@ def assign_driver(delivery_id: str, driver_id: str, current_manager: UserReading
         status.HTTP_409_CONFLICT: {"description": "Invalid Delivery Status or Driver Required"}
     }
 )
-def pickup_delivery(delivery_id: str, current_manager: UserReading = Depends(get_current_restaurant_manager)) -> DeliveryReading:
+def pickup_delivery(delivery_id: str = Path(..., description="Unique ID of the delivery to retrieve."), current_manager: UserReading = Depends(get_current_restaurant_manager)) -> DeliveryReading:
     try:
         return _deliver_service().pickup_delivery(delivery_id, current_manager)
 
@@ -147,7 +147,7 @@ def pickup_delivery(delivery_id: str, current_manager: UserReading = Depends(get
         status.HTTP_409_CONFLICT: {"description": "Invalid Delivery Status"}
     }
 )
-def complete_delivery(delivery_id: str, current_manager: UserReading = Depends(get_current_restaurant_manager)) -> DeliveryReading:
+def complete_delivery(delivery_id: str = Path(..., description="Unique ID of the delivery to retrieve."), current_manager: UserReading = Depends(get_current_restaurant_manager)) -> DeliveryReading:
     try:
         return _deliver_service().complete_delivery(delivery_id, current_manager)
 
