@@ -555,3 +555,23 @@
 - **Use:** The real OrderService is not implemeted yet at this time by my teammate. I asked AI on to implement the FakeOrderService according to worksplit, and what potential bugs that the delivery service might generate because I am writing the code in isolation.
 - **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
 - **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
+
+## M3 - Delivery Router
+
+- **Student:** Patrik Dela Cruz (@JPatrikDC)
+- **Label:** AI-Assisted
+- **Tool:** ChatGPT
+- **Files:** `app\services\delivery_service.py`, `app\routes\auth_router.py`, 
+- **Use:** The real OrderService is not implemeted yet at this time by my teammate. I asked AI on to implement the FakeOrderService according to worksplit, and what potential bugs that the delivery service might generate because I am writing the code in isolation. I also aksed what to use in auth_router to get the restaurant manager 
+- **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
+- **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
+
+## M3 - Test for Delivery Router
+
+- **Student:** Patrik Dela Cruz (@JPatrikDC)
+- **Label:** AI-Generated
+- **Tool:** ChatGPT
+- **Files:** `app\tests\delivery_router_test.py`, 
+- **Use:** The real OrderService is not implemeted yet at this time by my teammate. I asked AI on to implement the FakeOrderService according to worksplit, and what potential bugs that the delivery service might generate because I am writing the code in isolation. I asked AI to generate the test for delivery router. I only done this because I don't want to write test that will break because OrderService is not implemnted yet. I am not repeating the same mistake for M2.
+- **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
+- **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
