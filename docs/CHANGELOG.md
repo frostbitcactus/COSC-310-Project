@@ -23,6 +23,7 @@ Example entry:
 
 ### Added
 - schema: Save the restaurant name, delivery address, subtotal, tax and delivery fee with each order at checkout. (#284, #285, @frostbitcactus)
+- tests: Cover saved orders surviving later price, availability and restaurant changes, plus the unavailable-item and price-change checkout scenarios end to end. (#289, #293, @frostbitcactus)
 
 ## [M2] - 2026-11-09
 
