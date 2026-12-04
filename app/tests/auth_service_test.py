@@ -136,6 +136,7 @@ def test_registration_creates_an_active_customer_with_a_hashed_password(service,
     created = service.register_customer(_registration())
 
     stored = UserRepository(repository.path).get_by_email(created.email)
+    assert stored is not None
     assert created.email == "ava.singh@example.com"
     assert created.full_name == "Ava Singh"
     assert (created.role, created.active, created.restaurant_id) == ("customer", True, None)

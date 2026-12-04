@@ -110,7 +110,9 @@ def test_missing_or_invalid_credentials_return_401(users_path, headers):
 
 def test_expired_token_returns_401(users_path):
     repository = UserRepository(get_users_path())
-    token = AuthService(repository, get_auth_secret_key(), -1).create_access_token(repository.get_by_email(CUSTOMER_EMAIL))
+    customer = repository.get_by_email(CUSTOMER_EMAIL)
+    assert customer is not None
+    token = AuthService(repository, get_auth_secret_key(), -1).create_access_token(customer)
 
     response = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
 
@@ -179,7 +181,9 @@ def test_register_creates_a_customer_that_is_saved_and_can_sign_in(users_path):
     assert response.status_code == 201
     assert (body["role"], body["active"], body["email"]) == ("customer", True, "ava.singh@example.com")
     assert "password" not in response.text
-    assert UserRepository(users_path).get_by_email("ava.singh@example.com").full_name == "Ava Singh"
+    stored = UserRepository(users_path).get_by_email("ava.singh@example.com")
+    assert stored is not None
+    assert stored.full_name == "Ava Singh"
     assert _login(NEW_CUSTOMER["email"], NEW_CUSTOMER["password"]).json()["user"] == body
 
 
@@ -215,4 +219,6 @@ def test_deactivation_blocks_a_protected_operation_for_a_registered_customer(use
 
     assert client.get("/auth/me", headers=headers).status_code == 401
     assert _login(NEW_CUSTOMER["email"], NEW_CUSTOMER["password"]).status_code == 403
-    assert UserRepository(users_path).get_by_email(registered["email"]).active is False
+    stored = UserRepository(users_path).get_by_email(registered["email"])
+    assert stored is not None
+    assert stored.active is False
