@@ -1,19 +1,21 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Path
 from typing import NoReturn
 
+from app.schemas.order import Order
 from app.schemas.delivery import DeliveryReading
 from app.schemas.users import UserReading
 
+from app.repositories.order_repository import OrderRepository
 from app.repositories.delivery_repository import DeliveryRepository
 from app.repositories.driver_repository import DriverRepository
 
-from app.services.delivery_service import FakeOrderService, DeliveryService
+from app.services.delivery_service import OrderServiceWrapper, DeliveryService
 from app.services.delivery_service import (
     DeliveryNotFound, OrderNotFound, OrderNotReadyForPickup, DeliveryAlreadyExists, DriverNotFound,
     InvalidDeliveryStatus, DriverAlreadyAssigned, DriverRequired
 )
-from app.routes.auth_router import get_current_restaurant_manager
-from app.core.config import get_delivery_path, get_driver_path
+from app.routes.auth_router import get_current_restaurant_manager, get_current_user
+from app.core.config import get_delivery_path, get_driver_path, get_orders_path
 
 router = APIRouter(tags=["Deliveries"])
 
@@ -21,10 +23,19 @@ router = APIRouter(tags=["Deliveries"])
     TODO CHANGE FakeOrderService into OrderService once P2 implemented OrderService
 """
 def _deliver_service() -> DeliveryService:
-    return DeliveryService(DeliveryRepository(get_delivery_path()), DriverRepository(get_driver_path()), FakeOrderService())
+    return DeliveryService(DeliveryRepository(get_delivery_path()), DriverRepository(get_driver_path()), OrderServiceWrapper(OrderRepository(get_orders_path())))
 
 def _handle_not_found(error: Exception) -> NoReturn:
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(error))
+
+def _ensure_delivery_access(current_user: UserReading, order: Order) -> None:
+    if current_user.role in ("restaurant_manager", "admin"):
+        return
+
+    if (current_user.role == "customer" and current_user.email == order.customer_id):
+        return
+
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="You do not have access to this delivery",)
 
 @router.get(
     "/deliveries", response_model=list[DeliveryReading],
@@ -32,7 +43,7 @@ def _handle_not_found(error: Exception) -> NoReturn:
     description="Returns all deliveries."
 )
 
-def get_deliveries() -> list[DeliveryReading]:
+def get_deliveries(current_manager : UserReading = Depends(get_current_restaurant_manager)) -> list[DeliveryReading]:
     return _deliver_service().get_all()
 
 @router.get(
@@ -40,11 +51,19 @@ def get_deliveries() -> list[DeliveryReading]:
     summary="Get a delivery",
     description="Returns a delivery.",
 )
-def get_delivery(delivery_id: str = Path(..., description="Unique ID of the delivery to retrieve.")) -> DeliveryReading:
-    try:
-        return _deliver_service().get_by_id(delivery_id)
+def get_delivery(delivery_id: str = Path(..., description="Unique ID of the delivery to retrieve."), current_user: UserReading = Depends(get_current_user)) -> DeliveryReading:
+    service : DeliveryService = _deliver_service()
 
-    except DeliveryNotFound as error:
+    try:
+        delivery = service.get_by_id(delivery_id)
+
+        order = service._validate_order(service.order_service.get_by_id(delivery.order_id))
+
+        _ensure_delivery_access(current_user, order)
+
+        return delivery
+
+    except (DeliveryNotFound, OrderNotFound) as error:
         _handle_not_found(error)
 
 @router.get(
@@ -55,11 +74,12 @@ def get_delivery(delivery_id: str = Path(..., description="Unique ID of the deli
         status.HTTP_404_NOT_FOUND: {"description": "Order or Delivery Not Found"}
     }
 )
-def get_delivery_by_order_id(order_id: str = Path(..., description="Unique ID of the order.")) -> DeliveryReading:
+def get_delivery_by_order_id(order_id: str = Path(..., description="Unique ID of the order."), current_user: UserReading = Depends(get_current_user)) -> DeliveryReading:
     service : DeliveryService = _deliver_service()
 
     try:
-        service._validate_order(service.order_service.get_by_id(order_id))
+        order = service._validate_order(service.order_service.get_by_id(order_id))
+        _ensure_delivery_access(current_user, order)
         return service.get_by_order_id(order_id)
 
     except OrderNotFound as error:

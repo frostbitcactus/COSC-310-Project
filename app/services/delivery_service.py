@@ -1,41 +1,40 @@
 import uuid
+from typing import Protocol
 from app.schemas.delivery import DeliveryStatus, DeliveryReading, DeliveryWriting, DeliveryUpdating
 from app.schemas.order import Order
 from app.repositories.delivery_repository import DeliveryRepository
 from app.repositories.driver_repository import DriverRepository
+from app.repositories.order_repository import OrderRepository
 
 """
-    TODO DELETE FakeOrderService. THIS IS ONLY IMPLEMENTED AS A PLACEHOLDER FOR DeliveryService.
+    TODO Once OrderService is implemented, this will act like an adapter.
     Still waiting for P2 implementation.
 """
-class FakeOrderService:
-    def __init__(self):
-        self.orders: dict[str, Order] = {}
+class OrderServiceProtocol(Protocol):
+    def get_by_id(self, order_id: str) -> Order | None:
+        ...
+    def transition(self, order_id: str,new_status: str, actor) -> Order | None: 
+        ...
 
-    def add_order(self, order: Order) -> None:
-        self.orders[order.order_id] = order
+class OrderServiceWrapper(OrderServiceProtocol):
+    def __init__(self, repository: OrderRepository):
+        self.repository = repository
 
-    def get_by_id(self, order_id: str,) -> Order | None:
-        return self.orders.get(order_id)
-
-    def transition(
-        self,
-        order_id: str,
-        new_status: str,
-        actor,
-    ) -> Order | None:
-        order = self.orders.get(order_id)
+    def get_by_id(self, order_id: str) -> Order | None:
+        order = self.repository.get_by_id(order_id)
 
         if order is None:
             return None
 
-        updated_order = order.model_copy(
-            update={"order_status": new_status}
-        )
+        return Order(**order)
 
-        self.orders[order_id] = updated_order
+    def transition(self, order_id: str, new_status: str, actor) -> Order | None:
+        order = self.get_by_id(order_id)
 
-        return updated_order
+        if order is None:
+            return None
+        # Temporary placeholder until real OrderService exists
+        return order.model_copy(update={"order_status": new_status})
 
 class DeliveryNotFound(Exception):
     pass
@@ -61,14 +60,10 @@ class DriverRequired(Exception):
 class InvalidDeliveryStatus(Exception):
     pass
 
-"""
-    TODO CHANGE type hints of order_service in the constructor of Delivery once the real OrderService is implemented
-    Still waiting for P2 implementation.
-"""
 class DeliveryService:
     ACTIVE_DELIVERY_STATUSES = {DeliveryStatus.PENDING, DeliveryStatus.ASSIGNED, DeliveryStatus.PICKED_UP}
 
-    def __init__(self, delivery_repository: DeliveryRepository, driver_repository: DriverRepository, order_service):
+    def __init__(self, delivery_repository: DeliveryRepository, driver_repository: DriverRepository, order_service : OrderServiceProtocol):
         self.delivery_repository = delivery_repository
         self.driver_repository = driver_repository
         self.order_service = order_service
@@ -143,7 +138,6 @@ class DeliveryService:
         if delivery.driver_id is None:
             raise DriverRequired("A driver must be assigned before pickup.")
 
-        """TODO MIGHT BREAK SINCE ITS USING THE FakeOrderService because OrderService IS NOT IMPLEMENTED BY P2 YET"""
         self._validate_order(self.order_service.transition(delivery.order_id,"out_for_delivery", actor))
 
         data : DeliveryUpdating = DeliveryUpdating(status = DeliveryStatus.PICKED_UP)
@@ -155,7 +149,6 @@ class DeliveryService:
         if delivery.status != DeliveryStatus.PICKED_UP:
             raise InvalidDeliveryStatus("Only picked-up deliveries can be completed.")
 
-        """TODO MIGHT BREAK SINCE ITS USING THE FakeOrderService because OrderService IS NOT IMPLEMENTED BY P2 YET"""
         self._validate_order(self.order_service.transition(delivery.order_id, "delivered", actor))
 
         data : DeliveryUpdating = DeliveryUpdating(status = DeliveryStatus.DELIVERED)

@@ -57,4 +57,4 @@ def get_driver_path() -> Path:
     configured_path = os.getenv("DRIVER_DATA_PATH")
     if configured_path:
         return Path(configured_path).expanduser().resolve()
-    return PROJECT_ROOT / "data" / "driver.json"
+    return PROJECT_ROOT / "data" / "drivers.json"

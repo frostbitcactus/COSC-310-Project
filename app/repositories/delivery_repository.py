@@ -1,4 +1,4 @@
-import json
+import json, os
 from pathlib import Path
 from app.schemas.delivery import DeliveryStatus, DeliveryReading, DeliveryUpdating, DeliveryWriting
 
@@ -15,8 +15,17 @@ class DeliveryRepository:
         return [DeliveryReading(**record) for record in records]
 
     def _save_deliveries(self, deliveries : list[DeliveryReading]) -> None:
-        with self.path.open("w") as file:
-            json.dump([delivery.model_dump(mode = "json") for delivery in deliveries], file, indent = 4)
+        temp_path : Path = self.path.with_suffix(self.path.suffix + ".tmp")
+        try:
+            with temp_path.open("w") as file:
+                json.dump([delivery.model_dump(mode = "json") for delivery in deliveries], file, indent = 4)
+
+            os.replace(temp_path, self.path)
+
+        except Exception:
+            if temp_path.exists():
+                temp_path.unlink()
+            raise
 
     def get_all(self) -> list[DeliveryReading]:
         return self._read_deliveries()

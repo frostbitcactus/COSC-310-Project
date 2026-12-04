@@ -7,7 +7,6 @@ from app.repositories.delivery_repository import DeliveryRepository
 from app.repositories.driver_repository import DriverRepository
 from app.services.delivery_service import (
     DeliveryService,
-    FakeOrderService,
     DeliveryNotFound,
     OrderNotFound,
     DriverNotFound,
@@ -18,7 +17,35 @@ from app.services.delivery_service import (
     InvalidDeliveryStatus
 )
 
+"""TODO REPLACE once OrderService is implemented"""
+class TestOrderService:
+    def __init__(self):
+        self.orders: dict[str, Order] = {}
 
+    def add_order(self, order: Order) -> None:
+        self.orders[order.order_id] = order
+
+    def get_by_id(self, order_id: str) -> Order | None:
+        return self.orders.get(order_id)
+
+    def transition(
+        self,
+        order_id: str,
+        new_status: str,
+        actor,
+    ) -> Order | None:
+        order = self.orders.get(order_id)
+
+        if order is None:
+            return None
+
+        updated = order.model_copy(
+            update={"order_status": new_status}
+        )
+
+        self.orders[order_id] = updated
+
+        return updated
 
 
 ORDER_ID_1 = "order-111111111111111"
@@ -60,7 +87,7 @@ def driver_repository(driver_path):
 
 @pytest.fixture
 def order_service():
-    return FakeOrderService()
+    return TestOrderService()
 
 
 @pytest.fixture
