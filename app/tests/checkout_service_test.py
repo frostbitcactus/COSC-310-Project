@@ -163,6 +163,12 @@ def test_check_restaurant_rejects_a_missing_restaurant(order_flow):
         f["service"].check_restaurant(f["cart"])
 
 
+def test_check_restaurant_rejects_a_cart_without_a_restaurant(order_flow):
+    cart = order_flow["cart"].model_copy(update={"restaurant_id": None})
+    with pytest.raises(InvalidCheckout, match="restaurant not found"):
+        order_flow["service"].check_restaurant(cart)
+
+
 def test_check_items_returns_current_menu_items_with_quantities(order_flow):
     f = order_flow
     restaurant = f["service"].check_restaurant(f["cart"])

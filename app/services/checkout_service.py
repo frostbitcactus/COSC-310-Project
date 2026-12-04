@@ -80,6 +80,8 @@ class CheckoutService:
         return cart
 
     def check_restaurant(self, cart: CartStored) -> RestaurantReading:
+        if cart.restaurant_id is None:
+            raise InvalidCheckout("Cart restaurant not found")
         restaurant = self.restaurant_repository.get_by_id(cart.restaurant_id)
         if restaurant is None:
             raise InvalidCheckout("Cart restaurant not found")
