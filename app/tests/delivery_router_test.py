@@ -1,6 +1,8 @@
+
 import json
 import pytest
 
+from unittest.mock import MagicMock
 from fastapi.testclient import TestClient
 from fastapi import status
 
@@ -12,7 +14,6 @@ from app.services.delivery_service import DeliveryService, OrderServiceWrapper
 from app.repositories.order_repository import OrderRepository
 from app.repositories.delivery_repository import DeliveryRepository
 from app.repositories.driver_repository import DriverRepository
-from app.schemas.order import Order
 
 
 @pytest.fixture
@@ -22,7 +23,9 @@ def client():
 
 @pytest.fixture
 def delivery_setup(tmp_path, monkeypatch):
-    delivery_repository = DeliveryRepository(tmp_path / "deliveries.json")
+    delivery_repository = DeliveryRepository(
+        tmp_path / "deliveries.json"
+    )
 
     drivers_path = tmp_path / "drivers.json"
     drivers_path.write_text(json.dumps([
@@ -55,11 +58,17 @@ def delivery_setup(tmp_path, monkeypatch):
         }
     ]))
 
-    order_service = OrderServiceWrapper(OrderRepository(orders_path))
+    order_service = OrderServiceWrapper(
+        OrderRepository(orders_path)
+    )
+
+    user_repository = MagicMock()
+
     service = DeliveryService(
         delivery_repository,
         driver_repository,
-        order_service
+        order_service,
+        user_repository
     )
 
     monkeypatch.setattr(
@@ -84,6 +93,7 @@ def created_delivery(client, delivery_setup, manager_headers):
     )
 
     assert response.status_code == status.HTTP_201_CREATED
+
     return response.json()
 
 
@@ -100,7 +110,10 @@ def test_create_delivery(client, delivery_setup, manager_headers):
 
 
 def test_get_all_deliveries(client, created_delivery, manager_headers):
-    response = client.get("/deliveries", headers=manager_headers)
+    response = client.get(
+        "/deliveries",
+        headers=manager_headers
+    )
 
     assert response.status_code == status.HTTP_200_OK
     assert len(response.json()) == 1
@@ -109,14 +122,20 @@ def test_get_all_deliveries(client, created_delivery, manager_headers):
 def test_get_delivery_by_id(client, created_delivery, manager_headers):
     delivery_id = created_delivery["id"]
 
-    response = client.get(f"/deliveries/{delivery_id}", headers=manager_headers)
+    response = client.get(
+        f"/deliveries/{delivery_id}",
+        headers=manager_headers
+    )
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json()["id"] == delivery_id
 
 
 def test_get_delivery_by_order_id(client, created_delivery, manager_headers):
-    response = client.get("/orders/order-123456789abcdef/delivery",headers=manager_headers)
+    response = client.get(
+        "/orders/order-123456789abcdef/delivery",
+        headers=manager_headers
+    )
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json()["order_id"] == "order-123456789abcdef"
@@ -138,10 +157,12 @@ def test_assign_driver(client, created_delivery, manager_headers):
 def test_pickup_delivery(client, created_delivery, manager_headers):
     delivery_id = created_delivery["id"]
 
-    client.patch(
+    assign_response = client.patch(
         f"/deliveries/{delivery_id}/assign/driver-123456789abcdef",
         headers=manager_headers
     )
+
+    assert assign_response.status_code == status.HTTP_200_OK
 
     response = client.patch(
         f"/deliveries/{delivery_id}/pickup",
@@ -155,15 +176,19 @@ def test_pickup_delivery(client, created_delivery, manager_headers):
 def test_complete_delivery(client, created_delivery, manager_headers):
     delivery_id = created_delivery["id"]
 
-    client.patch(
+    assign_response = client.patch(
         f"/deliveries/{delivery_id}/assign/driver-123456789abcdef",
         headers=manager_headers
     )
 
-    client.patch(
+    assert assign_response.status_code == status.HTTP_200_OK
+
+    pickup_response = client.patch(
         f"/deliveries/{delivery_id}/pickup",
         headers=manager_headers
     )
+
+    assert pickup_response.status_code == status.HTTP_200_OK
 
     response = client.patch(
         f"/deliveries/{delivery_id}/complete",
@@ -175,9 +200,13 @@ def test_complete_delivery(client, created_delivery, manager_headers):
 
 
 def test_create_delivery_order_not_found(client, delivery_setup, manager_headers):
-    response = client.post("/orders/nonexistent-order/delivery", headers=manager_headers)
+    response = client.post(
+        "/orders/nonexistent-order/delivery",
+        headers=manager_headers
+    )
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
+
 
 def test_create_duplicate_delivery(client, created_delivery, manager_headers):
     response = client.post(
@@ -188,13 +217,20 @@ def test_create_duplicate_delivery(client, created_delivery, manager_headers):
     assert response.status_code == status.HTTP_409_CONFLICT
 
 
-def test_get_delivery_not_found(client,delivery_setup, manager_headers):
-    response = client.get("/deliveries/nonexistent-delivery",headers=manager_headers)
+def test_get_delivery_not_found(client, delivery_setup, manager_headers):
+    response = client.get(
+        "/deliveries/nonexistent-delivery",
+        headers=manager_headers
+    )
+
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
 
 def test_get_delivery_by_order_id_not_found(client, delivery_setup, manager_headers):
-    response = client.get("/orders/order-123456789abcdef/delivery", headers=manager_headers)
+    response = client.get(
+        "/orders/order-123456789abcdef/delivery",
+        headers=manager_headers
+    )
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
 
@@ -222,10 +258,12 @@ def test_assign_driver_delivery_not_found(client, delivery_setup, manager_header
 def test_assign_driver_already_assigned(client, created_delivery, manager_headers):
     delivery_id = created_delivery["id"]
 
-    client.patch(
+    first_response = client.patch(
         f"/deliveries/{delivery_id}/assign/driver-123456789abcdef",
         headers=manager_headers
     )
+
+    assert first_response.status_code == status.HTTP_200_OK
 
     response = client.patch(
         f"/deliveries/{delivery_id}/assign/driver-123456789abcdef",
@@ -304,31 +342,46 @@ def test_create_delivery_customer_forbidden(client, delivery_setup, auth_headers
 
     assert response.status_code == status.HTTP_403_FORBIDDEN
 
+
 def test_get_delivery_requires_auth(client, created_delivery):
     delivery_id = created_delivery["id"]
 
-    response = client.get(f"/deliveries/{delivery_id}")
+    response = client.get(
+        f"/deliveries/{delivery_id}"
+    )
 
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
-def test_get_delivery_by_order_requires_auth(client,):
-    response = client.get("/orders/order-123456789abcdef/delivery")
+
+def test_get_delivery_by_order_requires_auth(client):
+    response = client.get(
+        "/orders/order-123456789abcdef/delivery"
+    )
 
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
 
 def test_customer_cannot_view_other_customer_delivery(client, created_delivery, auth_headers):
     headers = auth_headers("alex.customer@example.com")
 
     delivery_id = created_delivery["id"]
 
-    response = client.get(f"/deliveries/{delivery_id}", headers=headers,)
+    response = client.get(
+        f"/deliveries/{delivery_id}",
+        headers=headers
+    )
+
     assert response.status_code == status.HTTP_403_FORBIDDEN
+
 
 def test_owner_customer_can_view_delivery(client, created_delivery, auth_headers):
     headers = auth_headers("liam.vance.kelowna@gmail.com")
 
     delivery_id = created_delivery["id"]
 
-    response = client.get(f"/deliveries/{delivery_id}", headers=headers)
+    response = client.get(
+        f"/deliveries/{delivery_id}",
+        headers=headers
+    )
 
     assert response.status_code == status.HTTP_200_OK
