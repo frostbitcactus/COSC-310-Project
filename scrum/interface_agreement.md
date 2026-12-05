@@ -191,3 +191,44 @@ If an item already in the cart becomes unavailable, the item stays in the cart b
 - Minimum delivery amounts are checked against the food subtotal before tax and delivery fees.
 - Meeting the minimum delivery amount does not remove the delivery fee.
 - The final total is: total = subtotal + tax + delivery_fee
+
+
+# M3 P2 proposed interfaces — pending team confirmation (2026-12-03)
+
+The M2 agreement above remains historical. Current M3 roles provided by David: P1 Kamso, P2 David, P3 Patrik, P4 Ammaar.
+
+- State flow: placed -> accepted -> preparing -> ready_for_pickup -> out_for_delivery -> delivered. cancelled/delivered are terminal. Legacy confirmed is read-compatible with accepted.
+- Customer cancellation: own placed order only. Manager/admin cancellation: own restaurant (admin any) at placed/accepted.
+- P2 OrderService: get_by_id(id) for internal services; get_for_actor(id, actor), list_for_customer(actor), list_for_restaurant(id, actor), list_all(actor), transition(id, status, actor), cancel(id, actor).
+- P3 receives OrderService(...).for_delivery(), exposing get_by_id, transition and restore_after_failure(previous, expected, actor). The adapter permits only the two delivery transitions. Public status PATCH never accepts a delivery bypass flag.
+- Actor is an active authenticated UserReading. Manager restaurant_id must match the order. Drivers are delivery records rather than another account role in this proposal.
+- Status PATCH JSON: {"order_status":"accepted"}. POST cancellation takes no body. Status timestamps use UTC; old records may have null status_updated_at.
+- P2 status updates retain raw internal/future snapshot fields, including cart_id. P4 must coordinate Order/OrderRepository edits; status updates do not recalculate purchased totals.
+- Atomic replacement protects a single JSON file. P3 must coordinate/compensate order and delivery writes and handle failed compensation. There is no cross-file transaction or cross-process lock.
+- Full contract and pending integration: docs/milestone3/P2-order-lifecycle.md. Official Canvas M3 requirements were checked on 2026-12-03; final integrated release compliance remains pending.
+
+## M3 authentication error handling — issue #256
+
+This refactor is limited to P1 authentication and shared handler registration.
+Before, registration, login and current-user lookup each translated service exceptions
+inside the router. Now they let the existing domain exceptions reach handlers in
+`app/core/exception_handlers.py`, registered once by `app/main.py`.
+For example, duplicate registration previously caught `EmailAlreadyRegistered` in
+the router and raised `HTTPException(409, ...)`. The route now calls the service
+directly, and the shared handler returns the same 409 detail response.
+
+| Domain error | HTTP response |
+| --- | --- |
+| `AuthenticationFailed` | 401 with `WWW-Authenticate: Bearer` |
+| `AccountInactive` | 403 |
+| `EmailAlreadyRegistered` | 409 |
+
+Each handler returns the existing `{"detail": "message"}` body. Role/ownership
+HTTP exceptions and request-validation responses keep their current behavior.
+Unexpected storage or programming errors are not caught or relabeled as client errors.
+
+A separate FastAPI app using these authentication dependencies must also call
+`register_exception_handlers(app)`, as the protected-route test fixture does.
+The shared multiple-role helper in #251 is related work, not a runtime prerequisite.
+The benefit is one HTTP mapping for each auth domain error; the trade-off is that
+apps reusing the dependencies must register the handlers.
