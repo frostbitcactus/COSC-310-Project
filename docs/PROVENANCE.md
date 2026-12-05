@@ -572,6 +572,13 @@
 - **Use:** AI helped implement the shared role dependency, add authentication tests and document the interface.
 
 
+## M3 - Issue #270
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/schemas/menu_item.py`, `app/schemas/menu_item_update.py`, `app/tests/menu_item_schema_test.py`, `app/tests/menu_item_update_schema_test.py`, `app/tests/menu_item_update_endpoint_test.py`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** Helped me work through the picture-path serialization fix and its regression test coverage.
 ## M3 - Issue #253
 
 - **Student:** Kamso Dozie (@xokado)
