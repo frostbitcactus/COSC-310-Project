@@ -80,7 +80,7 @@ def preview_checkout(customer: UserReading = Depends(get_active_customer)):
         401: {"description": "Sign-in required or account inactive"},
         403: {"description": "Customer role required"},
         404: {"description": "Restaurant or menu item not found"},
-        503: {"description": "Order save or cart close failed"},
+        503: {"description": "Order save or cart close failed; retrying after a cart-close failure returns the saved order"},
     },
 )
 def checkout(data: CheckoutRequest | None = None, customer: UserReading = Depends(get_active_customer)):

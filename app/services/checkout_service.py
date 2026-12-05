@@ -106,6 +106,13 @@ class CheckoutService:
 
     def create_order(self, customer: UserReading) -> Order:
         with self._checkout_lock, self.cart_repository.transaction():
+            self.check_customer(customer)
+            saved = self.saved_order_for_active_cart(customer)
+            if saved is not None:
+                cart_id, order = saved
+                self.close_cart(cart_id, order.order_id)
+                return order
+
             preview = self.preview(customer)
             order = Order(
                 order_id="order-" + uuid4().hex[:15],
@@ -120,10 +127,6 @@ class CheckoutService:
                 tax=preview["tax"],
                 delivery_fee=preview["delivery_fee"],
             )
-            previous = self.order_repository.load_orders()
-            if any(record.get("cart_id") == preview["cart_id"] for record in previous):
-                raise InvalidCheckout("This cart already has a saved order")
-
             record = order.model_dump(mode="json")
             record["cart_id"] = preview["cart_id"]
             try:
@@ -131,8 +134,20 @@ class CheckoutService:
             except (OSError, ValueError, TypeError) as error:
                 raise OrderSaveFailed("Order could not be saved. Your cart was kept.") from error
 
-            try:
-                self.cart_service.close_cart(preview["cart_id"])
-            except (OSError, ValueError) as error:
-                raise CartCloseFailed(order.order_id) from error
+            self.close_cart(preview["cart_id"], order.order_id)
             return order
+
+    def saved_order_for_active_cart(self, customer: UserReading) -> tuple[str, Order] | None:
+        cart = self.cart_service.get_active_cart(str(customer.email).lower())
+        if cart is None:
+            return None
+        for record in self.order_repository.load_orders():
+            if record.get("cart_id") == cart.id:
+                return cart.id, Order.model_validate(record)
+        return None
+
+    def close_cart(self, cart_id: str, order_id: str) -> None:
+        try:
+            self.cart_service.close_cart(cart_id)
+        except (OSError, ValueError) as error:
+            raise CartCloseFailed(order_id) from error

@@ -67,7 +67,8 @@ def test_close_failure_returns_saved_order_and_prevents_duplicate_retry(order_fl
     saved_id = first.json()["detail"]["order_id"]
     assert f["orders"].get_by_id(saved_id) is not None
     retry = f["client"].post("/checkout", headers=f["headers"])
-    assert retry.status_code == 400
+    assert retry.status_code == 503
+    assert retry.json()["detail"]["order_id"] == saved_id
     assert len(f["orders"].load_orders()) == 1
 
 

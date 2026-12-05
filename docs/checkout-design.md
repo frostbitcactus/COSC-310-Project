@@ -29,7 +29,9 @@ under a process-local lock so failed serialization does not truncate prior order
 
 An order also stores its source cart_id internally. If saving succeeds but closing
 the cart fails, the API returns 503 with the saved order_id, and the frontend offers
-a receipt link. A second checkout against that same cart is rejected. The files
+a receipt link. Retrying checkout is the compensating step: when the active cart
+already has a saved order, checkout closes the cart and returns that order instead
+of saving a second one, so a cart-close failure never leaves the customer stuck. The files
 do not form one transaction, and locks cover a single server process. Multiple workers still need a shared transaction or locking design. Checkout holds
 the cart repository transaction lock through validation, order save and cart close
 to prevent cart edits during checkout in this process.

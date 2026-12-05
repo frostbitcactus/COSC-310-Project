@@ -28,6 +28,9 @@ Example entry:
 ### Changed
 - service: Split checkout validation into named customer, cart, restaurant, item and delivery-minimum steps. (#286, @frostbitcactus)
 
+### Fixed
+- service: Let a retried checkout close the cart and return the saved order after a cart-close failure, instead of rejecting every retry. (#287, #288, @frostbitcactus)
+
 ## [M3 - local unreleased] - 2026-12-03
 
 ### Added

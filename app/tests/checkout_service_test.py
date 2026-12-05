@@ -3,7 +3,7 @@ import json
 import pytest
 
 from app.schemas.cart import CartStoredLine
-from app.services.checkout_service import InvalidCheckout, OrderSaveFailed
+from app.services.checkout_service import CartCloseFailed, InvalidCheckout, OrderSaveFailed
 from app.services.menu_item_service import MenuItemNotFoundError, MenuItemUnavailableError, RestaurantNotFoundError
 from app.tests.order_flow_fixtures import order_flow
 
@@ -95,6 +95,31 @@ def test_failed_order_write_preserves_cart_and_existing_order_file(order_flow, m
         f["service"].create_order(f["customer"])
     assert f["paths"]["carts"].read_bytes() == before
     assert f["orders"].load_orders() == []
+
+
+def test_close_failure_keeps_exactly_one_order_until_a_retry_recovers(order_flow, monkeypatch):
+    f = order_flow
+    service = f["service"]
+    working_close = service.cart_service.close_cart
+
+    def fail(cart_id):
+        raise OSError("Disk full")
+
+    monkeypatch.setattr(service.cart_service, "close_cart", fail)
+    with pytest.raises(CartCloseFailed) as failure:
+        service.create_order(f["customer"])
+    with pytest.raises(CartCloseFailed):
+        service.create_order(f["customer"])
+    assert [order["order_id"] for order in f["orders"].load_orders()] == [failure.value.order_id]
+    assert f["carts"].get_active(f["email"]) is not None
+
+    monkeypatch.setattr(service.cart_service, "close_cart", working_close)
+    recovered = service.create_order(f["customer"])
+    assert recovered.order_id == failure.value.order_id
+    assert f["carts"].get_active(f["email"]) is None
+    assert len(f["orders"].load_orders()) == 1
+    with pytest.raises(InvalidCheckout, match="Active cart not found"):
+        service.create_order(f["customer"])
 
 
 def test_concurrent_checkout_saves_one_order_for_the_cart(order_flow):

@@ -24,20 +24,39 @@ def test_save_failure_returns_503_and_keeps_cart(order_flow, monkeypatch):
     assert f["paths"]["carts"].read_bytes() == before
 
 
-def test_close_failure_returns_saved_order_and_prevents_duplicate_retry(order_flow, monkeypatch):
-    from app.repositories.cart_repository import CartRepository
+def test_save_failure_creates_no_order(order_flow, monkeypatch):
+    from app.repositories.order_repository import OrderRepository
     f = order_flow
 
-    def fail(self, cart):
+    def fail(self, orders):
         raise OSError("Disk full")
 
-    monkeypatch.setattr(CartRepository, "close_active", fail)
+    monkeypatch.setattr(OrderRepository, "save_orders", fail)
+    assert f["client"].post("/checkout", headers=f["headers"]).status_code == 503
+    assert f["orders"].load_orders() == []
+    assert f["carts"].get_active(f["email"]) is not None
+
+
+def test_retry_after_close_failure_closes_the_cart_and_returns_the_saved_order(order_flow, monkeypatch):
+    from app.repositories.cart_repository import CartRepository
+    f = order_flow
+    close_active = CartRepository.close_active
+    calls = []
+
+    def fail_once(self, cart_id):
+        calls.append(cart_id)
+        if len(calls) == 1:
+            raise OSError("Disk full")
+        return close_active(self, cart_id)
+
+    monkeypatch.setattr(CartRepository, "close_active", fail_once)
     first = f["client"].post("/checkout", headers=f["headers"])
     assert first.status_code == 503
     saved_id = first.json()["detail"]["order_id"]
-    assert f["orders"].get_by_id(saved_id) is not None
+    assert f["carts"].get_active(f["email"]) is not None
+
     retry = f["client"].post("/checkout", headers=f["headers"])
-    assert retry.status_code == 400
-    assert len(f["orders"].load_orders()) == 1
-
-
+    assert retry.status_code == 201
+    assert retry.json()["order_id"] == saved_id
+    assert f["carts"].get_active(f["email"]) is None
+    assert [order["order_id"] for order in f["orders"].load_orders()] == [saved_id]
