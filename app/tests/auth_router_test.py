@@ -2,6 +2,7 @@ import pytest
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 
+from app.core.exception_handlers import register_exception_handlers
 from app.core.config import get_auth_secret_key, get_users_path
 from app.main import app
 from app.repositories.user_repository import UserRepository
@@ -22,6 +23,7 @@ client = TestClient(app)
 @pytest.fixture
 def protected_client(users_path):
     test_app = FastAPI()
+    register_exception_handlers(test_app)
 
     @test_app.get("/any")
     def any_user(user: UserReading = Depends(get_current_user)):
@@ -221,6 +223,39 @@ def test_deactivation_blocks_a_protected_operation_for_a_registered_customer(use
     assert client.get("/auth/me", headers=headers).status_code == 401
     assert _login(NEW_CUSTOMER["email"], NEW_CUSTOMER["password"]).status_code == 403
     assert UserRepository(users_path).get_by_email(registered["email"]).active is False
+
+
+@pytest.mark.parametrize("path", ["/cart", "/customers/me"])
+def test_shared_authentication_handler_preserves_errors_across_routers(users_path, path):
+    before = users_path.read_bytes()
+    response = client.get(path)
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Not authenticated"}
+    assert response.headers["www-authenticate"] == "Bearer"
+    assert users_path.read_bytes() == before
+
+
+def test_registration_storage_failure_is_not_reported_as_invalid_input(users_path, monkeypatch):
+    before = users_path.read_bytes()
+
+    def fail(self, users):
+        raise OSError("Storage unavailable")
+
+    monkeypatch.setattr(UserRepository, "_save_users", fail)
+    response = TestClient(app, raise_server_exceptions=False).post("/auth/register", json=NEW_CUSTOMER)
+    assert response.status_code == 500
+    assert response.text == "Internal Server Error"
+    assert users_path.read_bytes() == before
+
+
+def test_corrupt_user_storage_is_not_reported_as_bad_credentials(users_path):
+    users_path.write_text("not-json", encoding="utf-8")
+    before = users_path.read_bytes()
+    credentials = {"email": CUSTOMER_EMAIL, "password": "Cedar-Forest"}
+    response = TestClient(app, raise_server_exceptions=False).post("/auth/login", json=credentials)
+    assert response.status_code == 500
+    assert response.text == "Internal Server Error"
+    assert users_path.read_bytes() == before
 
 
 @pytest.mark.parametrize("email, role", [(MANAGER_EMAIL, "restaurant_manager"), (ADMIN_EMAIL, "admin")])

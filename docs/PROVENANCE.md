@@ -554,6 +554,15 @@
 - **Use:** Codex checked the current repository, official Canvas requirements and Discord records, wrote the added API test, and prepared the handoff, task/PR drafts, contribution/presentation notes and retrospective records. Local results and unfinished release checks are separated in the documents.
 - **Publication:** Review posts are linked in P2-review-notes.md. No P2 feature PR or release was created by this preparation step.
 
+## M3 - Issue #256
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/core/exception_handlers.py`, `app/main.py`, `app/routes/auth_router.py`, `app/tests/auth_router_test.py`, `scrum/interface_agreement.md`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** AI helped centralize authentication error responses, add regression tests and document the refactor.
+
+
 ## M3 - Issue #251
 
 - **Student:** Kamso Dozie (@xokado)
