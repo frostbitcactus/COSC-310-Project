@@ -30,6 +30,18 @@ Example entry:
 ### Fixed
 - service: Let a retried checkout close the cart and return the saved order after a cart-close failure, instead of rejecting every retry. (#287, #288, @frostbitcactus)
 
+## [M3 - local unreleased] - 2026-12-03
+
+### Added
+- service: Add shared order transitions, ownership checks, cancellation and a guarded delivery adapter. (@davidibie)
+- api: Add manager/admin order status and queue routes with cancellation and domain error responses. (@davidibie)
+- frontend: Add manager queue, customer cancellation and periodic saved-status refresh. (@davidibie)
+- tests: Cover lifecycle permissions, persistence failures, concurrency, legacy statuses and UI actions. (@davidibie)
+
+### Changed
+- repository: Replace existing orders safely while retaining internal and future snapshot fields. (@davidibie)
+- architecture: Move order retrieval and ownership out of routes into OrderService. (@davidibie)
+
 ## [M2] - 2026-11-09
 
 ### Added

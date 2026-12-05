@@ -1,12 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, Path
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from app.core.config import get_menu_items_path, get_orders_path, get_restaurants_path, get_carts_path
 from app.repositories.cart_repository import CartRepository
 from app.repositories.menu_item_repository import MenuItemRepository
 from app.repositories.order_repository import OrderRepository
 from app.repositories.restaurant_repository import RestaurantRepository
-from app.routes.auth_router import get_active_customer
+from app.routes.auth_router import get_active_customer, get_current_user
 from app.schemas.order import Order
 from app.schemas.order_item import OrderItem
 from app.schemas.users import UserReading
@@ -14,6 +14,11 @@ from app.services.checkout_service import CartCloseFailed, CheckoutService, Inva
 from app.services.menu_item_service import (
     MenuItemNotFoundError, MenuItemService, MenuItemUnavailableError, RestaurantNotFoundError,
 )
+
+from app.services.order_service import (
+    OrderService, OrderNotFound, OrderPermissionDenied, InvalidOrderTransition, OrderPersistenceFailed,
+)
+from app.services.order_status import OrderStatus
 
 router = APIRouter(tags=["Orders"])
 
@@ -93,28 +98,94 @@ def checkout(data: CheckoutRequest | None = None, customer: UserReading = Depend
         }) from error
 
 
+class OrderStatusRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    order_status: OrderStatus
+
+
+ORDER_ERRORS = {
+    401: {"description": "Sign-in required or account inactive"},
+    403: {"description": "Wrong role or order/restaurant ownership"},
+    404: {"description": "Order or restaurant not found"},
+    409: {"description": "Invalid transition, cancellation window or terminal order"},
+    503: {"description": "Order update could not be persisted"},
+}
+
+
+def get_order_service() -> OrderService:
+    return OrderService(get_order_repository(), RestaurantRepository(get_restaurants_path()))
+
+
+def _order_call(operation):
+    try:
+        return operation()
+    except OrderNotFound as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except OrderPermissionDenied as error:
+        raise HTTPException(status_code=403, detail=str(error)) from error
+    except InvalidOrderTransition as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except OrderPersistenceFailed as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+
+
 @router.get(
     "/orders", response_model=list[Order], summary="List your saved orders",
-    description="Return only the signed-in customer's saved orders, newest saved record first.",
-    responses={401: {"description": "Sign-in required"}},
+    description="Return only the signed-in customer's saved purchase snapshots, newest saved record first.",
+    responses={401: ORDER_ERRORS[401], 403: ORDER_ERRORS[403]},
 )
 def list_orders(customer: UserReading = Depends(get_active_customer)):
-    return [
-        Order.model_validate(record)
-        for record in reversed(get_order_repository().load_orders())
-        if record["customer_id"] == str(customer.email).lower()
-    ]
+    return _order_call(lambda: get_order_service().list_for_customer(customer))
 
 
 @router.get(
-    "/orders/{order_id}", response_model=Order, summary="View one of your saved orders",
-    description="Return the saved purchase snapshot, checking that it belongs to the signed-in customer.",
-    responses={403: {"description": "Order belongs to another customer"}, 404: {"description": "Order not found"}},
+    "/orders/{order_id}", response_model=Order, summary="View a saved order",
+    description="Customers see their own orders, managers their restaurant's orders, and admins all orders.",
+    responses=ORDER_ERRORS,
 )
-def get_order(order_id: str = Path(description="ID of the saved order"), customer: UserReading = Depends(get_active_customer)):
-    record = get_order_repository().get_by_id(order_id)
-    if record is None:
-        raise HTTPException(status_code=404, detail="Order not found")
-    if record["customer_id"] != str(customer.email).lower():
-        raise HTTPException(status_code=403, detail="You can only view your own orders")
-    return Order.model_validate(record)
+def get_order(order_id: str = Path(description="Saved order ID"), user: UserReading = Depends(get_current_user)):
+    return _order_call(lambda: get_order_service().get_for_actor(order_id, user))
+
+
+@router.patch(
+    "/orders/{order_id}/status", response_model=Order, summary="Advance an order's status",
+    description="Own restaurant managers and admins may accept, prepare and mark ready. "
+                "Only delivery service integration may mark out_for_delivery or delivered. "
+                "Cancellation uses POST /orders/{order_id}/cancel.",
+    responses=ORDER_ERRORS,
+)
+def update_order_status(data: OrderStatusRequest, order_id: str = Path(description="Saved order ID"), user: UserReading = Depends(get_current_user)):
+    def update():
+        if user.role not in {"restaurant_manager", "admin"}:
+            raise OrderPermissionDenied("Manager or admin role required")
+        if data.order_status == "cancelled":
+            raise InvalidOrderTransition("Use the cancellation endpoint")
+        return get_order_service().transition(order_id, data.order_status, user)
+    return _order_call(update)
+
+
+@router.post(
+    "/orders/{order_id}/cancel", response_model=Order, summary="Cancel an eligible order",
+    description="An owning customer may cancel a placed order. Own managers/admins may cancel "
+                "placed or accepted orders. Terminal orders cannot be cancelled or changed.",
+    responses=ORDER_ERRORS,
+)
+def cancel_order(order_id: str = Path(description="Saved order ID"), user: UserReading = Depends(get_current_user)):
+    return _order_call(lambda: get_order_service().cancel(order_id, user))
+
+
+@router.get(
+    "/restaurants/{restaurant_id}/orders", response_model=list[Order], summary="List restaurant orders",
+    description="Return the own restaurant manager's queue, or an admin's selected restaurant queue.",
+    responses=ORDER_ERRORS,
+)
+def restaurant_orders(restaurant_id: str = Path(description="Restaurant ID whose order queue is requested"), user: UserReading = Depends(get_current_user)):
+    return _order_call(lambda: get_order_service().list_for_restaurant(restaurant_id, user))
+
+
+@router.get(
+    "/admin/orders", response_model=list[Order], summary="List all orders (admin)",
+    description="Admin-only view of saved orders, newest saved record first.", responses=ORDER_ERRORS,
+)
+def all_orders(user: UserReading = Depends(get_current_user)):
+    return _order_call(lambda: get_order_service().list_all(user))
