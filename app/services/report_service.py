@@ -2,6 +2,7 @@ from collections import Counter
 
 from app.repositories.order_repository import OrderRepository
 from app.schemas.report import RestaurantRevenue, StatusCount, TopMenuItem
+from app.services.order_status import canonical_status
 
 
 class ReportService:
@@ -38,6 +39,6 @@ class ReportService:
         return sorted(rows, key=lambda row: (-row.quantity, row.name, row.item_id))
 
     def order_counts_by_status(self) -> list[StatusCount]:
-        counts = Counter(order["order_status"] for order in self.order_repository.load_orders())
+        counts = Counter(canonical_status(order["order_status"]) for order in self.order_repository.load_orders())
         rows = [StatusCount(status=status, count=count) for status, count in counts.items()]
         return sorted(rows, key=lambda row: (-row.count, row.status))
