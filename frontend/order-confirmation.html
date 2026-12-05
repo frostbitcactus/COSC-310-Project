@@ -18,6 +18,7 @@
                 <dt>Status</dt><dd id="order-status"></dd>
                 <dt>Total</dt><dd id="order-total"></dd>
             </dl>
+            <div id="order-actions"></div>
             <h2>Items</h2>
             <ul id="order-items"></ul>
         </section>
@@ -25,7 +26,12 @@
     <script type="module">
         import {apiRequest} from "./js/api.js";
         import {loadOrderConfirmation} from "./js/order-confirmation.js";
-        loadOrderConfirmation(document, window.location.search, apiRequest);
+        const refresh = () => loadOrderConfirmation(document, window.location.search, apiRequest);
+        refresh();
+        const timer = setInterval(() => {
+            if (document.visibilityState === "visible") refresh();
+        }, 15000);
+        window.addEventListener("pagehide", () => clearInterval(timer));
     </script>
 </body>
 </html>

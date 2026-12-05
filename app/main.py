@@ -1,3 +1,4 @@
+from app.core.exception_handlers import register_exception_handlers
 from app.routes.cart_router import router as cart_router
 from fastapi import FastAPI
 from app.routes import auth_router, customer_router, menu_item_router, restaurant_router
@@ -6,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from app.routes import order_router
 
 app = FastAPI()
+register_exception_handlers(app)
 
 app.include_router(order_router.router)
 app.include_router(restaurant_router.router)
