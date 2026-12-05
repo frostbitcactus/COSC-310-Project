@@ -677,3 +677,11 @@
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI
 - **Use:** Helped me refine the PR template wording and check task links and review requirements.
+
+## M3 - Issue #258
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/tests/order_workflow_test.py`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** Helped me work through the address-history scenario and check the API test coverage.

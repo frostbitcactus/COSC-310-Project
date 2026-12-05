@@ -34,6 +34,40 @@ def test_real_registration_menu_cart_checkout_and_order_reload(order_flow):
 
 
 
+def test_profile_address_changes_preserve_each_saved_order(order_flow):
+    f = order_flow
+    client, headers = f["client"], f["headers"]
+    profile = client.get("/customers/me", headers=headers)
+    assert profile.status_code == 200
+    first_address = profile.json()["address"]
+    assert client.delete("/cart", headers=headers).status_code == 200
+    orders = []
+    for address in [first_address, "2 New Street"]:
+        updated = client.patch("/customers/me", headers=headers, json={"address": address})
+        assert updated.status_code == 200
+        added = client.post("/cart/items", headers=headers, json={
+            "restaurant_id": f["cart"].restaurant_id,
+            "menu_item_id": f["cart"].items[0].menu_item_id,
+            "quantity": 2,
+        })
+        assert added.status_code == 201, added.text
+        response = client.post("/checkout", headers=headers)
+        assert response.status_code == 201, response.text
+        assert response.json()["delivery_address"] == address
+        orders.append(response.json())
+    reopened = OrderRepository(f["paths"]["orders"])
+    before = f["paths"]["orders"].read_bytes()
+    for order, address in zip(orders, [first_address, "2 New Street"]):
+        assert reopened.get_by_id(order["order_id"])["delivery_address"] == address
+        detail = client.get(f"/orders/{order['order_id']}", headers=headers)
+        assert detail.status_code == 200
+        assert detail.json() == order
+    history = client.get("/orders", headers=headers)
+    assert history.status_code == 200
+    assert history.json() == list(reversed(orders))
+    assert f["paths"]["orders"].read_bytes() == before
+
+
 def test_cart_page_links_to_checkout_and_history(order_flow):
     client = order_flow["client"]
     page = client.get("/app/cart.html")
