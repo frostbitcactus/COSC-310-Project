@@ -4,7 +4,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.core.config import get_access_token_minutes, get_auth_secret_key, get_users_path
 from app.repositories.user_repository import UserRepository
 from app.schemas.users import LoginRequest, TokenResponse, UserReading, UserRegistration, UserRole
-from app.services.auth_service import AccountInactive, AuthenticationFailed, AuthService, EmailAlreadyRegistered
+from app.services.auth_service import AuthenticationFailed, AuthService
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -27,20 +27,13 @@ def get_auth_service() -> AuthService:
     return AuthService(UserRepository(get_users_path()), get_auth_secret_key(), get_access_token_minutes())
 
 
-def _unauthorized(detail: str) -> HTTPException:
-    return HTTPException(status_code=401, detail=detail, headers={"WWW-Authenticate": "Bearer"})
-
-
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     service: AuthService = Depends(get_auth_service),
 ) -> UserReading:
     if credentials is None:
-        raise _unauthorized("Not authenticated")
-    try:
-        return service.get_current_user(credentials.credentials)
-    except AuthenticationFailed as error:
-        raise _unauthorized(str(error))
+        raise AuthenticationFailed("Not authenticated")
+    return service.get_current_user(credentials.credentials)
 
 
 def require_role(role: UserRole, label: str):
@@ -69,10 +62,7 @@ get_current_admin = require_role("admin", "admins")
     },
 )
 def register(registration: UserRegistration, service: AuthService = Depends(get_auth_service)) -> UserReading:
-    try:
-        return service.register_customer(registration)
-    except EmailAlreadyRegistered as error:
-        raise HTTPException(status_code=409, detail=str(error))
+    return service.register_customer(registration)
 
 
 @router.post(
@@ -89,12 +79,7 @@ def register(registration: UserRegistration, service: AuthService = Depends(get_
     },
 )
 def login(credentials: LoginRequest, service: AuthService = Depends(get_auth_service)) -> TokenResponse:
-    try:
-        return service.login(credentials)
-    except AuthenticationFailed as error:
-        raise _unauthorized(str(error))
-    except AccountInactive as error:
-        raise HTTPException(status_code=403, detail=str(error))
+    return service.login(credentials)
 
 
 @router.get(

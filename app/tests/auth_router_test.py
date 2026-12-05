@@ -2,6 +2,7 @@ import pytest
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 
+from app.core.exception_handlers import register_exception_handlers
 from app.core.config import get_auth_secret_key, get_users_path
 from app.main import app
 from app.repositories.user_repository import UserRepository
@@ -21,6 +22,7 @@ client = TestClient(app)
 @pytest.fixture
 def protected_client(users_path):
     test_app = FastAPI()
+    register_exception_handlers(test_app)
 
     @test_app.get("/any")
     def any_user(user: UserReading = Depends(get_current_user)):
