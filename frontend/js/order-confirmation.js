@@ -1,3 +1,4 @@
+import {addCancelButton} from "./order-actions.js";
 const money = new Intl.NumberFormat("en-CA", {style: "currency", currency: "CAD"});
 
 export async function loadOrderConfirmation(document, search, request = fetch) {
@@ -28,10 +29,18 @@ export async function loadOrderConfirmation(document, search, request = fetch) {
         document.getElementById("order-status").textContent = order.order_status;
         document.getElementById("order-total").textContent = money.format(order.total_price);
         const items = document.getElementById("order-items");
+        items.textContent = "";
         for (const item of order.items) {
             const row = document.createElement("li");
             row.textContent = `${item.name} × ${item.quantity} at ${money.format(item.unit_price)} each`;
             items.append(row);
+        }
+        const actions = document.getElementById("order-actions");
+        if (actions) {
+            actions.textContent = "";
+            addCancelButton(document, actions, order, request, updated => {
+                document.getElementById("order-status").textContent = updated.order_status;
+            }, message);
         }
         details.hidden = false;
         message.textContent = "";
