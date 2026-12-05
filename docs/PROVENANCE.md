@@ -516,6 +516,44 @@
 - **Files:** `frontend/cart.html`, `frontend/js/cart.js`, `frontend/tests/cart-checkout.test.mjs`
 - **Use:** AI added checkout navigation and its tests.
 
+
+## M3 - P2 local order lifecycle (2026-12-03)
+
+- **Student:** David Ibie (@davidibie)
+- **Issue/PR:** Pending; no issue or PR was created for these local changes.
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** Codex wrote the new lifecycle code, edited the related files, wrote tests and drafted documentation/review notes. David still needs to review and understand the changes before submission.
+- **Files:**
+  - `app/repositories/order_repository.py`
+  - `app/routes/order_router.py`
+  - `app/schemas/order.py`
+  - `app/services/order_service.py`
+  - `app/services/order_status.py`
+  - `app/tests/openapi_documentation_test.py`
+  - `app/tests/order_lifecycle_test.py`
+  - `frontend/js/order-actions.js`
+  - `frontend/js/order-confirmation.js`
+  - `frontend/js/order-history.js`
+  - `frontend/js/order-queue.js`
+  - `frontend/order-confirmation.html`
+  - `frontend/order-history.html`
+  - `frontend/order-queue.html`
+  - `frontend/restaurant_manager_interface.html`
+  - `frontend/tests/order-lifecycle.test.mjs`
+- **Documentation:** README.md, docs/CHANGELOG.md, scrum/interface_agreement.md and docs/milestone3/P2-*.
+- **Validation:** Full Python and frontend results are recorded in docs/milestone3/P2-validation.md after the final local run. No final release validation is claimed.
+
+
+## M3 - P2 completion preparation (2026-12-03)
+
+- **Student:** David Ibie (@davidibie)
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Files:** app/tests/order_lifecycle_test.py (terminal-order API scenario); docs/milestone3/P2-*.md and P2-handoff-message.txt; scrum/scrum-records.md; the related README/interface/validation/provenance updates.
+- **Use:** Codex checked the current repository, official Canvas requirements and Discord records, wrote the added API test, and prepared the handoff, task/PR drafts, contribution/presentation notes and retrospective records. Local results and unfinished release checks are separated in the documents.
+- **Publication:** Review posts are linked in P2-review-notes.md. No P2 feature PR or release was created by this preparation step.
+
 ## M3 - Delivery Management Epic and User Story and API Contract
 
 - **Student:** Patrik Dela Cruz (@JPatrikDC)
