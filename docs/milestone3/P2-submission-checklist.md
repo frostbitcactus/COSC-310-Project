@@ -13,7 +13,7 @@ Navigation/provenance follow-up:
 - Customer links lead to cart, order history and profile; manager/admin links lead to the queue, menu management and delivery. Backend authorization is unchanged.
 - The delivery link requires PR #267 to be merged before release. Reports remain P4's separate integration work.
 - David's provenance now links #280 and distinguishes backend assistance, generated frontend/tests and generated documentation while describing the actual AI contribution.
-- Validation: node --test frontend/tests/*.test.mjs: 98 passed. Navigation was previewed in a real browser and its Menu link was followed successfully. Role visibility, current-page marking and logout delegation are covered by the navigation tests. This is not final combined-release/Docker evidence.
+- Validation: python -m pytest app/tests -q --tb=short -p no:cacheprovider: 940 passed (one existing dependency warning); node --test frontend/tests/*.test.mjs: 98 passed. Navigation was previewed in a real browser and its Menu link was followed successfully. Role visibility, current-page marking and logout delegation are covered by the navigation tests. This is not final combined-release/Docker evidence.
 
 Remaining group dependencies:
 - Resolve #267's open findings, integrate the remaining checkout/snapshot/history/reports PRs, and lift #264's explicit hold when ready.

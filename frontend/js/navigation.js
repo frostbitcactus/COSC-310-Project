@@ -30,18 +30,24 @@ export function renderNavigation(document, user = getSignedInUser(), signOut = l
         addLink("Create restaurant", "./create_restaurant_form.html");
         addLink("Update restaurant", "./update_restaurant_form.html");
     }
+    const account = document.createElement("span");
+    account.id = "account-nav";
+    account.className = "app-navigation-account";
+    nav.append(account);
     if (user) {
         const name = document.createElement("span");
-        name.className = "app-navigation-account";
         name.textContent = user.full_name || user.email;
-        nav.append(name);
+        account.append(name);
         const button = document.createElement("button");
         button.type = "button";
         button.textContent = "Sign out";
         button.addEventListener("click", signOut);
-        nav.append(button);
+        account.append(button);
     } else {
-        addLink("Sign in", "./login.html", "app-navigation-account");
+        const link = document.createElement("a");
+        link.href = "./login.html";
+        link.textContent = "Sign in";
+        account.append(link);
     }
     host.replaceChildren(nav);
 }

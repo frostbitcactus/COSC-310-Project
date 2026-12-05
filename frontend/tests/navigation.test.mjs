@@ -14,7 +14,8 @@ function page(pathname = "/app/order-history.html") {
     return {host, location: {pathname}, createElement: makeElement,
         getElementById: id => id === "app-navigation" ? host : null};
 }
-function links(document) { return document.host.children[0].children.filter(child => child.tag === "a"); }
+function descendants(element) { return [element, ...element.children.flatMap(descendants)]; }
+function links(document) { return descendants(document.host).filter(child => child.tag === "a"); }
 
 test("signed-out navigation offers menu/login without protected role links", () => {
     const doc = page();
@@ -40,8 +41,8 @@ test("sign out uses the shared session logout and user text stays plain text", (
     const doc = page();
     let signedOut = 0;
     renderNavigation(doc, {role: "customer", full_name: "<img onerror=alert(1)>"}, () => signedOut++);
-    const children = doc.host.children[0].children;
-    assert.equal(children.find(child => child.tag === "span").textContent, "<img onerror=alert(1)>");
+    const children = descendants(doc.host);
+    assert.equal(children.find(child => child.tag === "span" && child.id !== "account-nav").textContent, "<img onerror=alert(1)>");
     children.find(child => child.tag === "button").listeners.click();
     assert.equal(signedOut, 1);
 });
