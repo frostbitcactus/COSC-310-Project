@@ -26,6 +26,7 @@ Example entry:
 - frontend: Add an admin reports page with revenue, most-ordered item and order status tables. (#292, @frostbitcactus)
 
 ### Changed
+- service: Split checkout validation into named customer, cart, restaurant, item and delivery-minimum steps. (#286, @frostbitcactus)
 - docs: Update David's M3 provenance and link the merged lifecycle PR. (#280, @davidibie)
 
 ## [M3 - local unreleased] - 2026-12-03

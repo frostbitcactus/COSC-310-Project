@@ -4,7 +4,9 @@ Checkout uses the shared authentication dependency from app/routes/auth_router.p
 The authenticated email is lowercased and used as customer_id on carts and orders,
 following the November 19 team discussion. The shared authentication token identifies the account by email.
 
-The checkout service reads CartService.get_active_cart(email), retrieves each current
+Checkout validation runs as named steps, in order: check_customer, check_cart,
+check_restaurant, check_items and check_delivery_minimum. Each step raises its own
+error and is tested on its own. The checkout service reads CartService.get_active_cart(email), retrieves each current
 menu item through MenuItemService.get_orderable_menu_item, and passes the menu
 prices and quantities to the shared cart_pricing functions. The shared menu helper rounds discounted unit prices with
 ROUND_HALF_UP. Cart pricing calculates the food subtotal, 12% food tax and
@@ -86,3 +88,31 @@ for display without calculating the amount charged.
 
 The workflow test exercises the merged checkout, confirmation and history
 implementation alongside the real shared authentication and cart dependencies.
+
+## Decision receipt: named checkout validation steps (#286)
+
+**Problem.** CheckoutService.preview() checked the customer, cart, restaurant, item
+quantities, duplicate lines, item availability and delivery minimum in one long
+method, mixed with pricing. A single rule could only be tested by running the whole
+checkout, and M3 adds more checkout rules and failure cases on top of it.
+
+**Decision.** preview() now calls five named steps in a fixed order: check_customer,
+check_cart, check_restaurant, check_items and check_delivery_minimum, then prices the
+order. Each step raises the same InvalidCheckout or menu errors as before, so the API
+responses did not change.
+
+**Alternative considered.** Keep one method and only add tests through full checkouts.
+That avoids moving code, but each new rule would make the method longer and its tests
+slower to set up and harder to read.
+
+**Trade-off.** The steps are public methods on CheckoutService so they can be tested
+directly, which makes them part of the service's surface. The order they run in still
+lives in preview(), so changing it means editing one place.
+
+**Evidence.** The existing checkout tests in app/tests/checkout_service_test.py,
+checkout_endpoint_test.py and order_router_test.py pass unchanged. New focused tests
+cover each step, including test_check_customer_requires_an_active_customer,
+test_check_cart_rejects_a_missing_or_empty_cart,
+test_check_restaurant_rejects_a_cart_without_a_restaurant,
+test_check_items_rejects_bad_quantities_and_duplicate_lines and
+test_check_delivery_minimum_allows_exactly_the_minimum. Full suite: 927 passed.
