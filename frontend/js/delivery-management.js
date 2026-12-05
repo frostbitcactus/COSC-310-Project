@@ -377,7 +377,7 @@ async function createDelivery(orderId)
 }
 
 
-async function checkReadyOrders()
+export async function checkReadyOrders()
 {
     if(orderCheckRunning)
     {
@@ -654,4 +654,7 @@ async function initializePage()
     }, ORDER_CHECK_INTERVAL)
 }
 
-initializePage()
+if(typeof document !== "undefined" && !globalThis.__TESTING__)
+{
+    initializePage()
+}
