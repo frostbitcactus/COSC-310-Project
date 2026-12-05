@@ -561,3 +561,37 @@
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI
 - **Use:** AI helped centralize authentication error responses, add regression tests and document the refactor.
+
+
+## M3 - Issue #251
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/routes/auth_router.py`, `app/tests/auth_router_test.py`, `scrum/interface_agreement.md`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Use:** AI helped implement the shared role dependency, add authentication tests and document the interface.
+
+
+## M3 - Issue #270
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/schemas/menu_item.py`, `app/schemas/menu_item_update.py`, `app/tests/menu_item_schema_test.py`, `app/tests/menu_item_update_schema_test.py`, `app/tests/menu_item_update_endpoint_test.py`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** Helped me work through the picture-path serialization fix and its regression test coverage.
+## M3 - Issue #253
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `docs/milestone3/Dockerfile.frontend`, `docs/milestone3/nginx.conf`, `README.md`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** Helped me work through the frontend Docker and reverse-proxy setup and clarify the run instructions.
+
+
+## M3 - Issue #250
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `.github/pull_request_template.md`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** Helped me refine the PR template wording and check task links and review requirements.
