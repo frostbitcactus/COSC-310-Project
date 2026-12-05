@@ -554,74 +554,10 @@
 - **Use:** Codex checked the current repository, official Canvas requirements and Discord records, wrote the added API test, and prepared the handoff, task/PR drafts, contribution/presentation notes and retrospective records. Local results and unfinished release checks are separated in the documents.
 - **Publication:** Review posts are linked in P2-review-notes.md. No P2 feature PR or release was created by this preparation step.
 
-## M3 - Delivery Management Epic and User Story and API Contract
+## M3 - Issue #256
 
-- **Student:** Patrik Dela Cruz (@JPatrikDC)
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/core/exception_handlers.py`, `app/main.py`, `app/routes/auth_router.py`, `app/tests/auth_router_test.py`, `scrum/interface_agreement.md`
 - **Label:** AI-ASSISTED
-- **Tool:** Microsoft Co-Pilot
-- **Files:** `scrum\api_contract.md`
-- **Use:** I asked what kind of endpoints and schemas that I might need for the delivery managament . I also asked on what should be the acceptance criteria for the Epic and User story.
-- **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
-- **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
-
-## M3 - Test for Delivery Repository
-
-- **Student:** Patrik Dela Cruz (@JPatrikDC)
-- **Label:** AI-ASSISTED
-- **Tool:** Microsoft Co-Pilot
-- **Files:** `app\tests\delivery_repository_test.py`
-- **Use:** I asked what one failure case should be implemented.
-- **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
-- **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
-
-## M3 - Test for Delivery Service
-
-- **Student:** Patrik Dela Cruz (@JPatrikDC)
-- **Label:** AI-GENERATED
-- **Tool:** Microsoft Co-Pilot
-- **Files:** `app\tests\delivery_service_test.py`
-- **Use:** The real OrderService is not implemeted yet at this time by my teammate. I am not quite keen on wasting time writing test for a test that might break.
-- **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
-- **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
-
-## M3 - Delivery Service
-
-- **Student:** Patrik Dela Cruz (@JPatrikDC)
-- **Label:** AI-Assisted
-- **Tool:** Microsoft Co-Pilot
-- **Files:** `app\services\delivery_service.py`
-- **Use:** The real OrderService is not implemeted yet at this time by my teammate. I asked AI on to implement the FakeOrderService according to worksplit, and what potential bugs that the delivery service might generate because I am writing the code in isolation.
-- **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
-- **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
-
-## M3 - Delivery Router
-
-- **Student:** Patrik Dela Cruz (@JPatrikDC)
-- **Label:** AI-Assisted
-- **Tool:** ChatGPT
-- **Files:** `app\services\delivery_service.py`, `app\routes\auth_router.py`, 
-- **Use:** The real OrderService is not implemeted yet at this time by my teammate. I asked AI on to implement the FakeOrderService according to worksplit, and what potential bugs that the delivery service might generate because I am writing the code in isolation. I also aksed what to use in auth_router to get the restaurant manager 
-- **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
-- **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
-
-
-## M3 - Test for Delivery Router
-
-- **Student:** Patrik Dela Cruz (@JPatrikDC)
-- **Label:** AI-Generated
-- **Tool:** ChatGPT
-- **Files:** `app\tests\delivery_router_test.py`, 
-- **Use:** The real OrderService is not implemeted yet at this time by my teammate. I asked AI on to implement the FakeOrderService according to worksplit, and what potential bugs that the delivery service might generate because I am writing the code in isolation. I asked AI to generate the test for delivery router. I only done this because I don't want to write test that will break because OrderService is not implemnted yet. I am not repeating the same mistake for M2.
-- **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
-- **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
-
-## M3 - Delivery FrontEnd
-
-- **Student:** Patrik Dela Cruz (@JPatrikDC)
-- **Label:** AI-Assisted
-- **Tool:** ChatGPT
-- **Files:** `app\tests\delivery_router_test.py`,  `app\repositories\user_repository.py`, `app\routes\delivery_router.py`,
-`app\schemas\delivery.py`, `app\services\delivery_service.py`, `app\tests\deliver_service_test.py`, `app\tests\delivery_router_test.py`,`frontend\js\delivery-management.js`
-- **Use:** I encountered a bug that I could not fix, and one change leads to another bug eventually I gave up and askeded AI to help me trace the bug.
-- **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
-- **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
+- **Tool:** OpenAI
+- **Use:** AI helped centralize authentication error responses, add regression tests and document the refactor.
