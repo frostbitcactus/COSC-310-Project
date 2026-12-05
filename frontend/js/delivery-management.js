@@ -376,6 +376,7 @@ async function createDelivery(orderId)
     }
 }
 
+
 async function checkReadyOrders()
 {
     if(orderCheckRunning)
@@ -415,11 +416,18 @@ async function checkReadyOrders()
         {
             creationInProgress.add(order.order_id)
 
-            const created = await createDelivery(order.order_id)
-
-            if(created)
+            try
             {
-                deliveryCreated = true
+                const created = await createDelivery(order.order_id)
+
+                if(created)
+                {
+                    deliveryCreated = true
+                }
+            }
+            finally
+            {
+                creationInProgress.delete(order.order_id)
             }
         }
 
@@ -433,6 +441,7 @@ async function checkReadyOrders()
         orderCheckRunning = false
     }
 }
+
 
 async function assignDriver(deliveryId, driverId)
 {
