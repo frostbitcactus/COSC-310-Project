@@ -1,3 +1,4 @@
+import json
 import pytest
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
@@ -12,6 +13,8 @@ from app.routes.auth_router import (
 )
 from app.schemas.users import UserReading
 from app.services.auth_service import AuthService
+from app.tests.conftest import USER_RECORDS
+from app.tests.order_flow_fixtures import order_flow
 
 CUSTOMER_EMAIL = "liam.vance.kelowna@gmail.com"
 MANAGER_EMAIL = "noah.lindqvist.yeg@gmail.com"
@@ -330,3 +333,146 @@ def test_existing_role_dependencies_keep_forbidden_messages(protected_client, au
     response = protected_client.get(path, headers=auth_headers(email))
     assert response.status_code == 403
     assert response.json() == {"detail": detail}
+
+
+@pytest.fixture
+def m3_access(order_flow, monkeypatch):
+    f = order_flow
+    records = [dict(record) for record in USER_RECORDS]
+    other_manager = dict(next(record for record in records if record["email"] == MANAGER_EMAIL))
+    other_manager.update(email="other.manager@example.com", restaurant_id="rest-12512ce6e8ed402")
+    records.append(other_manager)
+    f["paths"]["users"].write_text(json.dumps(json.loads(f["paths"]["users"].read_text()) + records))
+    for name, records in [("deliveries", []), ("drivers", [{"id": "driver-123456789abcdef", "name": "Test Driver"}])]:
+        f["paths"][name] = f["paths"]["orders"].parent / (name + ".json")
+        f["paths"][name].write_text(json.dumps(records))
+        monkeypatch.setenv("DELIVERY_DATA_PATH" if name == "deliveries" else "DRIVER_DATA_PATH", str(f["paths"][name]))
+    f["tokens"] = {"owner": f["headers"]}
+    f["emails"] = {"owner": f["email"], "customer": CUSTOMER_EMAIL, "manager": MANAGER_EMAIL,
+                   "other_manager": other_manager["email"], "admin": ADMIN_EMAIL}
+    for role, password in [("customer", "Cedar-Forest"), ("manager", "Maple-Harbour"),
+                           ("other_manager", "Maple-Harbour"), ("admin", "Summit-Admin")]:
+        response = f["client"].post("/auth/login", json={"email": f["emails"][role], "password": password})
+        assert response.status_code == 200, response.text
+        f["tokens"][role] = {"Authorization": "Bearer " + response.json()["access_token"]}
+    response = f["client"].post("/checkout", headers=f["tokens"]["owner"])
+    assert response.status_code == 201, response.text
+    f["order_id"] = response.json()["order_id"]
+    for status in ["accepted", "preparing", "ready_for_pickup"]:
+        response = f["client"].patch(f"/orders/{f['order_id']}/status", headers=f["tokens"]["manager"], json={"order_status": status})
+        assert response.status_code == 200, response.text
+    response = f["client"].post(f"/orders/{f['order_id']}/delivery", headers=f["tokens"]["manager"])
+    assert response.status_code == 201, response.text
+    f["delivery_id"] = response.json()["id"]
+    staff = {"manager", "admin"}
+    owners = staff | {"owner"}
+    f["read_access"] = [
+        ("/orders", {"owner", "customer"}),
+        (f"/orders/{f['order_id']}", owners),
+        (f"/restaurants/{f['cart'].restaurant_id}/orders", staff),
+        ("/admin/orders", {"admin"}),
+        ("/deliveries", staff | {"other_manager"}),
+        (f"/deliveries/{f['delivery_id']}", owners),
+        (f"/orders/{f['order_id']}/delivery", owners),
+        (f"/deliveries/{f['delivery_id']}/customer", staff),
+        ("/drivers", staff | {"other_manager"}),
+        ("/reports/revenue-by-restaurant", {"admin"}),
+        ("/reports/top-menu-items", {"admin"}),
+        ("/reports/order-counts", {"admin"}),
+    ]
+    f["mutations"] = [
+        ("PATCH", f"/orders/{f['order_id']}/status", {"order_status": "preparing"}),
+        ("POST", f"/orders/{f['order_id']}/cancel", None),
+        ("POST", f"/orders/{f['order_id']}/delivery", None),
+        ("PATCH", f"/deliveries/{f['delivery_id']}/assign/driver-123456789abcdef", None),
+        ("PATCH", f"/deliveries/{f['delivery_id']}/pickup", None),
+        ("PATCH", f"/deliveries/{f['delivery_id']}/complete", None),
+    ]
+    f["requests"] = [("GET", path, None) for path, roles in f["read_access"]] + f["mutations"]
+    return f
+
+
+def _m3_stored_files(f):
+    return {name: path.read_bytes() for name, path in f["paths"].items()}
+
+
+@pytest.mark.parametrize("role", ["owner", "customer", "manager", "other_manager", "admin"])
+def test_m3_read_permissions_and_ownership(m3_access, role):
+    f = m3_access
+    before = _m3_stored_files(f)
+    for path, allowed in f["read_access"]:
+        response = f["client"].get(path, headers=f["tokens"][role])
+        assert response.status_code == (200 if role in allowed else 403), (role, path, response.text)
+        if (path == "/orders" and role == "customer") or (path == "/deliveries" and role == "other_manager"):
+            assert response.json() == []
+    assert _m3_stored_files(f) == before
+
+
+@pytest.mark.parametrize("headers", [{}, {"Authorization": "Bearer invalid"}, {"Authorization": "Basic invalid"}])
+def test_m3_rejected_credentials_preserve_storage(m3_access, headers):
+    f = m3_access
+    before = _m3_stored_files(f)
+    for method, path, body in f["requests"]:
+        response = f["client"].request(method, path, headers=headers, json=body)
+        assert response.status_code == 401, (method, path, response.text)
+    assert _m3_stored_files(f) == before
+
+
+def test_m3_expired_token_preserves_storage(m3_access):
+    f = m3_access
+    user = f["users"].get_by_email(f["email"])
+    assert user is not None
+    token = AuthService(f["users"], get_auth_secret_key(), -1).create_access_token(user)
+    before = _m3_stored_files(f)
+    for method, path, body in f["requests"]:
+        response = f["client"].request(method, path, headers={"Authorization": "Bearer " + token}, json=body)
+        assert response.status_code == 401, (method, path, response.text)
+    assert _m3_stored_files(f) == before
+
+
+@pytest.mark.parametrize("role", ["owner", "manager", "admin"])
+def test_m3_deactivated_accounts_preserve_storage(m3_access, role):
+    f = m3_access
+    f["users"].deactivate_user(f["emails"][role])
+    before = _m3_stored_files(f)
+    for method, path, body in f["requests"]:
+        response = f["client"].request(method, path, headers=f["tokens"][role], json=body)
+        assert response.status_code == 401, (role, method, path, response.text)
+    assert _m3_stored_files(f) == before
+
+
+@pytest.mark.parametrize("role", ["owner", "customer", "other_manager"])
+def test_m3_rejected_mutations_preserve_storage(m3_access, role):
+    f = m3_access
+    before = _m3_stored_files(f)
+    for method, path, body in f["mutations"]:
+        response = f["client"].request(method, path, headers=f["tokens"][role], json=body)
+        expected = 409 if role == "owner" and path.endswith("/cancel") else 403
+        assert response.status_code == expected, (role, method, path, response.text)
+        assert _m3_stored_files(f) == before
+
+
+@pytest.mark.parametrize("role", ["manager", "admin"])
+def test_m3_allowed_staff_delivery_workflow(m3_access, role):
+    f = m3_access
+    response = f["client"].post("/cart/items", headers=f["tokens"]["owner"], json={
+        "restaurant_id": f["cart"].restaurant_id, "menu_item_id": f["cart"].items[0].menu_item_id, "quantity": 2,
+    })
+    assert response.status_code == 201, response.text
+    order = f["client"].post("/checkout", headers=f["tokens"]["owner"])
+    assert order.status_code == 201, order.text
+    order_id = order.json()["order_id"]
+    for status in ["accepted", "preparing", "ready_for_pickup"]:
+        response = f["client"].patch(f"/orders/{order_id}/status", headers=f["tokens"][role], json={"order_status": status})
+        assert response.status_code == 200, response.text
+    drivers = f["client"].get("/drivers", headers=f["tokens"][role])
+    assert drivers.status_code == 200, drivers.text
+    response = f["client"].post(f"/orders/{order_id}/delivery", headers=f["tokens"][role])
+    assert response.status_code == 201, response.text
+    delivery_id = response.json()["id"]
+    for action in ["assign/" + drivers.json()[0]["id"], "pickup", "complete"]:
+        response = f["client"].patch(f"/deliveries/{delivery_id}/{action}", headers=f["tokens"][role])
+        assert response.status_code == 200, response.text
+    saved = f["client"].get(f"/orders/{order_id}", headers=f["tokens"]["owner"])
+    assert saved.status_code == 200
+    assert saved.json()["order_status"] == "delivered"

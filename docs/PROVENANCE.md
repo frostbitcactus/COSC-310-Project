@@ -652,6 +652,13 @@
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI
 - **Use:** Helped me work through persistent Compose startup and check initialization, restart and saved-data behavior.
+## M3 - Issue #257
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/tests/auth_router_test.py`, `app/routes/driver_router.py`, `scrum/interface_agreement.md`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** Helped me work through the endpoint permission checks and the admin driver-list access fix.
 
 ## M3 - Issue #251
 
