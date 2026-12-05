@@ -30,8 +30,8 @@ from app.services.delivery_service import (
 from app.services.order_service import InvalidOrderTransition, OrderPersistenceFailed
 
 from app.routes.auth_router import (
-    get_current_restaurant_manager,
-    get_current_user
+    get_current_user,
+    require_roles
 )
 
 from app.core.config import (
@@ -42,6 +42,8 @@ from app.core.config import (
 )
 
 router = APIRouter(tags=["Deliveries"])
+
+get_restaurant_staff = require_roles("restaurant_manager", "admin")
 
 
 def _deliver_service() -> DeliveryService:
@@ -108,14 +110,14 @@ def _ensure_delivery_access(
     "/deliveries/{delivery_id}/customer",
     response_model=DeliveryCustomerInfo,
     summary="Get delivery customer",
-    description="Retrieves the name and address of the customer associated with a delivery. Only the restaurant manager assigned to the delivery's restaurant can access this information."
+    description="Retrieves the name and address of the customer associated with a delivery. Only the restaurant manager assigned to the delivery's restaurant or an admin can access this information."
 )
 def get_delivery_customer(
     delivery_id: str = Path(
         ...,
         description="Unique ID of the delivery whose customer information is being retrieved."
     ),
-    current_manager: UserReading = Depends(get_current_restaurant_manager)
+    current_manager: UserReading = Depends(get_restaurant_staff)
 ) -> DeliveryCustomerInfo:
 
     service = _deliver_service()
@@ -140,10 +142,10 @@ def get_delivery_customer(
     "/deliveries",
     response_model=list[DeliveryReading],
     summary="List all deliveries",
-    description="Returns deliveries belonging to the current manager's restaurant."
+    description="Returns deliveries belonging to the current manager's restaurant, or every delivery for an admin."
 )
 def get_deliveries(
-    current_manager: UserReading = Depends(get_current_restaurant_manager)
+    current_manager: UserReading = Depends(get_restaurant_staff)
 ) -> list[DeliveryReading]:
 
     return _deliver_service().get_all(current_manager)
@@ -249,7 +251,7 @@ def create_delivery(
         ...,
         description="Unique ID of the order."
     ),
-    current_manager: UserReading = Depends(get_current_restaurant_manager)
+    current_manager: UserReading = Depends(get_restaurant_staff)
 ) -> DeliveryReading:
 
     try:
@@ -289,7 +291,7 @@ def assign_driver(
         ...,
         description="Unique ID of the driver."
     ),
-    current_manager: UserReading = Depends(get_current_restaurant_manager)
+    current_manager: UserReading = Depends(get_restaurant_staff)
 ) -> DeliveryReading:
 
     try:
@@ -326,7 +328,7 @@ def pickup_delivery(
         ...,
         description="Unique ID of the delivery."
     ),
-    current_manager: UserReading = Depends(get_current_restaurant_manager)
+    current_manager: UserReading = Depends(get_restaurant_staff)
 ) -> DeliveryReading:
 
     try:
@@ -371,7 +373,7 @@ def complete_delivery(
         ...,
         description="Unique ID of the delivery."
     ),
-    current_manager: UserReading = Depends(get_current_restaurant_manager)
+    current_manager: UserReading = Depends(get_restaurant_staff)
 ) -> DeliveryReading:
 
     try:

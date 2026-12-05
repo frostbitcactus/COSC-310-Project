@@ -449,3 +449,38 @@ def test_pickup_returns_503_when_order_cannot_be_restored(
 
     assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
     assert "recovery record was saved" in response.json()["detail"]
+
+
+@pytest.fixture
+def admin_headers(auth_headers):
+    return auth_headers("pakd.admin@example.com")
+
+
+def test_admin_can_create_and_list_deliveries(client, delivery_setup, admin_headers):
+    created = client.post("/orders/order-123456789abcdef/delivery", headers=admin_headers)
+
+    assert created.status_code == status.HTTP_201_CREATED
+
+    response = client.get("/deliveries", headers=admin_headers)
+
+    assert response.status_code == status.HTTP_200_OK
+    assert [delivery["id"] for delivery in response.json()] == [created.json()["id"]]
+
+
+def test_admin_can_assign_pick_up_and_complete_a_delivery(client, created_delivery, delivery_setup, admin_headers):
+    delivery_id = created_delivery["id"]
+    _assign(client, delivery_id, admin_headers)
+
+    pickup = client.patch(f"/deliveries/{delivery_id}/pickup", headers=admin_headers)
+    complete = client.patch(f"/deliveries/{delivery_id}/complete", headers=admin_headers)
+
+    assert pickup.status_code == status.HTTP_200_OK
+    assert complete.status_code == status.HTTP_200_OK
+    assert complete.json()["status"] == "delivered"
+    assert delivery_setup.order_service.get_by_id("order-123456789abcdef").order_status == "delivered"
+
+
+def test_customer_cannot_list_deliveries(client, created_delivery, auth_headers):
+    response = client.get("/deliveries", headers=auth_headers("liam.vance.kelowna@gmail.com"))
+
+    assert response.status_code == status.HTTP_403_FORBIDDEN
