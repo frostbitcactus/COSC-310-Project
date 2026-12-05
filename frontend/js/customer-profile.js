@@ -1,13 +1,26 @@
-    import {apiRequest, logout} from "./api.js"
+    import {apiRequest, logout, getSignedInUser} from "./api.js"
     let currentCustomer = null;
+
+    const HttpStatus = Object.freeze({
+    HTTP_STATUS_OK: 200,
+    HTTP_STATUS_NO_CONTENT: 204,
+    HTTP_STATUS_UNAUTHORIZED: 401,
+    HTTP_STATUS_FORBIDDEN: 403,
+    HTTP_STATUS_NOT_FOUND: 404,
+    HTTP_STATUS_UNPROCESSABLE_ENTITY: 422,
+    })
 
     function navigationTab()
     {
-        restaurantsButton.addEventListener("click", () => {console.log("Restaurants clicked")})
-        ordersButton.addEventListener("click", () => {console.log("Orders clicked")})
-        accountButton.addEventListener("click", () => {console.log("Account clicked")})
-        cartButton.addEventListener("click", () => {console.log("Cart clicked")})
-        signoutButton.addEventListener("click", () => {signOutCustomer()})
+        const restaurantsButton = document.getElementById("restaurants-button")
+        const ordersButton = document.getElementById("orders-button")
+        const accountButton = document.getElementById("account-button")
+        const cartButton = document.getElementById("cart-button")
+
+        restaurantsButton.addEventListener("click", () => {window.location.href = "./index.html"})
+        ordersButton.addEventListener("click", () => {window.location.href = "./order-history.html"})
+        accountButton.addEventListener("click", () => {window.location.href = "./customer-profile.html"})
+        cartButton.addEventListener("click", () => {window.location.href = "./cart.html"})
     }
 
 
@@ -29,10 +42,6 @@
         document.getElementById("address").value = customer.address
     }
 
-    function signOutCustomer()
-    {
-        setTimeout(() => {logout()}, 2000)
-    }
 
     async function getCustomerInformation()
     {
@@ -40,24 +49,27 @@
         try
         {
             const response = await apiRequest("/customers/me")
-
-            if(response.ok)
+            switch (response.status)
             {
-                const customer = await response.json()
-                currentCustomer = customer
-                displayCustomerInformation(customer)
+                case HttpStatus.HTTP_STATUS_OK:
+                {
+                    const customer = await response.json()
+                    currentCustomer = customer
+                    displayCustomerInformation(customer)
 
-                messageResponse.textContent = ""
-            }
+                    messageResponse.textContent = ""
+                    break
+                }
+     
+                
+                case HttpStatus.HTTP_STATUS_UNAUTHORIZED:
+                    messageResponse.textContent = "You must log in to view your profile."
+                    break
+                
+                default:
+                    messageResponse.textContent = "Failed to Retrieve Customer Information."
+                    break
 
-            else if (response.status == 401)
-            {
-                messageResponse.textContent = "You must log in to view your profile."
-            }
-
-            else
-            {
-                messageResponse.textContent = "Failed to Retrieve Customer Information."
             }
         }
 
@@ -99,31 +111,32 @@
                 body: customer
             })
 
-            if(response.ok)
+            switch(response.status)
             {
-                const updatedCustomer = await response.json()
-                displayCustomerInformation(updatedCustomer)
-                messageResponse.textContent = "Profile Updated Successfully."
-            }
+                case HttpStatus.HTTP_STATUS_OK:
+                {
+                    const updatedCustomer = await response.json()
+                    currentCustomer = updatedCustomer
+                    displayCustomerInformation(updatedCustomer)
+                    messageResponse.textContent = "Profile Updated Successfully."
+                    break
+                }
+                
+                case HttpStatus.HTTP_STATUS_UNAUTHORIZED:
+                    messageResponse.textContent = "You must log in to update your profile."
+                    break
 
-            else if(response.status === 401)
-            {
-                messageResponse.textContent = "You must log in to update your profile."
-            }
+                case HttpStatus.HTTP_STATUS_FORBIDDEN:
+                    messageResponse.textContent = "You are not authorized to update this profile."
+                    break
 
-            else if(response.status === 403)
-            {
-                messageResponse.textContent = "You are not authorized to update this profile."
-            }
+                case HttpStatus.HTTP_STATUS_UNPROCESSABLE_ENTITY:
+                    messageResponse.textContent = "Invalid Information. Please Check Your Fields."
+                    break
 
-            else if(response.status === 422)
-            {
-                messageResponse.textContent = "Invalid Information. Please Check Your Fields."
-            }
-
-            else
-            {
-                messageResponse.textContent = "Failed to Update Profile. Please Try Again."
+                default:
+                    messageResponse.textContent = "Failed to Update Profile. Please Try Again."
+                    break
             }
         }
         catch(errorType)
@@ -159,32 +172,31 @@
         {
             const response = await apiRequest("/customers/me/deactivate", {method: "POST"})
 
-            if(response.ok)
-            {
+        switch (response.status) 
+        {
+            case HttpStatus.HTTP_STATUS_OK:
+            case HttpStatus.HTTP_STATUS_NO_CONTENT:
                 deactivationSuccessful = true
                 messageResponse.textContent = "Your account has been deactivated successfully. You are now signed out."
                 signOutCustomer()
-            }
+                break;
 
-            else if(response.status === 401)
-            {
+            case HttpStatus.HTTP_STATUS_UNAUTHORIZED:
                 messageResponse.textContent = "You must be logged in to deactivate your account."
-            }
+                break
 
-            else if(response.status === 403)
-            {
+            case HttpStatus.HTTP_STATUS_FORBIDDEN:
                 messageResponse.textContent = "You are not authorized to deactivate this account."
-            }
+                break
 
-            else if(response.status === 404)
-            {
+            case HttpStatus.HTTP_STATUS_NOT_FOUND:
                 messageResponse.textContent = "Customer account not found."
-            }
+                break
 
-            else
-            {
+            default:
                 messageResponse.textContent = "Failed to deactivate your account. Please try again."
-            }
+                break
+        }
         }
 
         catch(errorType)

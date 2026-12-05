@@ -22,6 +22,8 @@ Example entry:
 ## [M3] - 2026-12-04
 
 ### Added
+- api: Add admin-only reports for revenue by restaurant (delivered orders only), most-ordered menu items (cancelled orders excluded) and order counts by status. (#290, #291, @frostbitcactus)
+- frontend: Add an admin reports page with revenue, most-ordered item and order status tables. (#292, @frostbitcactus)
 - schema: Save the restaurant name, delivery address, subtotal, tax and delivery fee with each order at checkout. (#284, #285, @frostbitcactus)
 - tests: Cover saved orders surviving later price, availability and restaurant changes, plus the unavailable-item and price-change checkout scenarios end to end. (#289, #293, @frostbitcactus)
 
