@@ -517,42 +517,43 @@
 - **Use:** AI added checkout navigation and its tests.
 
 
-## M3 - P2 local order lifecycle (2026-12-03)
+## M3 - P2 backend order lifecycle (2026-12-03)
 
 - **Student:** David Ibie (@davidibie)
-- **Issue/PR:** Pending; no issue or PR was created for these local changes.
-- **Label:** AI-GENERATED
+- **Issue/PR:** Tasks #275-#279; PR #280.
+- **Label:** AI-ASSISTED
 - **Tool:** OpenAI Codex
-- **Use:** Codex wrote the new lifecycle code, edited the related files, wrote tests and drafted documentation/review notes. David still needs to review and understand the changes before submission.
-- **Files:**
-  - `app/repositories/order_repository.py`
-  - `app/routes/order_router.py`
-  - `app/schemas/order.py`
-  - `app/services/order_service.py`
-  - `app/services/order_status.py`
-  - `app/tests/openapi_documentation_test.py`
-  - `app/tests/order_lifecycle_test.py`
-  - `frontend/js/order-actions.js`
-  - `frontend/js/order-confirmation.js`
-  - `frontend/js/order-history.js`
-  - `frontend/js/order-queue.js`
-  - `frontend/order-confirmation.html`
-  - `frontend/order-history.html`
-  - `frontend/order-queue.html`
-  - `frontend/restaurant_manager_interface.html`
-  - `frontend/tests/order-lifecycle.test.mjs`
-- **Documentation:** README.md, docs/CHANGELOG.md, scrum/interface_agreement.md and docs/milestone3/P2-*.
-- **Validation:** Full Python and frontend results are recorded in docs/milestone3/P2-validation.md after the final local run. No final release validation is claimed.
+- **Use:** Codex drafted the lifecycle implementation and edits to the existing backend files from David's requirements.
+- **Files:** `app/repositories/order_repository.py`, `app/routes/order_router.py`, `app/schemas/order.py`, `app/services/order_service.py`, `app/services/order_status.py`.
 
-
-## M3 - P2 completion preparation (2026-12-03)
+## M3 - P2 tests (2026-12-03)
 
 - **Student:** David Ibie (@davidibie)
+- **Issue/PR:** Tasks #275-#279; PR #280.
 - **Label:** AI-GENERATED
 - **Tool:** OpenAI Codex
-- **Files:** app/tests/order_lifecycle_test.py (terminal-order API scenario); docs/milestone3/P2-*.md and P2-handoff-message.txt; scrum/scrum-records.md; the related README/interface/validation/provenance updates.
-- **Use:** Codex checked the current repository, official Canvas requirements and Discord records, wrote the added API test, and prepared the handoff, task/PR drafts, contribution/presentation notes and retrospective records. Local results and unfinished release checks are separated in the documents.
-- **Publication:** Review posts are linked in P2-review-notes.md. No P2 feature PR or release was created by this preparation step.
+- **Use:** AI wrote the lifecycle and terminal-order tests.
+- **Files:** `app/tests/openapi_documentation_test.py`, `app/tests/order_lifecycle_test.py`, `frontend/tests/order-lifecycle.test.mjs`.
+- **Validation:** Results are recorded in docs/milestone3/P2-validation.md. Final release checks remain separate.
+
+## M3 - P2 frontend (2026-12-03)
+
+- **Student:** David Ibie (@davidibie)
+- **Issue/PR:** Tasks #275-#279; PR #280.
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the order queue, status and cancellation UI changes.
+- **Files:** `frontend/js/order-actions.js`, `frontend/js/order-confirmation.js`, `frontend/js/order-history.js`, `frontend/js/order-queue.js`, `frontend/order-confirmation.html`, `frontend/order-history.html`, `frontend/order-queue.html`, `frontend/restaurant_manager_interface.html`.
+
+## M3 - P2 documentation and completion preparation (2026-12-03)
+
+- **Student:** David Ibie (@davidibie)
+- **Issue/PR:** Tasks #275-#279; PR #280.
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Files:** README.md, docs/CHANGELOG.md, scrum/interface_agreement.md, docs/milestone3/P2-* and scrum/scrum-records.md.
+- **Use:** Codex checked the repository, Canvas requirements and Discord records, then drafted the documentation, handoff and review notes.
+- **Publication:** PR #280 is merged. Review posts are linked in P2-review-notes.md. No final release validation is claimed.
 
 ## M3 - Issue #256
 
@@ -595,3 +596,12 @@
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI
 - **Use:** Helped me refine the PR template wording and check task links and review requirements.
+
+## M3 - P2 shared workflow navigation (2026-12-04)
+
+- **Student:** David Ibie (@davidibie)
+- **Issue/PR:** Follow-up to #278 and #280.
+- **Label:** AI-GENERATED
+- **Tool:** OpenAI Codex
+- **Use:** AI wrote the shared navigation, page wiring and role/link tests from David's request.
+- **Files:** frontend/js/navigation.js, frontend/tests/navigation.test.mjs, frontend/styles.css and the connected customer/manager HTML pages.

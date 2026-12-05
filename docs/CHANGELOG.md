@@ -19,6 +19,14 @@ Example entry:
 - repository: Add RestaurantRepository with JSON read support. (#3, @davidibie)
 ```
 
+## [M3] - 2026-12-04
+
+### Added
+- frontend: Share role-aware navigation across customer and manager workflow pages. (#278, @davidibie)
+
+### Changed
+- docs: Update David's M3 provenance and link the merged lifecycle PR. (#280, @davidibie)
+
 ## [M3 - local unreleased] - 2026-12-03
 
 ### Added

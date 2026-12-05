@@ -8,7 +8,7 @@
         {
             font-family:Arial, Helvetica, sans-serif;
             font-size: 20px;
-            font-weight: bold; 
+            font-weight: bold;
         }
         input, button
         {
@@ -22,13 +22,10 @@
     </style>
     </head>
 <body>
+    <div id="app-navigation"><a href="./index.html">PAKD Lunch</a> · <a href="./login.html">Sign in</a></div>
     <header class="hero-header">
         <div class="hero-overlay">
-            <div class="top-nav">
-                <a href="./index.html" class="logo">
-                    🍽 PAKD Lunch
-                </a>
-            </div>
+
             <div class="hero-text">
                 <h1>Restaurant Form</h1>
                 <p>
@@ -71,12 +68,13 @@
                 <input type="text" id="menu-categories" name="menu-categories", placeholder="Breakfast, Lunch, Dinner", required><br>
             <button type="reset">Reset</button><br>
             <button id="create-restaurant-button", type="submit">Create Restaurant</button>
-        </fieldset>       
+        </fieldset>
     </form>
     <br>
     <br>
     <hr>
     <p id="message-response", style="font-size: 20px; text-align: center;"></p>
+    <script type="module" src="./js/navigation.js"></script>
 </body>
 <script type="module">
     import {apiRequest} from "./js/api.js";
@@ -93,7 +91,7 @@
             delivery_fee : parseFloat(document.getElementById("delivery-fee").value),
             order_min_allowed_to_deliver : parseInt(document.getElementById("order-min-allowed-to-deliver").value),
             address : document.getElementById("address").value,
-            menu_categories :  document.getElementById("menu-categories").value.split(",").map(category => category.trim()) 
+            menu_categories :  document.getElementById("menu-categories").value.split(",").map(category => category.trim())
         }
         return restaurant
     }
@@ -113,13 +111,13 @@
     async function sendData()
     {
         const restaurant = createRestaurantDictionary()
-        const createRestaurantButton = document.getElementById("create-restaurant-button") 
+        const createRestaurantButton = document.getElementById("create-restaurant-button")
         const messageResponse = document.getElementById("message-response")
 
         createRestaurantButton.disabled = true
         messageResponse.textContent = "Creating Restaurant..."
 
-        try 
+        try
         {
             const response = await apiRequest("/restaurants", {
                 method: "POST",
@@ -131,10 +129,10 @@
                 messageResponse.textContent = "Restaurant Created Successfully"
                 setTimeout(() => {window.location.href ="./index.html"}, 2000)
             }
-            else if (response.status === 401) 
-                messageResponse.textContent = "Authentication Required. Please Sign In."     
+            else if (response.status === 401)
+                messageResponse.textContent = "Authentication Required. Please Sign In."
 
-            else if (response.status === 403) 
+            else if (response.status === 403)
                 messageResponse.textContent ="You are not authorized to create another restaurant."
 
             else if (response.status === 422 || response.status === 400)
