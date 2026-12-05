@@ -645,6 +645,14 @@
 - **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
 - **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
 
+## M3 - Issue #257
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/tests/auth_router_test.py`, `app/routes/driver_router.py`, `scrum/interface_agreement.md`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** Helped me work through the endpoint permission checks and the admin driver-list access fix.
+
 ## M3 - Issue #251
 
 - **Student:** Kamso Dozie (@xokado)

@@ -248,3 +248,23 @@ without roles or with an unknown role raises `ValueError` during route configura
 Tests can still override `get_current_user`. Resource ownership remains a service check;
 this helper does not let a manager access another restaurant or change any endpoint's
 approved policy. Driver-login and new endpoint-permission decisions still need team agreement.
+
+## M3 endpoint permission verification - issue #257
+
+The matrix uses real bearer requests against the merged order, delivery and report routers with isolated JSON files. It covers two customers, managers of two restaurants and an admin; no authentication dependency is overridden.
+
+| Endpoint group | Allowed access |
+| --- | --- |
+| GET /orders | Each customer sees only their own history. |
+| GET /orders/{id}, GET /deliveries/{id}, GET /orders/{id}/delivery | Owning customer, owning restaurant manager or admin. |
+| GET /restaurants/{id}/orders | Owning manager or admin. |
+| GET /admin/orders and the three /reports routes | Admin only. |
+| GET /deliveries | Each manager sees their own restaurant's deliveries; admins see all. |
+| GET /deliveries/{id}/customer | Owning manager or admin. |
+| GET /drivers | Restaurant managers and admins, matching the delivery-management permission in #265. |
+| PATCH /orders/{id}/status and delivery create/assign/pickup/complete | Owning manager or admin, subject to the existing lifecycle rules. |
+| POST /orders/{id}/cancel | Owning customer while placed; owning manager/admin while placed or accepted. |
+
+Anonymous, invalid, expired and deactivated credentials return 401. Wrong roles/ownership return 403, while an owning customer's cancellation outside the allowed window returns 409. Read tests and rejected mutation tests compare all fixture files byte-for-byte. Existing lifecycle tests retain cancellation-window coverage; the new matrix adds successful manager/admin workflows through driver selection, delivery completion and customer order retrieval.
+
+The matrix exposed admin GET /drivers returning 403 even though admins can assign deliveries. The route now reuses require_roles("restaurant_manager", "admin"); customer access and all resource-ownership rules are unchanged. Coverage includes 12 read routes and six mutation routes, including all three reports. Final Docker/release assessment remains #259.
