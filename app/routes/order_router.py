@@ -32,8 +32,12 @@ class CheckoutPreview(BaseModel):
     cart_id: str
     customer_id: str
     restaurant_id: str
+    restaurant_name: str
+    delivery_address: str
     items: list[OrderItem]
     subtotal: float
+    tax: float
+    delivery_fee: float
     total_price: float
 
 

@@ -233,3 +233,81 @@ Owner: P4. Related issues: #120, #175-#179, #181-#183.
 
 The concrete implementation and test evidence are in docs/checkout-design.md. Final release checks must
 run against the submitted main commit; earlier branch-local passes do not prove the final submission.
+
+## M3 Delivery Management Contract
+**Drivers are managed as delivery resources and are not authenticated application users**
+
+### Issue #265
+- https://github.com/frostbitcactus/COSC-310-Project/issues/265
+
+### Delivery Schema
+- id : str
+- order_id : str
+- driver_id : str
+- status : str
+
+### Driver Schema
+- id : str
+- name : str
+
+### Delivery Status
+- status : "pending" | "assigned" | "picked_up" | "delivered"
+
+### Endpoints
+- Create Delivery
+    - Context : Creates a delivery for a ready-for-pick-up order.
+    - POST /orders/{order_id}/delivery
+        - Response 201 Created
+            - id : str
+            - order_id : str
+            - driver_id : null
+            - status : "pending"
+
+        - Response 404 Not Found (Order not found)
+        - Response 409 Conflict (Order is not ready_for_pickup)
+        - Response 409 Conflict (Active delivery already exists)
+
+- Get Delivery By Order
+    - Context : Returns the delivery associated with an order.
+    - GET /orders/{order_id}/delivery
+        - Response 200 OK
+            - id : str
+            - order_id : str
+            - driver_id : str | null
+            - status : str
+
+        - Response 404 Not Found (Order not found)
+        - Response 404 Not Found (Delivery not found)
+
+- Get Delivery
+    - Context : Returns a delivery by delivery id.
+    - GET /deliveries/{delivery_id}
+        - Response 200 OK
+            - id : str
+            - order_id : str
+            - driver_id : str | null
+            - status : str
+
+        - Response 404 Not Found (Delivery not found)
+
+- Assign a Driver
+    - Context : Assigns a driver to a delivery.
+    - PATCH /deliveries/{delivery_id}/driver
+        - Request
+            driver_id : str
+
+        - Response 200 OK
+        - Response 404 Not Found (Delivery not found)
+        - Response 404 Not Found (Driver not found)
+        - Response 409 Conflict (Driver already assigned to another active delivery)
+
+- Update Delivery Status
+    - Context : Update Delivery Status
+    - PATCH /deliveries/{delivery_id}/status
+        - Request 
+            status : "picked_up" | "delivered"
+
+        - Response 200 OK
+        - Response 404 Not Found (Delivery not found)
+        - Response 409 Driver required before pickup
+        - Response 409 Conflict (Invalid status transition)
