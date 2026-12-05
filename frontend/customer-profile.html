@@ -14,7 +14,7 @@
                 <button id="orders-button">Orders</button>
                 <button id="account-button">Account</button>
                 <button id="cart-button">Cart</button>
-                <button id="signout-button">Signout</button>
+                <span class="account-nav" id="account-nav"><a href="./login.html">Sign in</a></span>
             </nav>
         </div>
     </header>
@@ -30,7 +30,7 @@
                 <input type="tel" id="phone-number" name="phone-number" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder="250-555-1234" required><br>
                 <label for="address">Delivery Address</label><br>
                 <input type="text" id="address" name="address" required minlength="1"><br>
-                <button type="reset">Reset</button><br>
+                <button type="reset" id="reset-profile-button">Reset</button><br>
                 <button id="update-profile-button" type="submit">Save Changes</button>
                 <br>
                 <hr>
@@ -45,5 +45,7 @@
     </div>
 </body>
 <script type="module" src="./js/customer-profile.js">
+</script>
+<script type="module" src="./js/login.js">
 </script>
 </html>
