@@ -25,6 +25,9 @@ Example entry:
 - api: Add admin-only reports for revenue by restaurant (delivered orders only), most-ordered menu items (cancelled orders excluded) and order counts by status. (#290, #291, @frostbitcactus)
 - frontend: Add an admin reports page with revenue, most-ordered item and order status tables. (#292, @frostbitcactus)
 
+### Changed
+- docs: Update David's M3 provenance and link the merged lifecycle PR. (#280, @davidibie)
+
 ## [M3 - local unreleased] - 2026-12-03
 
 ### Added
