@@ -64,6 +64,7 @@ class UserRepository:
         if "email" in changes:
             raise ValueError("User emails cannot be changed")
 
+
         email = email.strip().lower()
         with self._write_lock:
             users = self._read_users()

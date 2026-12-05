@@ -103,6 +103,7 @@ USER_PASSWORDS: dict[str, str] = {
     "chloe.macleod.yyc@gmail.com": "Prairie-Chinook",
     "noah.lindqvist.yeg@gmail.com": "Maple-Harbour",
     "pakd.admin@example.com": "Summit-Admin",
+    "alex.customer@example.com": "Test-Password",
 }
 
 
@@ -126,6 +127,7 @@ USER_RECORDS: list[dict] = [
     _user_record("noah.lindqvist.yeg@gmail.com", "Noah Lindqvist",
                  "restaurant_manager", restaurant_id="rest-69dccb8159c94eb"),
     _user_record("pakd.admin@example.com", "PAKD Admin", "admin"),
+    _user_record("alex.customer@example.com", "Alex Customer", "customer")
 ]
 
 
