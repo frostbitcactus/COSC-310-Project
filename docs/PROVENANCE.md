@@ -708,3 +708,10 @@
 - **Files:** `scrum\scrum-records.md`
 - **Use:** I used ChatGPT to assist with scrum records based on discord calls
 - **Pull Request #305:** https://github.com/frostbitcactus/COSC-310-Project/pull/305
+## M3 - Issue #258
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/tests/order_workflow_test.py`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** Helped me work through the address-history scenario and check the API test coverage.
