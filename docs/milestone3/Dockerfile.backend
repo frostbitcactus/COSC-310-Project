@@ -7,7 +7,8 @@ RUN python -m pip install --no-cache-dir -r requirements.txt && useradd --create
 COPY --chown=appuser:appuser app ./app
 COPY --chown=appuser:appuser frontend ./frontend
 COPY --chown=appuser:appuser data ./data
-COPY --chown=appuser:appuser data ./seed-data
+COPY --chown=appuser:appuser docs/milestone3/demo-data ./data
+COPY --chown=appuser:appuser docs/milestone3/demo-data ./seed-data
 USER appuser
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]

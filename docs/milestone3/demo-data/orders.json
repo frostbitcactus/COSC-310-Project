@@ -1,0 +1,140 @@
+[
+    {
+        "order_id": "order-000000000000001",
+        "customer_id": "liam.vance.kelowna@gmail.com",
+        "restaurant_id": "rest-69dccb8159c94eb",
+        "creation_time": "2026-12-04T18:01:00Z",
+        "total_price": 32.0,
+        "order_status": "delivered",
+        "status_updated_at": "2026-12-04T18:30:00Z",
+        "items": [
+            {
+                "name": "Margherita Pizza",
+                "item_id": "menu-8bad2fa32f89415",
+                "quantity": 2,
+                "unit_price": 12.95
+            }
+        ],
+        "restaurant_name": "Mama Rosa's Pizza",
+        "delivery_address": "1420 Lakeshore Rd, Kelowna, BC V1W 3G4",
+        "subtotal": 25.9,
+        "tax": 3.11,
+        "delivery_fee": 2.99,
+        "cart_id": "cart-000000000000001"
+    },
+    {
+        "order_id": "order-000000000000002",
+        "customer_id": "chloe.macleod.yyc@gmail.com",
+        "restaurant_id": "rest-12512ce6e8ed402",
+        "creation_time": "2026-12-04T18:02:00Z",
+        "total_price": 47.34,
+        "order_status": "delivered",
+        "status_updated_at": "2026-12-04T18:30:00Z",
+        "items": [
+            {
+                "name": "Tagliatelle Bolognese",
+                "item_id": "menu-ac06ed8937a24f5",
+                "quantity": 2,
+                "unit_price": 19.8
+            }
+        ],
+        "restaurant_name": "Rosa's Pasta",
+        "delivery_address": "815 17th Ave SW, Calgary, AB T2T 0A1",
+        "subtotal": 39.6,
+        "tax": 4.75,
+        "delivery_fee": 2.99,
+        "cart_id": "cart-000000000000002"
+    },
+    {
+        "order_id": "order-000000000000003",
+        "customer_id": "liam.vance.kelowna@gmail.com",
+        "restaurant_id": "rest-69dccb8159c94eb",
+        "creation_time": "2026-12-04T18:03:00Z",
+        "total_price": 32.0,
+        "order_status": "cancelled",
+        "status_updated_at": "2026-12-04T18:30:00Z",
+        "items": [
+            {
+                "name": "Margherita Pizza",
+                "item_id": "menu-8bad2fa32f89415",
+                "quantity": 2,
+                "unit_price": 12.95
+            }
+        ],
+        "restaurant_name": "Mama Rosa's Pizza",
+        "delivery_address": "1420 Lakeshore Rd, Kelowna, BC V1W 3G4",
+        "subtotal": 25.9,
+        "tax": 3.11,
+        "delivery_fee": 2.99,
+        "cart_id": "cart-000000000000003"
+    },
+    {
+        "order_id": "order-000000000000004",
+        "customer_id": "chloe.macleod.yyc@gmail.com",
+        "restaurant_id": "rest-12512ce6e8ed402",
+        "creation_time": "2026-12-04T18:04:00Z",
+        "total_price": 47.34,
+        "order_status": "ready_for_pickup",
+        "status_updated_at": "2026-12-04T18:30:00Z",
+        "items": [
+            {
+                "name": "Tagliatelle Bolognese",
+                "item_id": "menu-ac06ed8937a24f5",
+                "quantity": 2,
+                "unit_price": 19.8
+            }
+        ],
+        "restaurant_name": "Rosa's Pasta",
+        "delivery_address": "815 17th Ave SW, Calgary, AB T2T 0A1",
+        "subtotal": 39.6,
+        "tax": 4.75,
+        "delivery_fee": 2.99,
+        "cart_id": "cart-000000000000004"
+    },
+    {
+        "order_id": "order-000000000000005",
+        "customer_id": "liam.vance.kelowna@gmail.com",
+        "restaurant_id": "rest-69dccb8159c94eb",
+        "creation_time": "2026-12-04T18:05:00Z",
+        "total_price": 32.0,
+        "order_status": "placed",
+        "status_updated_at": "2026-12-04T18:30:00Z",
+        "items": [
+            {
+                "name": "Margherita Pizza",
+                "item_id": "menu-8bad2fa32f89415",
+                "quantity": 2,
+                "unit_price": 12.95
+            }
+        ],
+        "restaurant_name": "Mama Rosa's Pizza",
+        "delivery_address": "1420 Lakeshore Rd, Kelowna, BC V1W 3G4",
+        "subtotal": 25.9,
+        "tax": 3.11,
+        "delivery_fee": 2.99,
+        "cart_id": "cart-000000000000005"
+    },
+    {
+        "order_id": "order-000000000000006",
+        "customer_id": "chloe.macleod.yyc@gmail.com",
+        "restaurant_id": "rest-12512ce6e8ed402",
+        "creation_time": "2026-12-04T18:06:00Z",
+        "total_price": 47.34,
+        "order_status": "preparing",
+        "status_updated_at": "2026-12-04T18:30:00Z",
+        "items": [
+            {
+                "name": "Tagliatelle Bolognese",
+                "item_id": "menu-ac06ed8937a24f5",
+                "quantity": 2,
+                "unit_price": 19.8
+            }
+        ],
+        "restaurant_name": "Rosa's Pasta",
+        "delivery_address": "815 17th Ave SW, Calgary, AB T2T 0A1",
+        "subtotal": 39.6,
+        "tax": 4.75,
+        "delivery_fee": 2.99,
+        "cart_id": "cart-000000000000006"
+    }
+]

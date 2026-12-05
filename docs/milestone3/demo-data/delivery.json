@@ -1,0 +1,20 @@
+[
+    {
+        "id": "delivery-000000000000001",
+        "order_id": "order-000000000000001",
+        "driver_id": "driver-3b7a2c1d8e9f456",
+        "status": "delivered"
+    },
+    {
+        "id": "delivery-000000000000002",
+        "order_id": "order-000000000000002",
+        "driver_id": "driver-7d4f9a2b5c1e683",
+        "status": "delivered"
+    },
+    {
+        "id": "delivery-000000000000004",
+        "order_id": "order-000000000000004",
+        "driver_id": null,
+        "status": "pending"
+    }
+]

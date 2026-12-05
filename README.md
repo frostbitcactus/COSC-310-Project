@@ -347,3 +347,27 @@ The named data volume holds all seven JSON stores and delivery-recovery records.
 Compose uses the stable local demonstration signing key shown above unless AUTH_SECRET_KEY is set. Keep that value unchanged between starts so existing tokens remain valid until expiry; changing it invalidates old tokens. Both JSON stores and tokens are tested through real requests.
 
 Stop with `docker compose -f docs/milestone3/compose.yaml down`; omit volume-removal options to keep saved data. Final representative demo data, release assessment and archive publication remain tasks #255, #259 and #260.
+
+## Milestone 3 demonstration data
+
+The backend image packages the seven JSON files in `docs/milestone3/demo-data/`. They use the existing restaurant/menu/driver IDs, include purchase snapshots and closed source carts, and leave the repository's `data/` files untouched. Fresh image storage uses these records; existing Compose volumes and their accounts are not overwritten.
+
+| Role | Email | Password | Restaurant |
+| --- | --- | --- | --- |
+| Customer | liam.vance.kelowna@gmail.com | Cedar-Forest | Own orders |
+| Customer | chloe.macleod.yyc@gmail.com | Prairie-Chinook | Own orders |
+| Manager | noah.lindqvist.yeg@gmail.com | Maple-Harbour | Mama Rosa's Pizza |
+| Manager | maya.deschamps.bc@gmail.com | Coastal-Rain | Rosa's Pasta |
+| Admin | pakd.admin@example.com | Summit-Admin | Both restaurants and reports |
+
+Use a fresh project name for the documented demo dataset, after building or loading the images:
+
+```bash
+docker compose -p pakd-lunch-m3-demo -f docs/milestone3/compose.yaml up --no-build -d --wait
+```
+
+Open http://localhost:8080/app/ or http://localhost:8080/docs. Reusing this project preserves later demo changes; a different project name creates independent storage. Do not remove an existing volume merely to update its seed data.
+
+The initial data contains six orders: delivered orders `order-000000000000001` and `order-000000000000002`, cancelled `order-000000000000003`, ready-for-pickup `order-000000000000004`, placed `order-000000000000005` and preparing `order-000000000000006`. Maya can assign a driver to pending `delivery-000000000000004`; Liam can cancel his placed order. There are three drivers with no active assignments.
+
+Initial delivered revenue is 47.34 for Rosa's Pasta and 32.00 for Mama Rosa's Pizza; cancelled revenue is excluded. Top-item quantities are six Tagliatelle Bolognese and four Margherita Pizza. New checkout orders use current prices and the customer's current address, while each seeded order keeps its saved name, address and price breakdown. Final assessed image/commit evidence and the five-scenario walkthrough belong to #259/#260.
