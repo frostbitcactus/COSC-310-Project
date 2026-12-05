@@ -1,4 +1,9 @@
 import uuid
+import json
+import os
+
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Protocol
 
 from app.schemas.delivery import (
@@ -24,6 +29,14 @@ class OrderServiceProtocol(Protocol):
     def transition(self, order_id: str, new_status: str, actor) -> Order:
         ...
 
+    def restore_after_failure(
+        self,
+        previous: Order,
+        expected: Order,
+        actor
+    ) -> Order:
+        ...
+
 
 class OrderServiceWrapper(OrderServiceProtocol):
 
@@ -35,6 +48,18 @@ class OrderServiceWrapper(OrderServiceProtocol):
 
     def transition(self, order_id: str, new_status: str, actor) -> Order:
         return self.service.transition(order_id, new_status, actor)
+
+    def restore_after_failure(
+        self,
+        previous: Order,
+        expected: Order,
+        actor
+    ) -> Order:
+        return self.service.restore_after_failure(
+            previous,
+            expected,
+            actor
+        )
 
 
 class DeliveryNotFound(Exception):
@@ -77,6 +102,14 @@ class RestaurantPermissionDenied(Exception):
     pass
 
 
+class DeliveryPersistenceFailed(Exception):
+    pass
+
+
+class DeliveryRecoveryFailed(Exception):
+    pass
+
+
 class DeliveryService:
 
     ACTIVE_DELIVERY_STATUSES = {
@@ -90,12 +123,14 @@ class DeliveryService:
         delivery_repository: DeliveryRepository,
         driver_repository: DriverRepository,
         order_service: OrderServiceProtocol,
-        user_repository: UserRepository
+        user_repository: UserRepository,
+        recovery_path: Path = Path("data/delivery_recovery.jsonl")
     ):
         self.delivery_repository = delivery_repository
         self.driver_repository = driver_repository
         self.order_service = order_service
         self.user_repository = user_repository
+        self.recovery_path = Path(recovery_path)
 
     def _validate_order(self, order: Order | None) -> Order:
         if order is None:
@@ -156,12 +191,84 @@ class DeliveryService:
         data: DeliveryUpdating
     ) -> DeliveryReading:
 
-        updated_delivery = self.delivery_repository.update_delivery(
-            delivery_id,
-            data
-        )
+        try:
+            updated_delivery = self.delivery_repository.update_delivery(
+                delivery_id,
+                data
+            )
+        except (OSError, ValueError, TypeError) as error:
+            raise DeliveryPersistenceFailed(
+                "Delivery could not be saved."
+            ) from error
 
         return self._validate_delivery(updated_delivery)
+
+    def _save_recovery_record(
+        self,
+        delivery_id: str,
+        previous_order: Order,
+        updated_order: Order,
+        actor,
+        error: Exception
+    ) -> None:
+
+        record = {
+            "delivery_id": delivery_id,
+            "order_id": previous_order.order_id,
+            "previous_order_status": str(previous_order.order_status),
+            "updated_order_status": str(updated_order.order_status),
+            "restaurant_id": previous_order.restaurant_id,
+            "actor_role": getattr(actor, "role", None),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "error": str(error)
+        }
+
+        self.recovery_path.parent.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+        with self.recovery_path.open("a", encoding="utf-8") as file:
+            file.write(json.dumps(record) + "\n")
+            file.flush()
+            os.fsync(file.fileno())
+
+    def _restore_order_after_delivery_failure(
+        self,
+        delivery_id: str,
+        previous_order: Order,
+        updated_order: Order,
+        actor
+    ) -> None:
+
+        try:
+            self.order_service.restore_after_failure(
+                previous_order,
+                updated_order,
+                actor
+            )
+
+        except Exception as error:
+
+            try:
+                self._save_recovery_record(
+                    delivery_id,
+                    previous_order,
+                    updated_order,
+                    actor,
+                    error
+                )
+
+            except Exception as record_error:
+                raise DeliveryRecoveryFailed(
+                    "Order restoration and recovery-record persistence both "
+                    "failed. Manual recovery is required."
+                ) from record_error
+
+            raise DeliveryRecoveryFailed(
+                "Delivery update failed and order restoration failed. "
+                "A recovery record was saved."
+            ) from error
 
     def get_delivery_customer(
         self,
@@ -341,7 +448,7 @@ class DeliveryService:
                 "A driver must be assigned before pickup."
             )
 
-        self._validate_order(
+        updated_order = self._validate_order(
             self.order_service.transition(
                 delivery.order_id,
                 "out_for_delivery",
@@ -353,7 +460,17 @@ class DeliveryService:
             status=DeliveryStatus.PICKED_UP
         )
 
-        return self._update_delivery(delivery_id, data)
+        try:
+            return self._update_delivery(delivery_id, data)
+
+        except Exception:
+            self._restore_order_after_delivery_failure(
+                delivery_id,
+                order,
+                updated_order,
+                actor
+            )
+            raise
 
     def complete_delivery(
         self,
@@ -372,7 +489,7 @@ class DeliveryService:
                 "Only picked-up deliveries can be completed."
             )
 
-        self._validate_order(
+        updated_order = self._validate_order(
             self.order_service.transition(
                 delivery.order_id,
                 "delivered",
@@ -384,4 +501,14 @@ class DeliveryService:
             status=DeliveryStatus.DELIVERED
         )
 
-        return self._update_delivery(delivery_id, data)
+        try:
+            return self._update_delivery(delivery_id, data)
+
+        except Exception:
+            self._restore_order_after_delivery_failure(
+                delivery_id,
+                order,
+                updated_order,
+                actor
+            )
+            raise
