@@ -660,6 +660,14 @@
 - **Tool:** OpenAI
 - **Use:** Helped me work through the endpoint permission checks and the admin driver-list access fix.
 
+## M3 - Issue #260
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `docs/milestone3/release-images.md`, `README.md`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** Helped me check the exported images, uploaded file checksums and release handoff details.
+
 ## M3 - Issue #255
 
 - **Student:** Kamso Dozie (@xokado)
