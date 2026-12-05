@@ -19,7 +19,9 @@ def test_api_documentation_describes_every_operation():
                 assert parameter.get("description"), (path, parameter["name"])
             status = "201" if "201" in operation["responses"] else "200"
             assert operation["responses"][status]["content"]["application/json"]["schema"]
-            if method in {"patch", "put"} or (method == "post" and "/deactivate" not in path):
+            if method in {"patch", "put"} or (
+                method == "post" and "/deactivate" not in path and path != "/orders/{order_id}/cancel"
+            ):
                 assert operation["requestBody"]["content"]["application/json"]["schema"]
                 assert "422" in operation["responses"]
             if "{restaurant_id}" in path:
@@ -30,3 +32,10 @@ def test_interactive_docs_are_available():
     response = TestClient(app).get("/docs")
     assert response.status_code == 200
     assert "swagger-ui" in response.text
+
+
+def test_cancellation_documents_a_bodyless_authenticated_action():
+    operation = TestClient(app).get("/openapi.json").json()["paths"]["/orders/{order_id}/cancel"]["post"]
+    assert "requestBody" not in operation
+    assert operation["security"]
+    assert {"200", "401", "403", "404", "409", "503"} <= set(operation["responses"])
