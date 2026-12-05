@@ -677,3 +677,10 @@
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI
 - **Use:** Helped me refine the PR template wording and check task links and review requirements.
+## M3 - Issue #252
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `docs/milestone3/Dockerfile.backend`, `.dockerignore`, `.gitattributes`, `requirements.txt`, `README.md`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** Helped me work through the backend Docker setup, dependency-file encoding and build/test documentation.
