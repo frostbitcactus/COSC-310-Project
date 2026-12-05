@@ -232,3 +232,19 @@ A separate FastAPI app using these authentication dependencies must also call
 The shared multiple-role helper in #251 is related work, not a runtime prerequisite.
 The benefit is one HTTP mapping for each auth domain error; the trade-off is that
 apps reusing the dependencies must register the handlers.
+
+
+## M3 shared authorization helper — implementation #251
+
+P1 publishes `require_roles(*roles)` next to the existing authentication dependencies.
+Use `Depends(require_roles("restaurant_manager", "admin"))` when an endpoint's approved
+permission contract allows those roles. The helper returns the current `UserReading`.
+It reuses `get_current_user`, so missing/invalid/expired tokens and deactivated accounts
+return 401; an authenticated account with a disallowed role returns 403.
+
+The allowed role names come from the existing `UserRole` definition. Calling the factory
+without roles or with an unknown role raises `ValueError` during route configuration. Existing
+`get_active_customer`, manager and admin dependencies keep their behavior and messages.
+Tests can still override `get_current_user`. Resource ownership remains a service check;
+this helper does not let a manager access another restaurant or change any endpoint's
+approved policy. Driver-login and new endpoint-permission decisions still need team agreement.
