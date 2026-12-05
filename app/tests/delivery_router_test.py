@@ -385,3 +385,67 @@ def test_owner_customer_can_view_delivery(client, created_delivery, auth_headers
     )
 
     assert response.status_code == status.HTTP_200_OK
+
+
+def _fail_delivery_save(delivery_id, data):
+    raise OSError("Storage unavailable")
+
+
+def _assign(client, delivery_id, headers):
+    response = client.patch(
+        f"/deliveries/{delivery_id}/assign/driver-123456789abcdef",
+        headers=headers
+    )
+    assert response.status_code == status.HTTP_200_OK
+
+
+def test_pickup_save_failure_returns_503_and_restores_order(
+    client, created_delivery, delivery_setup, manager_headers, monkeypatch
+):
+    delivery_id = created_delivery["id"]
+    _assign(client, delivery_id, manager_headers)
+    monkeypatch.setattr(delivery_setup.delivery_repository, "update_delivery", _fail_delivery_save)
+
+    response = client.patch(f"/deliveries/{delivery_id}/pickup", headers=manager_headers)
+
+    assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
+    assert response.json()["detail"] == "Delivery could not be saved."
+    order = delivery_setup.order_service.get_by_id("order-123456789abcdef")
+    assert order.order_status == "ready_for_pickup"
+    assert delivery_setup.delivery_repository.get_by_id(delivery_id).status == "assigned"
+
+
+def test_complete_save_failure_returns_503_and_restores_order(
+    client, created_delivery, delivery_setup, manager_headers, monkeypatch
+):
+    delivery_id = created_delivery["id"]
+    _assign(client, delivery_id, manager_headers)
+    pickup = client.patch(f"/deliveries/{delivery_id}/pickup", headers=manager_headers)
+    assert pickup.status_code == status.HTTP_200_OK
+    monkeypatch.setattr(delivery_setup.delivery_repository, "update_delivery", _fail_delivery_save)
+
+    response = client.patch(f"/deliveries/{delivery_id}/complete", headers=manager_headers)
+
+    assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
+    order = delivery_setup.order_service.get_by_id("order-123456789abcdef")
+    assert order.order_status == "out_for_delivery"
+    assert delivery_setup.delivery_repository.get_by_id(delivery_id).status == "picked_up"
+
+
+def test_pickup_returns_503_when_order_cannot_be_restored(
+    client, created_delivery, delivery_setup, manager_headers, monkeypatch, tmp_path
+):
+    delivery_id = created_delivery["id"]
+    _assign(client, delivery_id, manager_headers)
+    monkeypatch.setattr(delivery_setup.delivery_repository, "update_delivery", _fail_delivery_save)
+
+    def fail_restore(previous, expected, actor):
+        raise OSError("Storage unavailable")
+
+    monkeypatch.setattr(delivery_setup.order_service, "restore_after_failure", fail_restore)
+    monkeypatch.setattr(delivery_setup, "recovery_path", tmp_path / "recovery.jsonl")
+
+    response = client.patch(f"/deliveries/{delivery_id}/pickup", headers=manager_headers)
+
+    assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
+    assert "recovery record was saved" in response.json()["detail"]

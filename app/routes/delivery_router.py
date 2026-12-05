@@ -23,8 +23,11 @@ from app.services.delivery_service import (
     DriverAlreadyAssigned,
     DriverRequired,
     CustomerNotFound,
-    RestaurantPermissionDenied
+    RestaurantPermissionDenied,
+    DeliveryPersistenceFailed,
+    DeliveryRecoveryFailed
 )
+from app.services.order_service import InvalidOrderTransition, OrderPersistenceFailed
 
 from app.routes.auth_router import (
     get_current_restaurant_manager,
@@ -53,6 +56,18 @@ def _deliver_service() -> DeliveryService:
 def _handle_not_found(error: Exception) -> NoReturn:
     raise HTTPException(
         status_code=status.HTTP_404_NOT_FOUND,
+        detail=str(error)
+    )
+
+
+def _handle_save_failure(error: Exception) -> NoReturn:
+    if isinstance(error, InvalidOrderTransition):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(error)
+        )
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
         detail=str(error)
     )
 
@@ -336,6 +351,14 @@ def pickup_delivery(
             detail=str(error)
         )
 
+    except (
+        InvalidOrderTransition,
+        OrderPersistenceFailed,
+        DeliveryPersistenceFailed,
+        DeliveryRecoveryFailed
+    ) as error:
+        _handle_save_failure(error)
+
 
 @router.patch(
     "/deliveries/{delivery_id}/complete",
@@ -372,3 +395,11 @@ def complete_delivery(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(error)
         )
+
+    except (
+        InvalidOrderTransition,
+        OrderPersistenceFailed,
+        DeliveryPersistenceFailed,
+        DeliveryRecoveryFailed
+    ) as error:
+        _handle_save_failure(error)
