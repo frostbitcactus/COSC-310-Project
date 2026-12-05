@@ -8,7 +8,7 @@
         {
             font-family:Arial, Helvetica, sans-serif;
             font-size: 20px;
-            font-weight: bold;
+            font-weight: bold; 
         }
         input, button
         {
@@ -27,10 +27,13 @@
     </style>
     </head>
 <body>
-    <div id="app-navigation"><a href="./index.html">PAKD Lunch</a> · <span id="account-nav"><a href="./login.html">Sign in</a></span></div>
     <header class="hero-header">
         <div class="hero-overlay">
-
+            <div class="top-nav">
+                <a href="./index.html" class="logo">
+                    🍽 PAKD Lunch
+                </a>
+            </div>
             <div class="hero-text">
                 <h1>Restaurant Form</h1>
                 <p>
@@ -76,13 +79,12 @@
                 <input type="text" id="menu-categories" name="menu-categories", placeholder="Breakfast, Lunch, Dinner"><br>
             <button type="reset">Reset</button><br>
             <button id="update-restaurant-button", type="submit">Update Restaurant</button>
-        </fieldset>
+        </fieldset>       
     </form>
     <br>
     <br>
     <hr>
     <p id="message-response", style="font-size: 20px; text-align: center;"></p>
-    <script type="module" src="./js/navigation.js"></script>
 </body>
 <script type="module">
     import {apiRequest} from "./js/api.js";
@@ -110,7 +112,7 @@
         const delivery_time_min =  document.getElementById("delivery-time-min").value
         if(delivery_time_min != "")
             restaurant.delivery_time_min = parseInt(delivery_time_min)
-
+        
         const delivery_time_max = document.getElementById("delivery-time-max").value
         if(delivery_time_max != "")
             restaurant.delivery_time_max = parseInt(delivery_time_max)
@@ -118,7 +120,7 @@
         const delivery_fee = document.getElementById("delivery-fee").value
         if(delivery_fee != "")
             restaurant.delivery_fee = parseFloat(delivery_fee)
-
+            
         const order_min_allowed_to_deliver = document.getElementById("order-min-allowed-to-deliver").value
         if(order_min_allowed_to_deliver != "")
             restaurant.order_min_allowed_to_deliver = parseInt(order_min_allowed_to_deliver)
@@ -126,11 +128,11 @@
         const address = document.getElementById("address").value
         if(address != "")
             restaurant.address = address
-
+        
         const menu_categories =  document.getElementById("menu-categories").value
         if(menu_categories != "")
-            restaurant.menu_categories = menu_categories.split(",").map(category => category.trim())
-
+            restaurant.menu_categories = menu_categories.split(",").map(category => category.trim()) 
+            
         return restaurant
     }
 
@@ -222,11 +224,11 @@
         const restaurant = updateRestaurantDictionary()
         const updateRestaurantButton = document.getElementById("update-restaurant-button")
         const messageResponse = document.getElementById("message-response")
-
+        
         updateRestaurantButton.disabled = true
         messageResponse.textContent = "Saving Changes..."
 
-        try
+        try 
         {
             const response = await apiRequest(`/restaurants/${encodeURIComponent(restaurantID)}`, {
                 method: "PATCH",
@@ -259,7 +261,7 @@
 
             else if(response.status === 422)
                 messageResponse.textContent = "Invalid Information. Please Check Your Fields."
-
+            
             else
                 messageResponse.textContent = "Failed to Update Restaurant. Please Try Again."
         }

@@ -8,10 +8,20 @@
     <link rel="stylesheet" href="./menu-item-form.css">
     </head>
 <body>
-    <div id="app-navigation"><a href="./index.html">PAKD Lunch</a> · <span id="account-nav"><a href="./login.html">Sign in</a></span></div>
     <header class="hero-header">
         <div class="hero-overlay">
-
+            <div class="top-nav">
+                <a href="./index.html" class="logo">
+                    🍽 PAKD Lunch
+                </a>
+            
+               <nav>
+                    <a href="./create_restaurant_form.html">Create Restaurant Form</a>
+                    <a href="./update_restaurant_form.html">Update Restaurant Form</a>
+                    <a href="#menu-management">Manage Menu Items</a>
+                    <a href="./order-queue.html">Order queue</a>
+                </nav>
+            </div>
 
              <div class="hero-text">
                 <h1>Restaurant Manager</h1>
@@ -35,7 +45,6 @@
         <p><a id="edit-menu-item" hidden>Edit selected item</a></p>
     </main>
     <script type="module" src="./js/menu-manager.js"></script>
-    <script type="module" src="./js/navigation.js"></script>
 </body>
 </html>
 
