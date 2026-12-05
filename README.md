@@ -371,3 +371,5 @@ Open http://localhost:8080/app/ or http://localhost:8080/docs. Reusing this proj
 The initial data contains six orders: delivered orders `order-000000000000001` and `order-000000000000002`, cancelled `order-000000000000003`, ready-for-pickup `order-000000000000004`, placed `order-000000000000005` and preparing `order-000000000000006`. Maya can assign a driver to pending `delivery-000000000000004`; Liam can cancel his placed order. There are three drivers with no active assignments.
 
 Initial delivered revenue is 47.34 for Rosa's Pasta and 32.00 for Mama Rosa's Pizza; cancelled revenue is excluded. Top-item quantities are six Tagliatelle Bolognese and four Margherita Pizza. New checkout orders use current prices and the customer's current address, while each seeded order keeps its saved name, address and price breakdown. Final assessed image/commit evidence and the five-scenario walkthrough belong to #259/#260.
+
+The [Milestone 3 image handoff](docs/milestone3/release-images.md) records exported archive checksums, image revisions and final download/publication checks for #260.
