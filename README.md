@@ -248,6 +248,27 @@ Record the final test result from the submitted commit in `docs/milestones/M2.md
 - `docs/` contains milestone documentation, provenance and validation evidence.
 - `scrum/` contains the team agreement, API/storage contracts and project records.
 
+
+## M3 order lifecycle (local branch)
+
+The local P2 implementation adds manager order progress and eligible cancellation. Managers can open
+`/app/order-queue.html` from the manager page; customers can cancel placed orders from history or confirmation.
+Status pages refresh every 15 seconds while visible. The backend checks role, ownership and current status on every action.
+
+- `PATCH /orders/{order_id}/status`: manager/admin advances status, with JSON `{"order_status":"accepted"}`.
+- `POST /orders/{order_id}/cancel`: cancel within the permitted window; no body.
+- `GET /restaurants/{restaurant_id}/orders`: owning manager/admin queue.
+- `GET /admin/orders`: admin order listing.
+- `GET /orders/{order_id}`: owning customer/manager or admin; `GET /orders` remains customer history.
+
+The proposed flow is placed -> accepted -> preparing -> ready_for_pickup -> out_for_delivery -> delivered.
+Delivery steps require internal delivery integration; the public PATCH cannot mark an order delivered.
+Old confirmed orders remain readable. Customers cancel only placed orders; manager/admin cancellation also permits accepted.
+Invalid transitions return 409; failed status writes return 503. Delivered/cancelled orders cannot change.
+
+See [P2 implementation and integration notes](docs/milestone3/P2-order-lifecycle.md).
+The official M3 requirements have been checked. This branch is not a complete M3 release: delivery recovery, historical snapshot/report integration and clean Docker deployment still need combined verification.
+
 ## Backend Docker image
 
 Build from the repository root:

@@ -106,3 +106,26 @@ One meaningful engineering decision we made for M1 was agreeing on the format fo
 - My recollection of our regular Saturday morning Discord calls
 - GitHub [issues](https://github.com/frostbitcactus/COSC-310-Project/issues) and [pull requests](https://github.com/frostbitcactus/COSC-310-Project/pulls), including the PR numbers discussed in Discord
 
+
+
+# M2/M3 retrospective update - written 2026-12-03
+
+This section was reconstructed from Discord #meeting-recaps and #general plus the repository, rather than written as live meeting minutes. Bot summaries are attributed as summaries; they are not evidence that every proposed action was completed.
+
+## M2 records gap
+
+The Nov 9 "Order Schema and PR Reviews" recap reports discussion of David's order/order-item schema, two-reviewer expectations and shared field dependencies. The Nov 14 "Restaurant and Customer PR Review" recap records Patrik walking Ammaar through the manager/customer work, prioritizing manager functionality, with full review still pending at that point. These entries add missing discussion context without claiming final tests were run in those calls. M2 design PR evidence is #198 (David), #200 (Kamso), #243 (Ammaar), #245 (Patrik); the later receipt evidence was merged through #246.
+
+## Nov 29 M3 planning
+
+The "Milestone 3 Split and Open Questions" recap describes a 7:30 p.m. call with David, Patrik, Ammaar and Kamso. It says the group accepted the proposed work split and aimed to finish by Friday, coordinating dependencies. Open points included refactoring scope, extra functionality, restaurant deactivation and unclear presentation deadlines. David subsequently confirmed M3 roles: P1 Kamso, P2 David, P3 Patrik, P4 Ammaar.
+
+## Dec 3 progress/review audit
+
+Kamso asked in #general at 1:03 p.m. for a meeting within two days about presentation slides and M3 completion. A reply/meeting time still needs agreement. The checked Canvas M3 deadline is Friday Dec 4 at 11:59 p.m. The Dec 1 presentation announcement clarifies an in-person, slide-supported presentation with no live demo; PDF slides are due Monday Dec 7 at 10 a.m. The final Docker release is assessed independently.
+
+Main is still the M2 release. Seven PRs and seventeen issues were open in this audit. David's P2 feature is local, so teammates cannot yet consume it from a remote PR. Patrik's delivery PR #267 has service/repository/router tests but still needs real order integration and the access/path/persistence fixes recorded in reviews. Kamso's role, image, auth-error, portable-path and template PRs are published. No P4 implementation PR was visible; this does not exclude Ammaar working locally.
+
+Next actions: commit/publish/review P2 through the agreed process; integrate P3 and P4; finish P1 Compose, seeds and release verification; run the five official workflows and clean-image check; agree contribution percentages/completion figure; record the real release tag, SHA and image links. Do not mark planned or locally tested work as a completed Docker release.
+
+Sources: Discord channels general and meeting-recaps in COSC 310 Group; https://github.com/frostbitcactus/COSC-310-Project/pulls ; official Canvas M3 assignment and presentation links in docs/milestone3/P2-tonight-and-tomorrow.md.
