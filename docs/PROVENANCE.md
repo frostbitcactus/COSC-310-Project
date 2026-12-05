@@ -700,6 +700,14 @@
 - **Tool:** OpenAI
 - **Use:** Helped me work through the backend Docker setup, dependency-file encoding and build/test documentation.
 
+## M3 - Scrum Records
+
+- **Student:** Patrik Dela Cruz (@JPatrikDC)
+- **Label:** AI-Assisted
+- **Tool:** ChatGPT
+- **Files:** `scrum\scrum-records.md`
+- **Use:** I used ChatGPT to assist with scrum records based on discord calls
+- **Pull Request #305:** https://github.com/frostbitcactus/COSC-310-Project/pull/305
 ## M3 - Issue #258
 
 - **Student:** Kamso Dozie (@xokado)
