@@ -1,8 +1,6 @@
-from pathlib import Path
-
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from app.schemas.menu_item import MenuItemWriting
+from app.schemas.menu_item import MenuItemWriting, PicturePath
 
 
 class MenuItemUpdating(BaseModel):
@@ -13,7 +11,7 @@ class MenuItemUpdating(BaseModel):
     original_price: float | None = Field(default=None, ge=0)
     description: str | None = None
     discount_fraction: float | None = Field(default=None, ge=0, le=1)
-    picture_path: Path | None = None
+    picture_path: PicturePath | None = None
     available: bool | None = None
 
     @field_validator("original_price")

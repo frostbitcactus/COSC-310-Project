@@ -147,3 +147,16 @@ def test_update_route_is_registered_in_docs(menu_client):
     schema=menu_client.get("/openapi.json").json()
     route=schema["paths"]["/restaurants/{restaurant_id}/menu/{item_id}"]["patch"]
     assert route["responses"]["200"]["content"]["application/json"]["schema"]["$ref"].endswith("MenuItemReading")
+
+
+@pytest.mark.parametrize("picture_path", ["images/new-pizza.png", r"images\new-pizza.png"])
+def test_picture_path_update_stays_portable_after_reading_storage(menu_client, isolated_menu_data, picture_path):
+    _, menu = isolated_menu_data
+    endpoint = f"/restaurants/{REST_ID}/menu/{ITEM_ID}"
+    response = menu_client.patch(endpoint, json={"picture_path": picture_path})
+    assert response.status_code == 200
+    assert response.json()["picture_path"] == "images/new-pizza.png"
+    assert json.loads(menu.read_text())[0]["picture_path"] == "images/new-pizza.png"
+    loaded = MenuItemRepository(menu).get_by_id(ITEM_ID, REST_ID)
+    assert loaded.model_dump(mode="json")["picture_path"] == "images/new-pizza.png"
+    assert menu_client.get(endpoint).json()["picture_path"] == "images/new-pizza.png"
