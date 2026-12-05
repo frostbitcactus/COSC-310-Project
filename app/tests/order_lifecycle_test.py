@@ -28,10 +28,11 @@ def lifecycle(tmp_path):
     repository = OrderRepository(tmp_path / "orders.json")
     order = Order(order_id="order-0123456789abcde", customer_id="customer@example.com",
                   restaurant_id=REST, creation_time=datetime.now(timezone.utc), total_price=12,
-                  items=[dict(item_id="menu-0123456789abcde", name="Wrap", quantity=1, unit_price=10)])
+                  items=[dict(item_id="menu-0123456789abcde", name="Wrap", quantity=1, unit_price=10)],
+                  delivery_address="Original address", restaurant_name="Original name",
+                  subtotal=10, tax=1.2, delivery_fee=.8)
     record = order.model_dump(mode="json")
-    record.update(cart_id="cart-0123456789abcde", delivery_address="Original address",
-                  restaurant_name="Original name", subtotal=10, tax=1.2, delivery_fee=.8)
+    record.update(cart_id="cart-0123456789abcde")
     repository.save_orders([record])
     return OrderService(repository), order, repository
 

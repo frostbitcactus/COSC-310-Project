@@ -2,13 +2,15 @@ from dataclasses import dataclass
 
 from app.schemas.menu_item import MenuItemReading
 from app.schemas.order_item import OrderItem
-from app.services.cart_pricing import calculate_subtotal, calculate_total, effective_price
+from app.services.cart_pricing import calculate_subtotal, calculate_tax, calculate_total, effective_price, money
 
 
 @dataclass(frozen=True)
 class OrderSnapshot:
     items: list[OrderItem]
     subtotal: float
+    tax: float
+    delivery_fee: float
     total: float
 
 
@@ -30,5 +32,6 @@ def snapshot_order(
         })
 
     subtotal = float(calculate_subtotal(pricing_lines))
+    tax = float(calculate_tax(subtotal))
     total = float(calculate_total(subtotal, delivery_fee))
-    return OrderSnapshot(items, subtotal, total)
+    return OrderSnapshot(items, subtotal, tax, money(delivery_fee), total)

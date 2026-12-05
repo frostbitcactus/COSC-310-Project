@@ -76,8 +76,12 @@ class CheckoutService:
             "cart_id": cart.id,
             "customer_id": str(customer.email).lower(),
             "restaurant_id": restaurant.id,
+            "restaurant_name": restaurant.name,
+            "delivery_address": customer.address,
             "items": snapshot.items,
             "subtotal": snapshot.subtotal,
+            "tax": snapshot.tax,
+            "delivery_fee": snapshot.delivery_fee,
             "total_price": snapshot.total,
         }
 
@@ -91,6 +95,11 @@ class CheckoutService:
                 creation_time=datetime.now(timezone.utc),
                 total_price=preview["total_price"],
                 items=preview["items"],
+                restaurant_name=preview["restaurant_name"],
+                delivery_address=preview["delivery_address"],
+                subtotal=preview["subtotal"],
+                tax=preview["tax"],
+                delivery_fee=preview["delivery_fee"],
             )
             previous = self.order_repository.load_orders()
             if any(record.get("cart_id") == preview["cart_id"] for record in previous):

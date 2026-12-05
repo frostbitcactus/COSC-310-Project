@@ -1,6 +1,10 @@
+import json
+
 import pytest
 
 from app.tests.order_flow_fixtures import order_flow
+
+SNAPSHOT_FIELDS = ["restaurant_name", "delivery_address", "subtotal", "tax", "delivery_fee"]
 
 
 @pytest.mark.parametrize("path", ["/checkout", "/orders", "/orders/order-fffffffffffffff"])
@@ -65,3 +69,21 @@ def test_close_failure_returns_saved_order_and_prevents_duplicate_retry(order_fl
     retry = f["client"].post("/checkout", headers=f["headers"])
     assert retry.status_code == 400
     assert len(f["orders"].load_orders()) == 1
+
+
+def test_orders_saved_before_the_snapshot_fields_stay_readable_next_to_new_ones(order_flow):
+    f = order_flow
+    new_order = f["client"].post("/checkout", headers=f["headers"]).json()
+    legacy = {key: value for key, value in new_order.items() if key not in SNAPSHOT_FIELDS}
+    legacy["order_id"] = "order-0000000000000aa"
+    f["paths"]["orders"].write_text(json.dumps([legacy] + json.loads(f["paths"]["orders"].read_text())))
+    f["users"].update_user(f["email"], {"address": "99 New Street"})
+
+    history = f["client"].get("/orders", headers=f["headers"])
+    assert history.status_code == 200
+    assert [order["order_id"] for order in history.json()] == [new_order["order_id"], legacy["order_id"]]
+
+    detail = f["client"].get(f"/orders/{legacy['order_id']}", headers=f["headers"])
+    assert detail.status_code == 200
+    assert all(detail.json()[field] is None for field in SNAPSHOT_FIELDS)
+    assert f["client"].get(f"/orders/{new_order['order_id']}", headers=f["headers"]).json() == new_order

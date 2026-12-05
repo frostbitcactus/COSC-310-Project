@@ -18,3 +18,8 @@ class Order(BaseModel):
     order_status: OrderStatus = "placed"
     status_updated_at: datetime | None = None
     items: list[OrderItem] = Field(min_length=1)
+    restaurant_name: str | None = Field(default=None, min_length=1)
+    delivery_address: str | None = Field(default=None, min_length=1)
+    subtotal: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    tax: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    delivery_fee: float | None = Field(default=None, ge=0, allow_inf_nan=False)
