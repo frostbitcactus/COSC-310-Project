@@ -569,4 +569,4 @@
 - **Files:** `docs/milestone3/Dockerfile.backend`, `.dockerignore`, `.gitattributes`, `requirements.txt`, `README.md`
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI
-- **Use:** AI helped package the backend in Docker, normalize the dependency-file encoding and document the build and test commands.
+- **Use:** Helped me work through the backend Docker setup, dependency-file encoding and build/test documentation.
