@@ -1,0 +1,46 @@
+name: pakd-lunch
+
+services:
+  initialize:
+    image: pakd-lunch-backend:m3
+    platform: linux/amd64
+    pull_policy: never
+    command: ["python", "-m", "app.core.data_initialization"]
+    healthcheck:
+      disable: true
+    volumes:
+      - data:/app/data
+
+  backend:
+    image: pakd-lunch-backend:m3
+    platform: linux/amd64
+    pull_policy: never
+    depends_on:
+      initialize:
+        condition: service_completed_successfully
+    environment:
+      AUTH_SECRET_KEY: ${AUTH_SECRET_KEY:-pakd-lunch-local-demo-key}
+      USERS_DATA_PATH: /app/data/users.json
+      RESTAURANTS_DATA_PATH: /app/data/restaurants.json
+      MENU_ITEMS_DATA_PATH: /app/data/menu_items.json
+      CART_DATA_PATH: /app/data/carts.json
+      ORDERS_DATA_PATH: /app/data/orders.json
+      DRIVER_DATA_PATH: /app/data/drivers.json
+      DELIVERY_DATA_PATH: /app/data/delivery.json
+    volumes:
+      - data:/app/data
+    restart: unless-stopped
+
+  frontend:
+    image: pakd-lunch-frontend:m3
+    platform: linux/amd64
+    pull_policy: never
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PAKD_PORT:-8080}:80"
+    restart: unless-stopped
+
+volumes:
+  data:

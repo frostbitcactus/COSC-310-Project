@@ -645,6 +645,14 @@
 - **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
 - **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
 
+## M3 - Issue #254
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `docs/milestone3/compose.yaml`, `docs/milestone3/Dockerfile.backend`, `app/core/data_initialization.py`, `app/tests/data_initialization_test.py`, `README.md`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** Helped me work through persistent Compose startup and check initialization, restart and saved-data behavior.
+
 ## M3 - Issue #251
 
 - **Student:** Kamso Dozie (@xokado)
