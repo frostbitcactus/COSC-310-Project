@@ -117,4 +117,4 @@ cover each step, including test_check_customer_requires_an_active_customer,
 test_check_cart_rejects_a_missing_or_empty_cart,
 test_check_restaurant_rejects_a_cart_without_a_restaurant,
 test_check_items_rejects_bad_quantities_and_duplicate_lines and
-test_check_delivery_minimum_allows_exactly_the_minimum. Full suite: 524 passed.
+test_check_delivery_minimum_allows_exactly_the_minimum. Full suite: 927 passed.
