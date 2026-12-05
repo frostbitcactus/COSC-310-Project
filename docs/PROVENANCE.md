@@ -569,4 +569,4 @@
 - **Files:** `.github/pull_request_template.md`
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI
-- **Use:** Helped update the PR template and verify task links and review requirements.
+- **Use:** Helped me refine the PR template wording and check task links and review requirements.
