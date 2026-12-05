@@ -706,5 +706,5 @@
 - **Label:** AI-Assisted
 - **Tool:** ChatGPT
 - **Files:** `scrum\scrum-records.md`
-- **Use:** I used ChatGPT to assist with the implementation and debugging of the delivery service. The assistance focused on incorporating the real OrderService, tracing issues in the existing delivery service implementation, and resolving related test failures. I reviewed and integrated the suggested changes into my implementation.
+- **Use:** I used ChatGPT to assist with scrum records based on discord calls
 - **Pull Request #305:** https://github.com/frostbitcactus/COSC-310-Project/pull/305
