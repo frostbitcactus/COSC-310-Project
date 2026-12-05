@@ -660,6 +660,14 @@
 - **Tool:** OpenAI
 - **Use:** Helped me work through the endpoint permission checks and the admin driver-list access fix.
 
+## M3 - Issue #255
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `docs/milestone3/demo-data/*.json`, `docs/milestone3/Dockerfile.backend`, `app/tests/demo_data_test.py`, `README.md`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** Helped me prepare the demo dataset and check account access, stored relationships and report values.
+
 ## M3 - Issue #251
 
 - **Student:** Kamso Dozie (@xokado)
