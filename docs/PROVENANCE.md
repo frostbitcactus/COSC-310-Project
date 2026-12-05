@@ -668,6 +668,14 @@
 - **Tool:** OpenAI
 - **Use:** Helped me prepare the demo dataset and check account access, stored relationships and report values.
 
+## M3 - Issue #307
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/services/delivery_service.py`, `app/routes/delivery_router.py`, `app/tests/delivery_router_test.py`, `app/tests/auth_router_test.py`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** Helped me trace the saved delivery address and verify profile changes and older orders with regression tests.
+
 ## M3 - Issue #251
 
 - **Student:** Kamso Dozie (@xokado)

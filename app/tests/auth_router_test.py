@@ -476,3 +476,20 @@ def test_m3_allowed_staff_delivery_workflow(m3_access, role):
     saved = f["client"].get(f"/orders/{order_id}", headers=f["tokens"]["owner"])
     assert saved.status_code == 200
     assert saved.json()["order_status"] == "delivered"
+
+
+def test_delivery_address_stays_at_checkout_after_profile_change(m3_access):
+    f = m3_access
+    order = f["client"].get(f"/orders/{f['order_id']}", headers=f["tokens"]["owner"]).json()
+    saved_address = order["delivery_address"]
+    changed_address = "99 New Street, Kelowna, BC"
+    assert saved_address != changed_address
+    response = f["client"].patch("/customers/me", headers=f["tokens"]["owner"], json={"address": changed_address})
+    assert response.status_code == 200, response.text
+    assert response.json()["address"] == changed_address
+    before = _m3_stored_files(f)
+    for role in ["manager", "admin"]:
+        response = f["client"].get(f"/deliveries/{f['delivery_id']}/customer", headers=f["tokens"][role])
+        assert response.status_code == 200, response.text
+        assert response.json()["address"] == saved_address
+    assert _m3_stored_files(f) == before
