@@ -572,6 +572,15 @@
 - **Use:** AI helped implement the shared role dependency, add authentication tests and document the interface.
 
 
+## M3 - Issue #253
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `docs/milestone3/Dockerfile.frontend`, `docs/milestone3/nginx.conf`, `README.md`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** Helped me work through the frontend Docker and reverse-proxy setup and clarify the run instructions.
+
+
 ## M3 - Issue #250
 
 - **Student:** Kamso Dozie (@xokado)

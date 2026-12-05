@@ -1,0 +1,5 @@
+FROM nginx:stable-alpine
+
+COPY frontend /usr/share/nginx/html/app
+COPY docs/milestone3/nginx.conf /etc/nginx/conf.d/default.conf
+EXPOSE 80
