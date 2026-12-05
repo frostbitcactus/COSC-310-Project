@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Order queue | PAKD Lunch</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <main class="menu-page">
+        <a href="./index.html">Home</a>
+        <a href="./restaurant_manager_interface.html">Restaurant manager</a>
+        <h1>Order queue</h1>
+        <p id="queue-message" role="status"></p>
+        <button id="queue-reload" type="button">Refresh orders</button>
+        <ul id="queue-orders"></ul>
+    </main>
+    <script type="module">
+        import {apiRequest} from "./js/api.js";
+        import {setupOrderQueue} from "./js/order-queue.js";
+        const refresh = await setupOrderQueue(document, apiRequest);
+        const timer = setInterval(() => {
+            if (document.visibilityState === "visible") refresh();
+        }, 15000);
+        window.addEventListener("pagehide", () => clearInterval(timer));
+    </script>
+</body>
+</html>
