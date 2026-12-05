@@ -643,3 +643,11 @@
 - **Use:** The real OrderService is now implemented and I have to incoporate it, and I asked AI to help me incoporate the real OrderService. I already made a wrapper in preparation, but I am just struggling to fix the Delievry Service test I made before. I asked AI to help me trace it. 
 - **Issue #266:** https://github.com/frostbitcactus/COSC-310-Project/issues/266
 - **Pull Request #267:** https://github.com/frostbitcactus/COSC-310-Project/pull/267
+
+## M3 - Issue #251
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/routes/auth_router.py`, `app/tests/auth_router_test.py`, `scrum/interface_agreement.md`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Use:** AI helped implement the shared role dependency, add authentication tests and document the interface.
