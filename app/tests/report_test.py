@@ -69,6 +69,18 @@ def test_order_counts_group_every_saved_status(reports):
     assert rows == [("delivered", 3), ("cancelled", 1), ("placed", 1)]
 
 
+def test_order_counts_treat_legacy_confirmed_orders_as_accepted(tmp_path):
+    path = tmp_path / "orders.json"
+    path.write_text(json.dumps([
+        _order(1, PIZZA_PLACE, "confirmed", 10.00, [("menu-aaaaaaaaaaaaaaa", "Pizza", 1)]),
+        _order(2, PIZZA_PLACE, "accepted", 10.00, [("menu-aaaaaaaaaaaaaaa", "Pizza", 1)]),
+    ]))
+
+    rows = ReportService(OrderRepository(path)).order_counts_by_status()
+
+    assert [(row.status, row.count) for row in rows] == [("accepted", 2)]
+
+
 def test_ties_sort_by_name_then_id(tmp_path):
     path = tmp_path / "orders.json"
     path.write_text(json.dumps([
