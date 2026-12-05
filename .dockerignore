@@ -1,0 +1,8 @@
+.*
+**/__pycache__
+**/.pytest_cache
+personal_docs
+personal_test_output
+*.tar
+data/carts.json
+data/orders.json

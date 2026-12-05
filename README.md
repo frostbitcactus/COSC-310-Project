@@ -295,3 +295,25 @@ running before nginx starts. The example key is for local demonstration only.
 After stopping the frontend, stop the test backend with `docker stop pakd-backend`
 and remove the unused test network with `docker network rm pakd-m3`.
 Persistent Compose configuration is tracked separately in issue #254.
+
+## Backend Docker image
+
+Build from the repository root:
+
+```bash
+docker build --platform linux/amd64 -f docs/milestone3/Dockerfile.backend -t pakd-lunch-backend:m3 .
+docker run --rm -p 8000:8000 -e AUTH_SECRET_KEY=pakd-lunch-local-demo-key pakd-lunch-backend:m3
+```
+
+Open http://localhost:8000/health, http://localhost:8000/docs or http://localhost:8000/app/.
+The image uses the pinned Python dependencies and runs one Uvicorn process as a non-root user.
+It includes representative tracked data, not local carts/orders or personal files.
+This standalone run is a packaging check: container changes are temporary. Persistent Compose
+configuration, the separate frontend image and the assessed release have their own M3 tasks.
+The example signing key is for local demonstration only.
+
+Run the Python suite in the image with:
+
+```bash
+docker run --rm pakd-lunch-backend:m3 python -m pytest app/tests -q --tb=short -p no:cacheprovider
+```
