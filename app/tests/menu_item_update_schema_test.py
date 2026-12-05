@@ -24,12 +24,15 @@ def test_update_keeps_zero_values_and_rounds_price():
     assert MenuItemUpdating(original_price=0).original_price == 0
 
 
-def test_update_serializes_picture_path_for_json():
-    update = MenuItemUpdating(picture_path="images/pizza.png")
-    assert update.picture_path == Path("images/pizza.png")
+@pytest.mark.parametrize("picture_path", ["images/pizza.png", r"images\pizza.png", Path("images/pizza.png")])
+def test_update_serializes_picture_path_for_json(picture_path):
+    update = MenuItemUpdating(picture_path=picture_path)
+    assert update.picture_path == Path(picture_path)
     saved = update.model_dump(mode="json", exclude_unset=True)
     assert set(saved) == {"picture_path"}
     assert Path(saved["picture_path"]) == Path("images/pizza.png")
+    assert saved["picture_path"] == "images/pizza.png"
+    assert update.model_dump()["picture_path"] == Path(picture_path)
 
 
 @pytest.mark.parametrize("field", [
@@ -52,3 +55,10 @@ def test_update_rejects_explicit_null(field):
 def test_update_rejects_invalid_or_protected_fields(field, value):
     with pytest.raises(ValidationError):
         MenuItemUpdating(**{field: value})
+
+
+
+def test_json_update_keeps_omitted_picture_path_unset():
+    update = MenuItemUpdating(name="Pizza")
+    assert update.model_dump(mode="json", exclude_unset=True) == {"name": "Pizza"}
+    assert update.model_dump(mode="json")["picture_path"] is None
