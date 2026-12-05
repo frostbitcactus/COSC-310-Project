@@ -254,3 +254,18 @@ def test_reading_can_be_built_from_stored_item(menu_item_record):
     item = MenuItemReading(**stored.model_dump(), discounted_price=12.95, is_discounted=True)
 
     assert item.model_dump(exclude={"discounted_price", "is_discounted"}) == stored.model_dump()
+
+
+@pytest.mark.parametrize("model", [MenuItemWriting, MenuItem, MenuItemReading])
+@pytest.mark.parametrize("picture_path", ["images/pizza.png", r"images\pizza.png", Path("images/pizza.png")])
+def test_picture_path_json_is_portable_without_changing_python_values(valid_item, model, picture_path):
+    fields = {**valid_item, "picture_path": picture_path}
+    if model is not MenuItemWriting:
+        fields.update(id="menu-0123456789abcde", restaurant_id="rest-0123456789abcde")
+    if model is MenuItemReading:
+        fields.update(discounted_price=18.5, is_discounted=False)
+    item = model(**fields)
+    assert isinstance(item.picture_path, Path)
+    assert item.model_dump()["picture_path"] == Path(picture_path)
+    assert item.model_dump(mode="json")["picture_path"] == "images/pizza.png"
+    assert json.loads(item.model_dump_json())["picture_path"] == "images/pizza.png"
