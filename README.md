@@ -317,3 +317,33 @@ Run the Python suite in the image with:
 ```bash
 docker run --rm pakd-lunch-backend:m3 python -m pytest app/tests -q --tb=short -p no:cacheprovider
 ```
+
+## Persistent Docker Compose setup
+
+For development, rebuild both images from the repository root before starting this configuration:
+
+```bash
+docker build --platform linux/amd64 -f docs/milestone3/Dockerfile.backend -t pakd-lunch-backend:m3 .
+docker build --platform linux/amd64 -f docs/milestone3/Dockerfile.frontend -t pakd-lunch-frontend:m3 .
+```
+
+For assessment, load the final archives supplied by task #260 instead; they are not published by this task:
+
+```bash
+docker load -i backend-m3.tar
+docker load -i frontend-m3.tar
+```
+
+With the matching images already present, start without rebuilding or downloading images:
+
+```bash
+docker compose -f docs/milestone3/compose.yaml up --no-build -d --wait
+```
+
+Open http://localhost:8080/app/ or http://localhost:8080/docs. Set PAKD_PORT before starting to use another local port. Compose starts initialization first, waits for the backend image's healthcheck, then starts nginx.
+
+The named data volume holds all seven JSON stores and delivery-recovery records. Initialization copies each missing JSON file from the image's seed-data directory, or creates an empty list when no seed exists; existing files are never replaced. Saved profiles, carts and orders survive restart and normal down/up. The images continue to run as appuser.
+
+Compose uses the stable local demonstration signing key shown above unless AUTH_SECRET_KEY is set. Keep that value unchanged between starts so existing tokens remain valid until expiry; changing it invalidates old tokens. Both JSON stores and tokens are tested through real requests.
+
+Stop with `docker compose -f docs/milestone3/compose.yaml down`; omit volume-removal options to keep saved data. Final representative demo data, release assessment and archive publication remain tasks #255, #259 and #260.
