@@ -569,4 +569,4 @@
 - **Files:** `docs/milestone3/Dockerfile.frontend`, `docs/milestone3/nginx.conf`, `README.md`
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI
-- **Use:** AI helped package the frontend, configure the reverse proxy and document how to run both images.
+- **Use:** Helped me work through the frontend Docker and reverse-proxy setup and clarify the run instructions.
