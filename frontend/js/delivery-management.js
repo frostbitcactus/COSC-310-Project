@@ -1,5 +1,5 @@
 
-import {apiRequest} from "./api.js"
+import {apiRequest, getSignedInUser} from "./api.js"
 import {navigationTab} from "./restaurant-manager-navigation-tab.js"
 
 const HttpStatus = Object.freeze({
@@ -13,10 +13,26 @@ const HttpStatus = Object.freeze({
     HTTP_STATUS_UNPROCESSABLE_ENTITY: 422
 })
 
+const READY_ORDER_STATUS = "ready_for_pickup"
+const ORDER_CHECK_INTERVAL = 15000
 
 let currentDeliveries = []
 let availableDrivers = []
+let creationInProgress = new Set()
+let orderCheckRunning = false
 
+function getRestaurantId()
+{
+    const user = getSignedInUser()
+
+    if(!user || user.role !== "restaurant_manager" || !user.restaurant_id)
+    {
+        console.error("Restaurant manager or restaurant ID not found.")
+        return null
+    }
+
+    return user.restaurant_id
+}
 
 function createDeliveryCard(delivery)
 {
@@ -107,7 +123,6 @@ function createDeliveryCard(delivery)
     `
 }
 
-
 function getDriverName(driverId)
 {
     const driver = availableDrivers.find(
@@ -116,7 +131,6 @@ function getDriverName(driverId)
 
     return driver ? driver.name : driverId
 }
-
 
 function displayDeliveries(deliveries)
 {
@@ -129,23 +143,16 @@ function displayDeliveries(deliveries)
         return
     }
 
-    deliveryContainer.innerHTML = ""
-
     if(deliveries.length === 0)
     {
-        deliveryContainer.innerHTML =
-            "<p>No deliveries found.</p>"
-
+        deliveryContainer.innerHTML = "<p>No deliveries found.</p>"
         return
     }
 
-    for(const delivery of deliveries)
-    {
-        deliveryContainer.innerHTML +=
-            createDeliveryCard(delivery)
-    }
+    deliveryContainer.innerHTML = deliveries
+        .map(delivery => createDeliveryCard(delivery))
+        .join("")
 }
-
 
 async function getDrivers()
 {
@@ -156,10 +163,8 @@ async function getDrivers()
         switch(response.status)
         {
             case HttpStatus.HTTP_STATUS_OK:
-            {
                 availableDrivers = await response.json()
                 break
-            }
 
             case HttpStatus.HTTP_STATUS_UNAUTHORIZED:
                 console.error("You must log in to retrieve drivers.")
@@ -174,62 +179,48 @@ async function getDrivers()
                 break
         }
     }
-
-    catch(errorType)
+    catch(error)
     {
-        console.error("Driver Retrieval Failed:", errorType)
+        console.error("Driver Retrieval Failed:", error)
     }
 }
-
 
 async function getDeliveryCustomer(deliveryId)
 {
     try
     {
         const response = await apiRequest(
-            `/deliveries/${deliveryId}/customer`
+            `/deliveries/${encodeURIComponent(deliveryId)}/customer`
         )
 
-        switch(response.status)
+        if(response.status === HttpStatus.HTTP_STATUS_OK)
         {
-            case HttpStatus.HTTP_STATUS_OK:
-            {
-                return await response.json()
-            }
-
-            case HttpStatus.HTTP_STATUS_UNAUTHORIZED:
-                console.error("You must log in to retrieve customer information.")
-                return null
-
-            case HttpStatus.HTTP_STATUS_FORBIDDEN:
-                console.error("You are not authorized to retrieve customer information.")
-                return null
-
-            case HttpStatus.HTTP_STATUS_NOT_FOUND:
-                console.error("Delivery, order, or customer not found.")
-                return null
-
-            default:
-                console.error(
-                    "Failed to retrieve customer information:",
-                    response.status
-                )
-                return null
+            return await response.json()
         }
-    }
 
-    catch(errorType)
+        console.error(
+            "Failed to retrieve customer information:",
+            response.status
+        )
+
+        return null
+    }
+    catch(error)
     {
-        console.error("Customer Retrieval Failed:", errorType)
+        console.error("Customer Retrieval Failed:", error)
         return null
     }
 }
-
 
 async function loadCustomerInformation()
 {
     const deliveryContainer =
         document.getElementById("delivery-container")
+
+    if(!deliveryContainer)
+    {
+        return
+    }
 
     for(const delivery of currentDeliveries)
     {
@@ -244,7 +235,7 @@ async function loadCustomerInformation()
             continue
         }
 
-        if(customer === null)
+        if(!customer)
         {
             deliveryCard.querySelector(".customer-name").textContent =
                 "Unavailable"
@@ -269,55 +260,186 @@ async function loadCustomerInformation()
     }
 }
 
-
 async function getDeliveries()
 {
     try
     {
-        console.log("Fetching deliveries...")
-
         const response = await apiRequest("/deliveries")
 
         switch(response.status)
         {
             case HttpStatus.HTTP_STATUS_OK:
-            {
                 currentDeliveries = await response.json()
-
                 displayDeliveries(currentDeliveries)
-
                 await loadCustomerInformation()
-
-                break
-            }
+                return true
 
             case HttpStatus.HTTP_STATUS_UNAUTHORIZED:
                 console.error("You must log in to view deliveries.")
-                break
+                return false
 
             case HttpStatus.HTTP_STATUS_FORBIDDEN:
                 console.error("Restaurant manager access required.")
-                break
+                return false
 
             default:
                 console.error("Failed to retrieve deliveries.")
-                break
+                return false
         }
     }
-
-    catch(errorType)
+    catch(error)
     {
-        console.error("Delivery Retrieval Failed:", errorType)
+        console.error("Delivery Retrieval Failed:", error)
+        return false
     }
 }
 
+async function getRestaurantOrders()
+{
+    const restaurantId = getRestaurantId()
+
+    if(!restaurantId)
+    {
+        return null
+    }
+
+    try
+    {
+        const response = await apiRequest(
+            `/restaurants/${encodeURIComponent(restaurantId)}/orders`
+        )
+
+        if(response.status === HttpStatus.HTTP_STATUS_OK)
+        {
+            return await response.json()
+        }
+
+        console.error(
+            "Failed to retrieve restaurant orders:",
+            response.status
+        )
+
+        return null
+    }
+    catch(error)
+    {
+        console.error("Order Retrieval Failed:", error)
+        return null
+    }
+}
+
+async function createDelivery(orderId)
+{
+    try
+    {
+        const response = await apiRequest(
+            `/orders/${encodeURIComponent(orderId)}/delivery`,
+            {
+                method: "POST"
+            }
+        )
+
+        switch(response.status)
+        {
+            case HttpStatus.HTTP_STATUS_CREATED:
+                console.log(`Delivery created for order ${orderId}.`)
+                return true
+
+            case HttpStatus.HTTP_STATUS_CONFLICT:
+                console.log(`Order ${orderId} already has a delivery or is no longer ready.`)
+                return false
+
+            case HttpStatus.HTTP_STATUS_UNAUTHORIZED:
+                console.error("You must log in to create deliveries.")
+                return false
+
+            case HttpStatus.HTTP_STATUS_FORBIDDEN:
+                console.error("You are not authorized to create this delivery.")
+                return false
+
+            case HttpStatus.HTTP_STATUS_NOT_FOUND:
+                console.error(`Order ${orderId} was not found.`)
+                return false
+
+            default:
+                console.error(
+                    `Failed to create delivery for ${orderId}:`,
+                    response.status
+                )
+                return false
+        }
+    }
+    catch(error)
+    {
+        console.error("Delivery Creation Failed:", error)
+        return false
+    }
+}
+
+async function checkReadyOrders()
+{
+    if(orderCheckRunning)
+    {
+        return
+    }
+
+    orderCheckRunning = true
+
+    try
+    {
+        const orders = await getRestaurantOrders()
+
+        if(!orders)
+        {
+            return
+        }
+
+        const existingOrderIds = new Set(
+            currentDeliveries.map(delivery => delivery.order_id)
+        )
+
+        const readyOrders = orders.filter(order =>
+            order.order_status === READY_ORDER_STATUS &&
+            !existingOrderIds.has(order.order_id) &&
+            !creationInProgress.has(order.order_id)
+        )
+
+        if(readyOrders.length === 0)
+        {
+            return
+        }
+
+        let deliveryCreated = false
+
+        for(const order of readyOrders)
+        {
+            creationInProgress.add(order.order_id)
+
+            const created = await createDelivery(order.order_id)
+
+            if(created)
+            {
+                deliveryCreated = true
+            }
+        }
+
+        if(deliveryCreated)
+        {
+            await getDeliveries()
+        }
+    }
+    finally
+    {
+        orderCheckRunning = false
+    }
+}
 
 async function assignDriver(deliveryId, driverId)
 {
     try
     {
         const response = await apiRequest(
-            `/deliveries/${deliveryId}/assign/${driverId}`,
+            `/deliveries/${encodeURIComponent(deliveryId)}/assign/${encodeURIComponent(driverId)}`,
             {
                 method: "PATCH"
             }
@@ -326,11 +448,9 @@ async function assignDriver(deliveryId, driverId)
         switch(response.status)
         {
             case HttpStatus.HTTP_STATUS_OK:
-            {
                 console.log("Driver assigned successfully.")
                 await getDeliveries()
                 break
-            }
 
             case HttpStatus.HTTP_STATUS_UNAUTHORIZED:
                 alert("You must log in to assign a driver.")
@@ -357,21 +477,19 @@ async function assignDriver(deliveryId, driverId)
                 break
         }
     }
-
-    catch(errorType)
+    catch(error)
     {
-        console.error("Driver Assignment Failed:", errorType)
+        console.error("Driver Assignment Failed:", error)
         alert("Unable to connect to server. Please try again.")
     }
 }
-
 
 async function pickupDelivery(deliveryId)
 {
     try
     {
         const response = await apiRequest(
-            `/deliveries/${deliveryId}/pickup`,
+            `/deliveries/${encodeURIComponent(deliveryId)}/pickup`,
             {
                 method: "PATCH"
             }
@@ -381,11 +499,9 @@ async function pickupDelivery(deliveryId)
         {
             case HttpStatus.HTTP_STATUS_OK:
             case HttpStatus.HTTP_STATUS_NO_CONTENT:
-            {
                 console.log("Delivery picked up successfully.")
                 await getDeliveries()
                 break
-            }
 
             case HttpStatus.HTTP_STATUS_UNAUTHORIZED:
                 alert("You must log in to update this delivery.")
@@ -408,21 +524,19 @@ async function pickupDelivery(deliveryId)
                 break
         }
     }
-
-    catch(errorType)
+    catch(error)
     {
-        console.error("Pickup Failed:", errorType)
+        console.error("Pickup Failed:", error)
         alert("Unable to connect to server. Please try again.")
     }
 }
-
 
 async function completeDelivery(deliveryId)
 {
     try
     {
         const response = await apiRequest(
-            `/deliveries/${deliveryId}/complete`,
+            `/deliveries/${encodeURIComponent(deliveryId)}/complete`,
             {
                 method: "PATCH"
             }
@@ -432,11 +546,9 @@ async function completeDelivery(deliveryId)
         {
             case HttpStatus.HTTP_STATUS_OK:
             case HttpStatus.HTTP_STATUS_NO_CONTENT:
-            {
                 console.log("Delivery completed successfully.")
                 await getDeliveries()
                 break
-            }
 
             case HttpStatus.HTTP_STATUS_UNAUTHORIZED:
                 alert("You must log in to update this delivery.")
@@ -459,14 +571,12 @@ async function completeDelivery(deliveryId)
                 break
         }
     }
-
-    catch(errorType)
+    catch(error)
     {
-        console.error("Completion Failed:", errorType)
+        console.error("Completion Failed:", error)
         alert("Unable to connect to server. Please try again.")
     }
 }
-
 
 function setupDeliveryEvents()
 {
@@ -481,17 +591,22 @@ function setupDeliveryEvents()
 
     deliveryContainer.addEventListener("click", event =>
     {
-        const target = event.target
+        const target = event.target.closest("button")
+
+        if(!target)
+        {
+            return
+        }
+
+        const deliveryId = target.dataset.deliveryId
 
         if(target.classList.contains("assign-driver-button"))
         {
-            const deliveryId = target.dataset.deliveryId
-
             const driverSelection = deliveryContainer.querySelector(
                 `.driver-selection[data-delivery-id="${deliveryId}"]`
             )
 
-            const driverId = driverSelection.value
+            const driverId = driverSelection?.value
 
             if(!driverId)
             {
@@ -501,25 +616,16 @@ function setupDeliveryEvents()
 
             assignDriver(deliveryId, driverId)
         }
-
-
-        if(target.classList.contains("pickup-button"))
+        else if(target.classList.contains("pickup-button"))
         {
-            const deliveryId = target.dataset.deliveryId
-
             pickupDelivery(deliveryId)
         }
-
-
-        if(target.classList.contains("complete-button"))
+        else if(target.classList.contains("complete-button"))
         {
-            const deliveryId = target.dataset.deliveryId
-
             completeDelivery(deliveryId)
         }
     })
 }
-
 
 async function initializePage()
 {
@@ -527,13 +633,16 @@ async function initializePage()
 
     navigationTab()
 
-    await getDrivers()
-
     setupDeliveryEvents()
 
+    await getDrivers()
     await getDeliveries()
+    await checkReadyOrders()
+
+    setInterval(async () =>
+    {
+        await checkReadyOrders()
+    }, ORDER_CHECK_INTERVAL)
 }
 
-
 initializePage()
-    

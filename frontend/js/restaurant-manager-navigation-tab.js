@@ -7,9 +7,9 @@ export function navigationTab()
     const updateRestaurantButton = document.getElementById("update-restaurant-button")
 
   
-    menuButton.addEventListener("click", () => {console.log(window.location.href = "./restaurant_manager_interface.html")})
-    ordersButton.addEventListener("click", () => {console.log("Orders clicked")})
-    deliveriesButton.addEventListener("click", () => {console.log(window.location.href = "./delivery-management.html")})
+    menuButton.addEventListener("click", () => {window.location.href = "./restaurant_manager_interface.html"})
+    ordersButton.addEventListener("click", () => {window.location.href = "./order-queue.html"})
+    deliveriesButton.addEventListener("click", () => {window.location.href = "./delivery-management.html"})
     createRestaurantButton.addEventListener("click", () => {window.location.href = "./create_restaurant_form.html"}) 
     updateRestaurantButton.addEventListener("click", () => {window.location.href = "./update_restaurant_form.html"})
 }
