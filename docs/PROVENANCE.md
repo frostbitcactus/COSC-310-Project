@@ -699,3 +699,11 @@
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI
 - **Use:** Helped me work through the backend Docker setup, dependency-file encoding and build/test documentation.
+
+## M3 - Issue #258
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/tests/order_workflow_test.py`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** Helped me work through the address-history scenario and check the API test coverage.
