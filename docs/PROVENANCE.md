@@ -731,3 +731,11 @@
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI
 - **Use:** Helped me work through the address-history scenario and check the API test coverage.
+
+## M3 - Issue #259
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `docs/milestone3/README.md`, `README.md`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI
+- **Use:** Helped me check the Docker workflows and organize the deployment steps, test evidence and remaining release requirements.

@@ -294,7 +294,7 @@ Open http://localhost:8080/app/ or http://localhost:8080/docs. The backend must 
 running before nginx starts. The example key is for local demonstration only.
 After stopping the frontend, stop the test backend with `docker stop pakd-backend`
 and remove the unused test network with `docker network rm pakd-m3`.
-Persistent Compose configuration is tracked separately in issue #254.
+Persistent Compose configuration is available below and in `docs/milestone3/compose.yaml`.
 
 ## Backend Docker image
 
@@ -317,6 +317,8 @@ Run the Python suite in the image with:
 ```bash
 docker run --rm pakd-lunch-backend:m3 python -m pytest app/tests -q --tb=short -p no:cacheprovider
 ```
+
+For the complete assessment walkthrough, demo credentials and recorded release checks, see [Milestone 3 deployment and assessment](docs/milestone3/README.md).
 
 ## Persistent Docker Compose setup
 
@@ -342,11 +344,11 @@ docker compose -f docs/milestone3/compose.yaml up --no-build -d --wait
 
 Open http://localhost:8080/app/ or http://localhost:8080/docs. Set PAKD_PORT before starting to use another local port. Compose starts initialization first, waits for the backend image's healthcheck, then starts nginx.
 
-The named data volume holds all seven JSON stores and delivery-recovery records. Initialization copies each missing JSON file from the image's seed-data directory, or creates an empty list when no seed exists; existing files are never replaced. Saved profiles, carts and orders survive restart and normal down/up. The images continue to run as appuser.
+The named data volume holds all seven JSON stores and delivery-recovery records. Initialization copies each missing JSON file from the image's seed-data directory, or creates an empty list when no seed exists; existing files are never replaced. Saved profiles, carts and orders survive restart and normal down/up. The backend runs as appuser.
 
 Compose uses the stable local demonstration signing key shown above unless AUTH_SECRET_KEY is set. Keep that value unchanged between starts so existing tokens remain valid until expiry; changing it invalidates old tokens. Both JSON stores and tokens are tested through real requests.
 
-Stop with `docker compose -f docs/milestone3/compose.yaml down`; omit volume-removal options to keep saved data. Final representative demo data, release assessment and archive publication remain tasks #255, #259 and #260.
+Stop with `docker compose -f docs/milestone3/compose.yaml down`; omit volume-removal options to keep saved data. Demo data is packaged by #255; the assessment and final archive status are recorded in `docs/milestone3/README.md` and #260.
 
 ## Milestone 3 demonstration data
 
