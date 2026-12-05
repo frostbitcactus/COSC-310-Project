@@ -1,4 +1,3 @@
-
 import uuid
 from typing import Protocol
 
@@ -14,42 +13,28 @@ from app.repositories.delivery_repository import DeliveryRepository
 from app.repositories.driver_repository import DriverRepository
 from app.repositories.order_repository import OrderRepository
 from app.repositories.user_repository import UserRepository
+from app.services.order_service import OrderService
 
 
-"""
-    TODO Once OrderService is implemented, this will act like an adapter.
-    Still waiting for P2 implementation.
-"""
 class OrderServiceProtocol(Protocol):
 
     def get_by_id(self, order_id: str) -> Order | None:
         ...
 
-    def transition(self, order_id: str, new_status: str, actor) -> Order | None:
+    def transition(self, order_id: str, new_status: str, actor) -> Order:
         ...
 
 
 class OrderServiceWrapper(OrderServiceProtocol):
 
     def __init__(self, repository: OrderRepository):
-        self.repository = repository
+        self.service = OrderService(repository).for_delivery()
 
     def get_by_id(self, order_id: str) -> Order | None:
-        order = self.repository.get_by_id(order_id)
+        return self.service.get_by_id(order_id)
 
-        if order is None:
-            return None
-
-        return Order(**order)
-
-    def transition(self, order_id: str, new_status: str, actor) -> Order | None:
-        order = self.get_by_id(order_id)
-
-        if order is None:
-            return None
-
-        # Temporary placeholder until real OrderService exists
-        return order.model_copy(update={"order_status": new_status})
+    def transition(self, order_id: str, new_status: str, actor) -> Order:
+        return self.service.transition(order_id, new_status, actor)
 
 
 class DeliveryNotFound(Exception):
@@ -112,8 +97,6 @@ class DeliveryService:
         self.order_service = order_service
         self.user_repository = user_repository
 
-  
-
     def _validate_order(self, order: Order | None) -> Order:
         if order is None:
             raise OrderNotFound("Order not found.")
@@ -124,17 +107,24 @@ class DeliveryService:
         self,
         delivery: DeliveryReading | None
     ) -> DeliveryReading:
-
         if delivery is None:
             raise DeliveryNotFound("Delivery not found.")
 
         return delivery
 
-    def _validate_order_ownership(self, order: Order, current_manager) -> Order:
+    def _validate_order_ownership(
+        self,
+        order: Order,
+        current_manager
+    ) -> Order:
 
         if (
-            current_manager.restaurant_id is None
-            or order.restaurant_id != current_manager.restaurant_id
+            current_manager.role != "admin"
+            and (
+                current_manager.role != "restaurant_manager"
+                or current_manager.restaurant_id is None
+                or order.restaurant_id != current_manager.restaurant_id
+            )
         ):
             raise RestaurantPermissionDenied(
                 "This order does not belong to your restaurant."
@@ -173,8 +163,6 @@ class DeliveryService:
 
         return self._validate_delivery(updated_delivery)
 
-
-
     def get_delivery_customer(
         self,
         delivery_id: str,
@@ -197,35 +185,22 @@ class DeliveryService:
             address=customer.address
         )
 
- 
-
     def get_all(self, current_manager) -> list[DeliveryReading]:
 
-        print("DEBUG: get_all called")
-        print("DEBUG: Manager:", current_manager)
-        print("DEBUG: Restaurant ID:", current_manager.restaurant_id)
-
         deliveries = self.delivery_repository.get_all()
-        print("DEBUG: Deliveries:", deliveries)
-
         manager_deliveries = []
 
         for delivery in deliveries:
-            print("DEBUG: Processing delivery:", delivery.id)
-            print("DEBUG: Order ID:", delivery.order_id)
-
             order = self.order_service.get_by_id(delivery.order_id)
-            print("DEBUG: Retrieved order:", order)
 
             if order is None:
                 continue
 
-            print("DEBUG: Order restaurant ID:", order.restaurant_id)
-
-            if order.restaurant_id == current_manager.restaurant_id:
+            if (
+                current_manager.role == "admin"
+                or order.restaurant_id == current_manager.restaurant_id
+            ):
                 manager_deliveries.append(delivery)
-
-        print("DEBUG: Final deliveries:", manager_deliveries)
 
         return manager_deliveries
 
@@ -259,8 +234,6 @@ class DeliveryService:
         self._validate_order_ownership(order, current_manager)
 
         return delivery
-
-
 
     def create_delivery(
         self,
@@ -302,8 +275,6 @@ class DeliveryService:
             delivery_id,
             data
         )
-
-
 
     def assign_driver(
         self,
@@ -348,8 +319,6 @@ class DeliveryService:
 
         return self._update_delivery(delivery_id, data)
 
-
-
     def pickup_delivery(
         self,
         delivery_id: str,
@@ -385,8 +354,6 @@ class DeliveryService:
         )
 
         return self._update_delivery(delivery_id, data)
-
- 
 
     def complete_delivery(
         self,

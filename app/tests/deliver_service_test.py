@@ -29,7 +29,7 @@ from app.services.delivery_service import (
 )
 
 
-class TestOrderService:
+class FakeOrderService:
 
     def __init__(self):
         self.orders: dict[str, Order] = {}
@@ -110,7 +110,7 @@ def driver_repository(driver_path):
 
 @pytest.fixture
 def order_service():
-    return TestOrderService()
+    return FakeOrderService()
 
 
 @pytest.fixture
@@ -121,6 +121,7 @@ def user_repository():
 @pytest.fixture
 def current_manager():
     return SimpleNamespace(
+        role="restaurant_manager",
         restaurant_id=RESTAURANT_ID_1
     )
 
@@ -142,7 +143,6 @@ def delivery_service(
 
 @pytest.fixture
 def ready_order(order_service):
-
     order = Order.model_construct(
         order_id=ORDER_ID_1,
         order_status="ready_for_pickup",
@@ -156,7 +156,6 @@ def ready_order(order_service):
 
 @pytest.fixture
 def placed_order(order_service):
-
     order = Order.model_construct(
         order_id=ORDER_ID_2,
         order_status="placed",
@@ -184,7 +183,6 @@ def test_create_delivery(
     ready_order,
     current_manager
 ):
-
     delivery = delivery_service.create_delivery(
         ORDER_ID_1,
         current_manager
@@ -200,7 +198,6 @@ def test_create_delivery_order_not_found(
     delivery_service,
     current_manager
 ):
-
     with pytest.raises(OrderNotFound):
         delivery_service.create_delivery(
             ORDER_ID_1,
@@ -213,7 +210,6 @@ def test_create_delivery_order_not_ready(
     placed_order,
     current_manager
 ):
-
     with pytest.raises(OrderNotReadyForPickup):
         delivery_service.create_delivery(
             ORDER_ID_2,
@@ -226,7 +222,6 @@ def test_create_delivery_duplicate_active_delivery(
     ready_order,
     current_manager
 ):
-
     delivery_service.create_delivery(
         ORDER_ID_1,
         current_manager
@@ -244,7 +239,6 @@ def test_create_delivery_allows_different_orders(
     order_service,
     current_manager
 ):
-
     order_1 = Order.model_construct(
         order_id=ORDER_ID_1,
         order_status="ready_for_pickup",
@@ -278,7 +272,6 @@ def test_create_delivery_rejects_other_restaurant(
     order_service,
     current_manager
 ):
-
     order = Order.model_construct(
         order_id=ORDER_ID_2,
         order_status="ready_for_pickup",
@@ -299,7 +292,6 @@ def test_get_all(
     ready_order,
     current_manager
 ):
-
     delivery_service.create_delivery(
         ORDER_ID_1,
         current_manager
@@ -315,7 +307,6 @@ def test_get_all_only_returns_own_restaurant_deliveries(
     order_service,
     current_manager
 ):
-
     own_order = Order.model_construct(
         order_id=ORDER_ID_1,
         order_status="ready_for_pickup",
@@ -352,7 +343,6 @@ def test_get_by_id(
     ready_order,
     current_manager
 ):
-
     delivery = delivery_service.create_delivery(
         ORDER_ID_1,
         current_manager
@@ -370,7 +360,6 @@ def test_get_by_id_not_found(
     delivery_service,
     current_manager
 ):
-
     with pytest.raises(DeliveryNotFound):
         delivery_service.get_by_id(
             DELIVERY_ID,
@@ -383,7 +372,6 @@ def test_get_by_id_rejects_other_restaurant(
     order_service,
     current_manager
 ):
-
     order = Order.model_construct(
         order_id=ORDER_ID_2,
         order_status="ready_for_pickup",
@@ -409,7 +397,6 @@ def test_get_by_order_id(
     ready_order,
     current_manager
 ):
-
     delivery = delivery_service.create_delivery(
         ORDER_ID_1,
         current_manager
@@ -427,7 +414,6 @@ def test_get_by_order_id_not_found(
     delivery_service,
     current_manager
 ):
-
     with pytest.raises(DeliveryNotFound):
         delivery_service.get_by_order_id(
             ORDER_ID_1,
@@ -440,7 +426,6 @@ def test_assign_driver(
     ready_order,
     current_manager
 ):
-
     delivery = delivery_service.create_delivery(
         ORDER_ID_1,
         current_manager
@@ -460,7 +445,6 @@ def test_assign_driver_delivery_not_found(
     delivery_service,
     current_manager
 ):
-
     with pytest.raises(DeliveryNotFound):
         delivery_service.assign_driver(
             DELIVERY_ID,
@@ -474,7 +458,6 @@ def test_assign_driver_not_found(
     ready_order,
     current_manager
 ):
-
     delivery = delivery_service.create_delivery(
         ORDER_ID_1,
         current_manager
@@ -493,7 +476,6 @@ def test_assign_driver_already_has_active_delivery(
     order_service,
     current_manager
 ):
-
     order_1 = Order.model_construct(
         order_id=ORDER_ID_1,
         order_status="ready_for_pickup",
@@ -538,7 +520,6 @@ def test_assign_driver_can_be_reassigned(
     ready_order,
     current_manager
 ):
-
     delivery = delivery_service.create_delivery(
         ORDER_ID_1,
         current_manager
@@ -564,7 +545,6 @@ def test_assign_driver_invalid_status(
     ready_order,
     current_manager
 ):
-
     delivery = delivery_service.create_delivery(
         ORDER_ID_1,
         current_manager
@@ -595,7 +575,6 @@ def test_pickup_delivery(
     ready_order,
     current_manager
 ):
-
     delivery = delivery_service.create_delivery(
         ORDER_ID_1,
         current_manager
@@ -624,7 +603,6 @@ def test_pickup_delivery_not_found(
     delivery_service,
     current_manager
 ):
-
     with pytest.raises(DeliveryNotFound):
         delivery_service.pickup_delivery(
             DELIVERY_ID,
@@ -638,7 +616,6 @@ def test_pickup_delivery_without_assignment(
     ready_order,
     current_manager
 ):
-
     delivery = delivery_service.create_delivery(
         ORDER_ID_1,
         current_manager
@@ -657,7 +634,6 @@ def test_pickup_delivery_without_driver(
     ready_order,
     current_manager
 ):
-
     delivery = delivery_service.create_delivery(
         ORDER_ID_1,
         current_manager
@@ -681,7 +657,6 @@ def test_pickup_delivery_twice(
     ready_order,
     current_manager
 ):
-
     delivery = delivery_service.create_delivery(
         ORDER_ID_1,
         current_manager
@@ -712,7 +687,6 @@ def test_complete_delivery(
     ready_order,
     current_manager
 ):
-
     delivery = delivery_service.create_delivery(
         ORDER_ID_1,
         current_manager
@@ -747,7 +721,6 @@ def test_complete_delivery_not_found(
     delivery_service,
     current_manager
 ):
-
     with pytest.raises(DeliveryNotFound):
         delivery_service.complete_delivery(
             DELIVERY_ID,
@@ -761,7 +734,6 @@ def test_complete_delivery_before_pickup(
     ready_order,
     current_manager
 ):
-
     delivery = delivery_service.create_delivery(
         ORDER_ID_1,
         current_manager
@@ -786,7 +758,6 @@ def test_complete_delivery_twice(
     ready_order,
     current_manager
 ):
-
     delivery = delivery_service.create_delivery(
         ORDER_ID_1,
         current_manager
