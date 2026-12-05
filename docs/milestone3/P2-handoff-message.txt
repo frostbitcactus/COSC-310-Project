@@ -1,0 +1,9 @@
+My P2 order lifecycle, cancellation and queue code is ready locally on codex/m3-order-lifecycle. I'm committing the implementation tonight; no P2 PR has been opened or pushed yet.
+
+Patrik: inject OrderService(...).for_delivery() into DeliveryService. It supports get_by_id, transition and restore_after_failure(previous, updated, actor), using the signed-in manager/admin. Please connect it to real persisted orders and add second-write failure tests. Your existing default drivers path, delivery access checks and safe-write findings also remain to be addressed.
+
+Ammaar: status updates preserve cart_id and extra stored snapshot fields. Please coordinate Order/OrderRepository changes before merging. Reports should use the agreed lifecycle statuses and allow old records without status_updated_at. The current cancellation policy is customer at placed; own manager/admin at placed/accepted.
+
+Kamso: the new order routes use the existing token dependency and enforce role/ownership in OrderService. We can adopt your shared role helper when integrated. The manager page links to order-queue.html; the frontend image copies the whole frontend. Your latest PR-template and nginx reviews are posted, along with the earlier role/path approvals.
+
+I checked the official M3 and presentation requirements. Tomorrow we need the combined workflow, history/failure tests, Docker load/Compose dry run and final release evidence. Slides PDF is due Monday Dec 7 at 10 a.m.; each person needs a technical contribution and their M2 design decision. I can cover the order workflow and PR #198's shared discount helper.
