@@ -561,3 +561,12 @@
 - **Label:** AI-ASSISTED
 - **Tool:** OpenAI
 - **Use:** AI helped centralize authentication error responses, add regression tests and document the refactor.
+
+
+## M3 - Issue #251
+
+- **Student:** Kamso Dozie (@xokado)
+- **Files:** `app/routes/auth_router.py`, `app/tests/auth_router_test.py`, `scrum/interface_agreement.md`
+- **Label:** AI-ASSISTED
+- **Tool:** OpenAI Codex
+- **Use:** AI helped implement the shared role dependency, add authentication tests and document the interface.
