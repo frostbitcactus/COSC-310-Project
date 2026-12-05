@@ -23,6 +23,7 @@ from app.services.delivery_service import (
     DriverAlreadyAssigned,
     DriverRequired,
     CustomerNotFound,
+    DeliveryAddressUnavailable,
     RestaurantPermissionDenied,
     DeliveryPersistenceFailed,
     DeliveryRecoveryFailed
@@ -130,6 +131,9 @@ def get_delivery_customer(
 
     except (DeliveryNotFound, OrderNotFound, CustomerNotFound) as error:
         _handle_not_found(error)
+
+    except DeliveryAddressUnavailable as error:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(error))
 
     except RestaurantPermissionDenied as error:
         raise HTTPException(

@@ -98,6 +98,10 @@ class CustomerNotFound(Exception):
     pass
 
 
+class DeliveryAddressUnavailable(Exception):
+    pass
+
+
 class RestaurantPermissionDenied(Exception):
     pass
 
@@ -286,10 +290,13 @@ class DeliveryService:
         if customer is None:
             raise CustomerNotFound("Customer not found.")
 
+        if order.delivery_address is None:
+            raise DeliveryAddressUnavailable("Saved delivery address is unavailable for this order.")
+
         return DeliveryCustomerInfo(
             id=customer.email,
             name=customer.full_name,
-            address=customer.address
+            address=order.delivery_address
         )
 
     def get_all(self, current_manager) -> list[DeliveryReading]:

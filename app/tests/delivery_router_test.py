@@ -1,5 +1,6 @@
 
 import json
+from types import SimpleNamespace
 import pytest
 
 from unittest.mock import MagicMock
@@ -484,3 +485,24 @@ def test_customer_cannot_list_deliveries(client, created_delivery, auth_headers)
     response = client.get("/deliveries", headers=auth_headers("liam.vance.kelowna@gmail.com"))
 
     assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
+@pytest.mark.parametrize("saved_address", ["12 Checkout Road, Kelowna, BC", None])
+def test_delivery_customer_uses_saved_address(client, created_delivery, delivery_setup, manager_headers, saved_address):
+    service = delivery_setup
+    repository = service.order_service.service.service.repository
+    orders = repository.load_orders()
+    orders[0]["delivery_address"] = saved_address
+    repository.orders_path.write_text(json.dumps(orders))
+    service.user_repository.get_by_email.return_value = SimpleNamespace(
+        email=orders[0]["customer_id"], full_name="Liam Vance", address="99 Changed Profile Road, Kelowna, BC"
+    )
+    order_before = repository.orders_path.read_bytes()
+    response = client.get(f"/deliveries/{created_delivery['id']}/customer", headers=manager_headers)
+    if saved_address is None:
+        assert response.status_code == 409
+        assert response.json()["detail"] == "Saved delivery address is unavailable for this order."
+    else:
+        assert response.status_code == 200
+        assert response.json() == {"id": orders[0]["customer_id"], "name": "Liam Vance", "address": saved_address}
+    assert repository.orders_path.read_bytes() == order_before
