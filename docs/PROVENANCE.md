@@ -700,7 +700,7 @@
 - **Tool:** OpenAI
 - **Use:** Helped me work through the backend Docker setup, dependency-file encoding and build/test documentation.
 
-## M3 - Delivery Service Update
+## M3 - Scrum Records
 
 - **Student:** Patrik Dela Cruz (@JPatrikDC)
 - **Label:** AI-Assisted
